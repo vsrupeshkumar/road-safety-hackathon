@@ -45,6 +45,8 @@ export function hazards(reports: Report[], now: number) {
     let proof: Report[] = []
     for (const r of items) {
       prune(r.at)
+      // Reinsert to keep the latest evidence last, including repeat riders.
+      recent.delete(r.rider)
       recent.set(r.rider, r)
       if (recent.size >= 3) proof = [...recent.values()]
     }
@@ -170,7 +172,7 @@ export function initial(now: number): Ride {
   }
 }
 export function forecast(r: Ride, now: number) {
-  const ahead = hazards(r.reports, now).filter((h) => h.confirmed && h.m > r.m)
+  const ahead = hazards(r.reports, now).filter((h) => h.confirmed && h.m > Math.round(r.m))
   const stop = stopping(r.speed, r.wet)
   const travelled = r.leakAt === null ? 0 : Math.max(0, r.m - r.leakAt)
   const psi =
@@ -274,7 +276,8 @@ export function step(state: Ride, action: Action, now: number): Ride {
             `${h.kind} approaching`,
             `5 s until modelled braking point · ${sector(h.m)}`,
           )
-        if (h.m <= end) log('Hazard', `${h.kind} passed`, `${sector(h.m)} · ${r.speed} km/h`)
+        if (h.m <= Math.round(end))
+          log('Hazard', `${h.kind} passed`, `${sector(h.m)} · ${r.speed} km/h`)
       }
       if (end >= limit) {
         log('Ride', 'Tyre threshold reached', 'Replay stopped · 25 psi model limit')
@@ -367,7 +370,7 @@ export function step(state: Ride, action: Action, now: number): Ride {
       log(
         'Hazard',
         a.kind + (h.confirmed ? ' confirmed' : ' reported'),
-        `${h.count} distinct rider${h.count === 1 ? '' : 's'} · ${h.m > r.m ? `${range(h.m - r.m)} ahead` : sector(h.m)}`,
+        `${h.count} distinct rider${h.count === 1 ? '' : 's'} · ${h.m > Math.round(r.m) ? `${range(h.m - r.m)} ahead` : sector(h.m)}`,
       )
       break
     }

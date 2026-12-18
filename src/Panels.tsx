@@ -283,7 +283,8 @@ export function HazardInfo({
         <div>
           <strong>{h.confirmed ? 'Confirmed by riders' : 'Awaiting corroboration'}</strong>
           <p>
-            {h.m > ride.m ? `${range(h.m - ride.m)} ahead` : 'At or behind rider'} · {sector(h.m)}
+            {h.m > Math.round(ride.m) ? `${range(h.m - ride.m)} ahead` : 'At or behind rider'} ·{' '}
+            {sector(h.m)}
           </p>
         </div>
       </div>

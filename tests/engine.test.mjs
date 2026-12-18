@@ -127,3 +127,20 @@ test('route is continuous and bounded, and unavailable resources are skipped', (
   assert.equal(end.m, lengthM)
   assert.equal(end.playing, false)
 })
+
+test('a report rounded to the current metre does not create a zero-distance warning', () => {
+  const r = {
+    ...fresh(),
+    m: 2810.8,
+    reports: [vote(1, 0, 2811), vote(2, 0, 2811), vote(3, 0, 2811)],
+  }
+  assert.equal(forecast(r, t).ahead.length, 0)
+})
+
+test('a returning voter keeps one vote and refreshes the time of a current quorum', () => {
+  const reports = [vote(1), vote(2), vote(3), vote(1, 5000)]
+  const [h] = hazards(reports, t + 3601000)
+  assert.equal(h.count, 3)
+  assert.equal(h.last, t + 5000)
+  assert.ok(h.confirmed)
+})
