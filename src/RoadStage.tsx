@@ -78,13 +78,15 @@ function Street({
       return
     }
     const start = performance.now()
+    const duration = ride.playing ? 200 : 680
     let id = 0
     function animate(t: number) {
-      const fraction = Math.min(1, Math.max(0, (t - start) / 200))
+      const fraction = Math.min(1, Math.max(0, (t - start) / duration))
+      const orbit = fraction * fraction * (3 - 2 * fraction)
       latest.current = {
         ...to,
         m: from.m + (to.m - from.m) * fraction,
-        angle: from.angle + (angle - from.angle) * fraction,
+        angle: from.angle + (angle - from.angle) * orbit,
       }
       current?.draw(latest.current)
       if (fraction < 1) id = requestAnimationFrame(animate)

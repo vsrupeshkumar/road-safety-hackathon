@@ -73,3 +73,51 @@ test('short phone layouts keep both ride actions clear of bottom navigation', as
     expect(layout.actions).toBeLessThanOrEqual(layout.nav ?? 0)
   }
 })
+
+test('offline film can seek and exit without changing distance and respects reduced motion', async ({
+  page,
+  context,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  await expect(button('Offline ready')).toBeVisible()
+  await context.setOffline(true)
+  await page.reload()
+  const distance = page.getByLabel('Route distance')
+  const before = await distance.inputValue()
+  await button('Play film').click()
+  await expect(button('Resume film')).toBeVisible()
+  const slider = page.getByLabel('Film time')
+  await expect(slider).toHaveValue('0')
+  await slider.fill('11.5')
+  await expect(page.locator('.trackingShot canvas')).toHaveAttribute('data-ready', 'true')
+  await expect(page.locator('.trackingText b')).toHaveText('494 m')
+  await slider.fill('16')
+  await expect(page.locator('.endCard')).toContainText('QR')
+  await button('Replay film').click()
+  await expect(button('Pause film')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(distance).toHaveValue(before)
+  await expect(button('Play film')).toBeFocused()
+})
+
+test('the dock clears playback and offline controls on small and large desktops', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await expect(page.getByRole('button', { name: 'Offline ready' })).toBeVisible()
+  for (const width of [881, 900, 1000, 1001, 1024, 1221, 1366, 1440]) {
+    await page.setViewportSize({ width, height: 720 })
+    const [player, nav, offline] = await page.evaluate(() =>
+      ['.player', 'nav', 'footer button'].map((s) => {
+        const box = document.querySelector(s)?.getBoundingClientRect()
+        if (!box) throw new Error(`Missing control ${s}`)
+        return { left: box.left, right: box.right }
+      }),
+    )
+    expect(player.right).toBeLessThan(nav.left)
+    expect(nav.right).toBeLessThan(offline.left)
+  }
+})

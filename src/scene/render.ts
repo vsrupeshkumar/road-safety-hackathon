@@ -76,11 +76,20 @@ function directionBoard(ctx: CanvasRenderingContext2D) {
 function sky(dark: boolean) {
   return texture(1024, 512, (ctx) => {
     const gradient = ctx.createLinearGradient(0, 0, 0, 225)
-    gradient.addColorStop(0, dark ? '#0f1833' : '#75b7e9')
-    gradient.addColorStop(0.69, dark ? '#2a4061' : '#fcebd9')
-    gradient.addColorStop(1, dark ? '#435271' : '#fff5e9')
+    gradient.addColorStop(0, dark ? '#0f1833' : '#609eee')
+    gradient.addColorStop(0.69, dark ? '#2a4061' : '#ffd3af')
+    gradient.addColorStop(1, dark ? '#435271' : '#ffefc9')
     ctx.fillStyle = gradient
     ctx.fillRect(0, 0, 1024, 512)
+    if (!dark) {
+      const glow = ctx.createRadialGradient(732, 148, 0, 732, 148, 209)
+      glow.addColorStop(0, '#fffdee')
+      glow.addColorStop(0.1, '#ffedbfce')
+      glow.addColorStop(0.68, '#ffd3bc3d')
+      glow.addColorStop(1, '#ffdebe00')
+      ctx.fillStyle = glow
+      ctx.fillRect(0, 0, 1024, 512)
+    }
     const rand = seeded(31)
     if (dark) {
       ctx.fillStyle = '#eaf2ffab'
@@ -115,6 +124,7 @@ export type Frame = {
   wet: boolean
   angle: number
   next?: Hazard
+  tracking?: number
 }
 export function createScene(canvas: HTMLCanvasElement) {
   const renderer = new WebGLRenderer({
@@ -146,7 +156,7 @@ export function createScene(canvas: HTMLCanvasElement) {
   sun.shadow.normalBias = 0.018
   sun.shadow.bias = -0.00035
   sun.shadow.radius = 2
-  const ambient = new HemisphereLight(0xfff8ee, 0xd5d2cf, 1.79)
+  const ambient = new HemisphereLight(0xfff8ee, 0xe5dcde, 1.79)
   scene.add(ambient, sun, skyline())
   const board = gantry()
   const lettering = sign(6.75, 2.6, texture(1024, 396, directionBoard))
@@ -304,7 +314,7 @@ export function createScene(canvas: HTMLCanvasElement) {
   let width = 0,
     height = 0
   let moving = false
-  function draw({ m, dark, wet, speed, playing, angle, next }: Frame) {
+  function draw({ m, dark, wet, speed, playing, angle, next, tracking }: Frame) {
     const w = canvas.clientWidth,
       h = canvas.clientHeight
     if (!w || !h) return
@@ -323,9 +333,9 @@ export function createScene(canvas: HTMLCanvasElement) {
     for (const item of lights) item.visible = dark
     rear.material.opacity = dark ? 0.98 : 0.34
     scene.background = dark ? night : day
-    fog.color.set(dark ? 0x394862 : 0xfaefe0)
-    sun.color.set(dark ? 0xbed8ff : 0xffedca)
-    ambient.color.set(dark ? 0x99b3ea : 0xfffbf6)
+    fog.color.set(dark ? 0x394862 : 0xffe1c4)
+    sun.color.set(dark ? 0xbed8ff : 0xffdfaf)
+    ambient.color.set(dark ? 0x99b3ea : 0xe8edff)
     ambient.intensity = dark ? 0.97 : 1.65
     sun.intensity = dark ? 1.16 : 2.56
     surface.color.set(wet ? '#9eb0bf' : '#ffffff')
@@ -349,10 +359,18 @@ export function createScene(canvas: HTMLCanvasElement) {
     }
     const small = w < 600 || h < 490
     const a = (angle * Math.PI) / 180
-    const radius = small ? 6.38 : 5.99
-    camera.position.set(Math.sin(a) * radius, small ? 1.94 : 1.86, Math.cos(a) * radius)
-    camera.lookAt(-0.19, 1.38, -2.15)
-    camera.setViewOffset(w, h, 0, h * (small ? 0.069 : h < 685 ? 0.045 : 0.014), w, h)
+    if (tracking !== undefined) {
+      const radius = 3.55 + tracking * 2.6
+      camera.position.set(Math.sin(a) * radius, 1.27 + tracking * 0.8, Math.cos(a) * radius)
+      camera.lookAt(0, 1.13, -0.3)
+      camera.setViewOffset(w, h, -w * 0.18, h * 0.015, w, h)
+    } else {
+      const radius = small ? 6.38 : 5.99
+      camera.position.set(Math.sin(a) * radius, small ? 1.94 : 1.86, Math.cos(a) * radius)
+      camera.lookAt(-0.19, 1.38, -2.15)
+      const inset = w > 880 ? Math.min(390, Math.max(316, w * 0.26)) : 0
+      camera.setViewOffset(w, h, -inset * 0.51, h * (small ? 0.069 : h < 765 ? 0.068 : 0.035), w, h)
+    }
     renderer.render(scene, camera)
   }
   return {

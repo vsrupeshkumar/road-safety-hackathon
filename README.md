@@ -6,7 +6,7 @@ A rider with no data can still get a pothole report to the group. Another rider 
 
 **Live ride** accepts optional phone GPS and reports from a private group. **Ride monitor**, **Hazard desk** and **Event log** run a separate simulation with fictional telemetry, hazards, response units and hospital capacity. Never operate the app while riding. No emergency service is connected. In India, call [112](https://112.gov.in/) in a real emergency.
 
-[One-page idea](docs/RoadRelay-Idea.pdf) · [8-slide pitch](docs/RoadRelay-Pitch.pptx) · [Captioned demo](docs/RoadRelay-Demo.mp4) · [Live ride](docs/screens/live.png) · [Braking point](docs/screens/approach.png) · [Night mode](docs/screens/night.png) · [Mobile view](docs/screens/mobile.png) · [Offline handoff](docs/screens/offline.png)
+[16-second film](docs/RoadRelay-Film.mp4) · [One-page idea](docs/RoadRelay-Idea.pdf) · [8-slide pitch](docs/RoadRelay-Pitch.pptx) · [Captioned demo](docs/RoadRelay-Demo.mp4) · [Live ride](docs/screens/live.png) · [Braking point](docs/screens/approach.png) · [Night mode](docs/screens/night.png) · [Mobile view](docs/screens/mobile.png) · [Offline handoff](docs/screens/offline.png)
 
 ![RoadRelay desktop ride monitor on NH 16](docs/screens/desktop.png)
 
@@ -20,14 +20,14 @@ npm run build
 npm start
 ```
 
-Open **http://localhost:3000/** in a recent Chromium browser. Allow storage. Wait for **Offline ready** at the bottom before disconnecting. To use a phone, serve the app at the root of an HTTPS origin. Service workers require a secure context. Opening the HTML directly or over a plain LAN address will not exercise offline mode.
+Open **http://localhost:3000/** in a recent Chromium browser. Allow storage. Wait for **Offline ready** at the bottom before disconnecting. If updating a previously installed copy, close all RoadRelay tabs and reopen the site to activate the new offline pack. To use a phone, serve the app at the root of an HTTPS origin. Service workers require a secure context. Opening the HTML directly or over a plain LAN address will not exercise offline mode.
 
 The packaged review ZIP includes a built copy in `dist/`. On a machine with Node 24 you can run that copy without installing anything by running `node server.mjs` from the extracted project root. The Git repository contains the sources and lockfile. Use the build commands above after cloning.
 
 ## Test two mobile networks
 
 1. While parked, open the **same HTTPS site** on both phones. Use separate browser profiles. Mobile data or Wi-Fi works on either phone. Allow one load online and wait for **Offline ready**. A private preview requires access for each viewer. The local server can also be exercised with isolated Chromium contexts using the tests below.
-2. Select **Live ride → Create group**. The second phone can scan the QR or use **Join group** and paste the invite. The link grants read and write access. Share it only with trusted participants.
+2. Select **Live GPS → Create group**. The second phone can scan the QR or use **Join group** and paste the invite. The link grants read and write access. Share it only with trusted participants.
 3. Select **Start GPS**. The page displays coordinates, reported accuracy, fix age and speed when supplied. Leave the page or select **Stop GPS** to end the watch. Reports require a fix under 30 seconds old with accuracy of 50 m or better and within 80 m of the sampled road. Detected speeds above 1 m/s block reporting. A missing speed cannot establish that the rider has stopped. Detected positions can match parallel roads. Off the route, GPS sharing still works.
 4. Disconnect the first phone from data. Use **Report at my location** and choose a hazard. Open **Forward offline report** and choose the queued report. Present the text QR or open the SMS draft. For SMS, select a recipient and, on supported phones, a SIM in the native app. Check that the code was populated and send manually. A phone may charge for SMS. With no service, scan the QR and copy its text.
 5. On the connected phone choose **Receive report**, paste the RR1 code, review it and press **Relay to group**. Reconnect the first phone. One original vote should remain. The second and third riders may independently report the same hazard. Three browser profiles reporting the same 50 m segment and type within 15 minutes trigger a warning. A warning covers both directions. Group observations are unverified.
@@ -44,6 +44,10 @@ The packaged review ZIP includes a built copy in `dist/`. On a machine with Node
 
 ## Controls
 
+The dock stays at the bottom. **Ride** opens the simulation, **Hazards** shows the reports behind each warning and **Events** opens the log. Choose **Live GPS** for the separate phone view. The live screenshots and captioned demo use test coordinates in Bhubaneswar.
+
+**Play film** opens a 16-second introduction. Drag the timeline to inspect a frame or use Escape to return to the dock. Opening the film pauses a running simulation and leaves the distance unchanged. Reduced-motion mode starts the film paused. The app renders it locally without audio, including offline. The downloadable MP4 includes music.
+
 **3D ride** opens a motorcycle replay. Use the camera button for three angles. Within 150 m of a confirmed hazard, the orange line on the road marks the modelled point where stopping distance equals the remaining gap. Select the warning to inspect its evidence. Change the surface in **Trip forecast** to see the line move. A negative margin means the model predicts a shortfall. The illustration uses repeating scenery and simulated vehicles. The buildings, lane markings and direction board do not reproduce a surveyed road.
 
 **Route** switches to the [local NH 16 map](docs/map.md) at the same replay position. Use **Hospitals** to see the ten mapped sites. Switch back with **3D ride**. If WebGL 2 is unavailable the replay continues on the map. **Live ride** uses the map throughout. **Recent events** shows the latest decisions. **Road ahead** lists upcoming hazards and lets you jump to an approach. Use the moon or sun to change the theme. The dial, lean and impact traces are replay signals. They never appear as phone sensor readings on the Live ride screen.
@@ -52,15 +56,15 @@ The packaged review ZIP includes a built copy in `dist/`. On a machine with Node
 
 1. Press **Play**. The replay starts 2.81 km into the ride with a pothole 520 m ahead. Switch to 4× or 8×, pause and inspect the route. Drag the timeline or jump to a hazard. Select **Fit route** to reset a zoomed map. In **Rider view**, switch the replay prompts and rider check between English, Hindi and Odia.
 2. Open **Trip forecast**, switch to wet and compare 48 with 30 km/h. Apply the lower speed and check the log. **Simulate a slow leak** to find the projected 25 psi point. Stop for inspection, repair and resume.
-3. Under **Simulate event**, select **Pothole hit**. A moving bump adds a report. In **Hazard desk**, select that report and simulate two more distinct riders. Confirm the warning appears for an approaching rider. For an immediately visible example ahead, use the pending report at 5,950 m. Try marking it cleared.
-4. On **Ride monitor**, select **Online → Enable offline mode**. Trigger **Rider fall** and tap **I’m OK**. Try again and wait 12 real seconds. Scan the plain-text QR with a second device or copy the details. The handoff says **Queued offline**.
-5. Close the dialog, disable offline mode and open **Event log**. Acknowledgement appears when the local demo server responds. Replay speed does not shorten the rider check. Use the circular arrow next to playback speed to restore the sample ride.
+3. Under **Simulate event**, select **Pothole hit**. A moving bump adds a report. In **Hazards**, select that report and simulate two more distinct riders. Confirm the warning appears for an approaching rider. For an immediately visible example ahead, use the pending report at 5,950 m. Try marking it cleared.
+4. On **Ride**, select **Online → Enable offline mode**. Trigger **Rider fall** and tap **I’m OK**. Try again and wait 12 real seconds. Scan the plain-text QR with a second device or copy the details. The handoff says **Queued offline**.
+5. Close the dialog, disable offline mode and open **Events**. Acknowledgement appears when the local demo server responds. Replay speed does not shorten the rider check. Use the circular arrow next to playback speed to restore the sample ride.
 
 **Test a real outage.** After the first successful load, disable the browser network in DevTools, reload and repeat step 4 without the manual toggle. Reload during the countdown and after the QR appears. Restore connectivity and watch the same record sync. The manual toggle pauses drill uploads, group sync and weather updates.
 
 ## Exchange evidence without a server
 
-In **Hazard desk → Exchange reports**, save a JSON file and move it to a second device by a local file transfer. Import it there. The receiving browser merges distinct evidence, rejects other corridors, skips stale records and ignores exact duplicates. Reimporting is safe. Each file contains synthetic rider numbers, distances, times and hazard types. It excludes crash records. Only import trusted files. Rider numbers are self-asserted and files are unsigned.
+In **Hazards → Exchange reports**, save a JSON file and move it to a second device by a local file transfer. Import it there. The receiving browser merges distinct evidence, rejects other corridors, skips stale records and ignores exact duplicates. Reimporting is safe. Each file contains synthetic rider numbers, distances, times and hazard types. It excludes crash records. Only import trusted files. Rider numbers are self-asserted and files are unsigned.
 
 For a deterministic check, on the first device add two loose gravel reports at 4,200 m from riders 21 and 22. Export. On the second device add rider 23 at the same position and import the file within 15 minutes. The warning should become confirmed. Devices need reasonably aligned clocks. Clearing is local. An older file can restore reports that were cleared.
 

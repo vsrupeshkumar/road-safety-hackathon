@@ -3,11 +3,7 @@ import { createRoot } from 'react-dom/client'
 import {
   Sun,
   Moon,
-  Smartphone,
   SkipForward,
-  Navigation,
-  MapPinned,
-  History,
   Wifi,
   WifiOff,
   HelpCircle,
@@ -47,11 +43,12 @@ import { usePreference, riderText, type Language } from './preferences.ts'
 import './style.css'
 import { Instrument } from './Instrument.tsx'
 import './map.css'
+import { Dock, pages } from './Dock.tsx'
+import { RideStory } from './RideStory.tsx'
+import './studio.css'
 const invite = invitation(location.hash)
 if (invite) history.replaceState(null, '', '#live')
 
-const pages = ['Ride monitor', 'Hazard desk', 'Event log', 'Live ride']
-const nav = [Navigation, MapPinned, History, Smartphone]
 const scenarios = [
   { label: 'Rider fall', icon: AlertOctagon, detail: 'Start a 12-second safety check' },
   { label: 'Pothole hit', icon: Activity, detail: 'Register a bump with continued motion' },
@@ -221,19 +218,14 @@ function App() {
             <img src="./mark.svg" alt="" />
             RoadRelay
           </button>
-          <nav>
-            {nav.map((Icon, i) => (
-              <button
-                type="button"
-                key={pages[i]}
-                aria-current={page === i ? 'page' : undefined}
-                onClick={() => goto(i)}
-              >
-                <Icon />
-                {pages[i]}
-              </button>
-            ))}
-          </nav>
+          <Dock
+            page={page}
+            go={goto}
+            film={() => {
+              if (r.playing) send({ type: 'play' })
+              open('Ride film')
+            }}
+          />
           <div className="tools">
             <Weather weather={weather} />
             <button
@@ -452,7 +444,18 @@ function App() {
                 </button>
               </div>
             </section>
-            <aside className="side">
+            <aside
+              className="side"
+              onPointerMove={(event) => {
+                if (event.pointerType !== 'mouse') return
+                const panel = event.currentTarget
+                const box = panel.getBoundingClientRect()
+                panel.style.setProperty(
+                  '--shine',
+                  `${event.clientX - box.left}px ${event.clientY - box.top}px`,
+                )
+              }}
+            >
               <div className="sideContent">
                 <div className="trip">
                   <div className="between">
@@ -683,8 +686,7 @@ function App() {
         )}
         <footer>
           <span>
-            <ShieldCheck /> {page === 3 ? 'GPS is optional' : 'Synthetic telemetry'} · No emergency
-            services connected
+            <ShieldCheck /> {page === 3 ? 'GPS is optional' : 'Simulation'} · No emergency dispatch
           </span>
           <button type="button" className="link" onClick={() => open('Offline mode')}>
             {ready ? <CloudCheck /> : <Clock3 />}
@@ -694,6 +696,8 @@ function App() {
       </main>
       {r.check ? (
         <CheckIn lang={lang} ride={r} now={now} send={send} />
+      ) : panel === 'Ride film' ? (
+        <RideStory close={close} />
       ) : active && currentCase ? (
         <Modal
           title="Emergency handoff"
