@@ -23,6 +23,7 @@ test('network disabled, offline reload mid-check, single sync on return', async 
   await begin(page)
   await context.setOffline(true)
   await page.reload()
+  await button(page, 'Route').click()
   await expect(page.locator('.brand img')).toHaveJSProperty('complete', true)
   await expect(page.locator('.instrument .dial svg')).toBeVisible()
   await expect(page.locator('.instrument .stats')).toContainText('48 km/h')
@@ -97,6 +98,7 @@ test('surface, speed, replay, offline toggle, leak, inspection and repair', asyn
 })
 test('map and forecast fit phones and desktops', async ({ page }) => {
   await begin(page)
+  await button(page, 'Route').click()
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 850 })
     await expect(page.locator('canvas')).toBeVisible()
@@ -114,6 +116,7 @@ test('map framing keeps both endpoints clear of controls and follows a drag with
   page,
 }) => {
   await begin(page)
+  await button(page, 'Route').click()
   for (const [width, height] of [
     [320, 680],
     [390, 844],

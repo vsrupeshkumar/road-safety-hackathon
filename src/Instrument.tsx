@@ -4,47 +4,35 @@ import type { Ride } from './engine.ts'
 
 function Dial({ speed }: { speed: number }) {
   const position = Math.min(1, speed / 100)
-  const arc = 'M 22.45 130 A 78 78 0 1 1 157.55 130'
   return (
     <div className="dial">
-      <svg viewBox="0 0 180 150" aria-hidden="true">
-        <defs>
-          <linearGradient id="dialInk" x1="0%" y1="75%" x2="85%" y2="0%">
-            <stop stopColor="#48cffa" />
-            <stop offset="0.72" stopColor="#598aff" />
-            <stop offset="1" stopColor="#7180fc" />
-          </linearGradient>
-        </defs>
-        <g fill="none" strokeLinecap="round" strokeWidth="8.5">
-          <path d={arc} stroke="#36445d" />
-          <path
-            d={arc}
-            pathLength="100"
-            stroke="url(#dialInk)"
-            strokeDasharray={`${position * 100} 100`}
-          />
-        </g>
-        {Array.from({ length: 41 }, (_, i) => (
-          <line
-            key={i * 6}
-            transform={`rotate(${i * 6 - 120} 90 91)`}
-            x1="90"
-            y1="24"
-            x2="90"
-            y2={i % 4 === 0 ? 32 : 28}
-            stroke={i / 40 <= position ? '#b5e7ff' : '#71819d'}
-            strokeWidth={i % 4 === 0 ? 1.8 : 1}
-          />
-        ))}
-        <circle
-          r="5.5"
-          cx="90"
-          cy="13"
+      <svg viewBox="0 0 180 151" aria-hidden="true">
+        {Array.from({ length: 61 }, (_, i) => {
+          const strong = i % 6 === 0
+          return (
+            <line
+              key={i * 4}
+              transform={`rotate(${i * 4 - 120} 90 91)`}
+              x1="90"
+              y1="7"
+              x2="90"
+              y2={strong ? 27 : 21}
+              stroke={i / 60 <= position ? 'var(--signal)' : 'var(--tick)'}
+              strokeWidth={strong ? 3.7 : 2.4}
+            />
+          )
+        })}
+        <path
+          d="M85 31 L90 21 L95 31 Z"
+          fill="var(--signal)"
           transform={`rotate(${position * 240 - 120} 90 91)`}
-          stroke="#5794ff"
-          strokeWidth="3"
-          fill="white"
         />
+        <text x="21" y="148">
+          0
+        </text>
+        <text x="141" y="148">
+          100
+        </text>
       </svg>
       <div>
         <b>{speed}</b> km/h
@@ -70,7 +58,11 @@ function Signal({ m, lean, stopped }: { m: number; lean: boolean; stopped: boole
         <b>{lean ? `${Math.round(value)}°` : value.toFixed(1)}</b>
         {!lean && ' g'}
       </div>
-      <svg viewBox="0 0 80 28" aria-hidden="true" style={{ color: lean ? '#58acff' : '#58d4bc' }}>
+      <svg
+        viewBox="0 0 80 28"
+        aria-hidden="true"
+        style={{ color: lean ? 'var(--signal)' : 'var(--green)' }}
+      >
         <path
           d={path}
           stroke="currentColor"

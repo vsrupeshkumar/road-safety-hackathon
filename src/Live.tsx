@@ -1,4 +1,4 @@
-import { packVote, readVote, type Vote } from './transfer.ts'
+import { packVote, readVote, voteFresh, type Vote } from './transfer.ts'
 import { useEffect, useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import {
@@ -22,7 +22,16 @@ import {
 import { MapView } from './Map.tsx'
 import { Modal, time } from './Panels.tsx'
 import { kinds, type Hazard } from './engine.ts'
-import { sector, range, project, distance, coordinates, osmLink, hospitals } from './route.ts'
+import {
+  lengthM,
+  sector,
+  range,
+  project,
+  distance,
+  coordinates,
+  osmLink,
+  hospitals,
+} from './route.ts'
 import { invitation, type useRelay, type useWeather } from './relay.ts'
 
 export function Weather({ weather }: { weather: ReturnType<typeof useWeather> }) {
@@ -91,37 +100,70 @@ export function Weather({ weather }: { weather: ReturnType<typeof useWeather> })
     </>
   )
 }
+function current(fix: GeolocationPosition | undefined, now: number): fix is GeolocationPosition {
+  return !!fix && now - fix.timestamp < 30000 && now >= fix.timestamp - 3000
+}
+
+function validFix({ coords, timestamp }: GeolocationPosition) {
+  return (
+    !!coords &&
+    Number.isFinite(timestamp) &&
+    timestamp <= Date.now() + 3000 &&
+    Number.isFinite(coords.latitude) &&
+    Math.abs(coords.latitude) <= 90 &&
+    Number.isFinite(coords.longitude) &&
+    Math.abs(coords.longitude) <= 180 &&
+    Number.isFinite(coords.accuracy) &&
+    coords.accuracy >= 0 &&
+    (coords.speed == null || (Number.isFinite(coords.speed) && coords.speed >= 0))
+  )
+}
+
 function useGPS() {
   const [active, start] = useState(false)
   const [fix, update] = useState<GeolocationPosition>()
   const [error, fail] = useState('')
   useEffect(() => {
     if (!active) return
-    if (!navigator.geolocation) {
-      fail('GPS requires HTTPS and location access.')
-      start(false)
-      return
-    }
     let live = true
-    const id = navigator.geolocation.watchPosition(
-      (p) => {
-        if (!live) return
-        fail('')
-        update(p)
-      },
-      (e) => {
-        if (!live) return
-        update(undefined)
-        if (e.code === 1) {
-          fail('Location blocked. Allow location in site settings and try again.')
-          start(false)
-        } else fail('Waiting for a GPS fix. Move to an open area when safe.')
-      },
-      { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 },
-    )
-    return () => {
+    const denied = () => {
       live = false
-      navigator.geolocation.clearWatch(id)
+      update(undefined)
+      fail('Location blocked. Allow location in site settings and try again.')
+      start(false)
+    }
+    try {
+      if (!navigator.geolocation) {
+        fail('GPS requires HTTPS and location access.')
+        start(false)
+        return
+      }
+      const geo = navigator.geolocation
+      const id = geo.watchPosition(
+        (p) => {
+          if (!live) return
+          if (!validFix(p)) {
+            fail('Invalid GPS reading. Waiting for a new fix.')
+            update(undefined)
+            return
+          }
+          fail('')
+          update(p)
+        },
+        (e) => {
+          if (!live) return
+          update(undefined)
+          if (e.code === 1) denied()
+          else fail('Waiting for a GPS fix. Move to an open area when safe.')
+        },
+        { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 },
+      )
+      return () => {
+        live = false
+        geo.clearWatch(id)
+      }
+    } catch {
+      denied()
     }
   }, [active])
   function toggle() {
@@ -157,7 +199,7 @@ function CopyText({ text }: { text: string }) {
         }
       }}
     >
-      {status ? <Check /> : <Copy />}
+      {status === 'Copied' ? <Check /> : <Copy />}
       {status || 'Copy'}
     </button>
   )
@@ -167,27 +209,53 @@ export function Live({
   relay,
   dark,
   invite,
+  clearInvite,
   offline,
 }: {
   now: number
   relay: ReturnType<typeof useRelay>
   dark: boolean
   invite: string
+  clearInvite?: () => void
   offline: boolean
 }) {
   const { group, join, leave, submit, spots, note, status, saved } = relay
   const { active, fix, error, toggle } = useGPS()
-  const [transfer, write] = useState('')
-  const [code, input] = useState(invite)
-  const [panel, show] = useState(invite && !group ? 'Join group' : '')
-  const [selected, select] = useState<Hazard>()
+  const [transfer, write] = useState<{ room: string; vote: Vote }>()
+  const [snapshot, capture] = useState<{ message: string; position: GeolocationPosition }>()
+  const [segment, target] = useState<number>()
+  const [code, input] = useState(invite === group?.room ? '' : invite)
+  const [panel, show] = useState(invite && invite !== group?.room ? 'Join group' : '')
+  const [joining, wait] = useState(false)
+  // Keep a pasted group's private ID on the intended relay.
+  const roomCode = invitation(code)
+  const validInvite =
+    roomCode &&
+    [
+      roomCode,
+      `#ride=${roomCode}`,
+      `${location.origin + location.pathname}#ride=${roomCode}`,
+    ].includes(code.trim())
+  const [selection, select] = useState<Hazard>()
+  const selected = spots.find((s) => s.key === selection?.key)
+  useEffect(() => {
+    if (invite) clearInvite?.()
+  }, [clearInvite, invite])
   const net = useNetwork()
-  const fresh = fix && now - fix.timestamp < 30000 && now >= fix.timestamp - 3000 ? fix : undefined
+  const fresh = active && current(fix, Date.now()) ? fix : undefined
   const coords = fresh?.coords
   const speed = coords?.speed
   const match = coords && project(coords.latitude, coords.longitude)
   const onRoad = match && coords && coords.accuracy <= 50 && match.offset <= 80 ? match : undefined
   const stopped = typeof speed !== 'number' || speed <= 1
+  const here = onRoad && Math.min(Math.ceil(lengthM / 50) - 1, Math.floor(onRoad.m / 50))
+  const blocked = !stopped
+    ? 'Stop safely before reporting.'
+    : !onRoad
+      ? 'GPS on the pilot route is required.'
+      : ''
+  const reportWarning =
+    blocked || (segment !== here ? 'Your segment changed. Close and start a new report.' : '')
   const pin = coords && `${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)}`
   const body =
     fresh && coords
@@ -231,6 +299,22 @@ export function Live({
   const close = () => {
     show('')
     select(undefined)
+    capture(undefined)
+    write(undefined)
+    target(undefined)
+    input('')
+  }
+  async function enterGroup(room?: string) {
+    if (joining) return
+    wait(true)
+    try {
+      if (await join(room)) {
+        if (room) close()
+        else show('Invite riders')
+      }
+    } finally {
+      wait(false)
+    }
   }
   return (
     <>
@@ -318,7 +402,11 @@ export function Live({
                 type="button"
                 className={active ? 'btn wide' : 'quickShare'}
                 disabled={!fresh}
-                onClick={() => show('Share location')}
+                onClick={() => {
+                  if (!current(fresh, Date.now())) return
+                  capture({ message: body, position: fresh })
+                  show('Share location')
+                }}
               >
                 <MessageSquare />
                 Share location by SMS or QR
@@ -342,18 +430,22 @@ export function Live({
                     <button
                       type="button"
                       className="btn dark"
-                      onClick={async () => {
-                        await join()
-                        show('Invite riders')
-                      }}
+                      disabled={joining}
+                      onClick={() => enterGroup()}
                     >
                       <Plus />
                       Create group
                     </button>
-                    <button type="button" className="btn" onClick={() => show('Join group')}>
+                    <button
+                      type="button"
+                      disabled={joining}
+                      className="btn"
+                      onClick={() => show('Join group')}
+                    >
                       Join group
                     </button>
                   </div>
+                  {note && <p role="status">{note}</p>}
                 </>
               ) : (
                 <>
@@ -369,19 +461,22 @@ export function Live({
                     type="button"
                     className="btn dark wide"
                     disabled={!onRoad || !stopped}
-                    onClick={() => show('Share a hazard')}
+                    onClick={() => {
+                      target(here)
+                      show('Share a hazard')
+                    }}
                   >
                     <Plus />
                     Report at my location
                   </button>
                   <small role="status">
-                    {note ||
-                      (!onRoad
-                        ? 'GPS on the pilot route is required.'
-                        : !stopped
-                          ? 'Stop safely before reporting.'
-                          : 'Share a 50 m segment only.')}{' '}
+                    {blocked ||
+                      note ||
+                      (speed == null
+                        ? 'Speed unknown. Report only while parked.'
+                        : 'Share a 50 m segment only.')}{' '}
                     · {group.queue.length} queued
+                    {note && blocked && <> · {note}</>}
                   </small>
                   <div className="between">
                     <button type="button" className="link" onClick={() => show('Receive report')}>
@@ -488,11 +583,11 @@ export function Live({
               <p>Choose a report to pass to another group member who has data.</p>
               {group.queue.map((v) => (
                 <button
-                  key={[v.at, v.source, v.kind].join('-')}
+                  key={[v.at, v.source, v.segment, v.kind].join('-')}
                   type="button"
                   className="btn wide"
-                  onClick={async () => {
-                    write(await packVote(group.room, group.device, v))
+                  onClick={() => {
+                    write({ room: group.room, vote: v })
                     show('Forward report')
                   }}
                 >
@@ -502,15 +597,28 @@ export function Live({
               {!group.queue.length && <p>Queue empty</p>}
             </>
           ) : panel === 'Forward report' ? (
-            <Share value={transfer} invite={false} forwarding />
+            group &&
+            transfer &&
+            transfer.room === group.room &&
+            voteFresh(transfer.vote.at, now) ? (
+              <Forward room={group.room} device={group.device} vote={transfer.vote} />
+            ) : (
+              <p role="status">This report expired or is no longer available.</p>
+            )
           ) : panel === 'Receive report' && group ? (
             <Receive
+              now={now}
               room={group.room}
               add={(v) => {
                 relay.enqueue(v)
                 close()
               }}
             />
+          ) : panel === 'Join group' && group ? (
+            <p>
+              You already belong to a different group. To switch, close this message, leave your
+              current group and open the new invitation again.
+            </p>
           ) : panel === 'Join group' ? (
             <>
               <p>Paste the private link from another rider. Only join people you trust.</p>
@@ -522,14 +630,17 @@ export function Live({
               <button
                 type="button"
                 className="btn dark wide"
-                disabled={!invitation(code)}
-                onClick={() => {
-                  join(invitation(code))
-                  close()
-                }}
+                disabled={joining || !validInvite}
+                onClick={() => enterGroup(roomCode)}
               >
                 Join this group
               </button>
+              {code.trim() && !validInvite && (
+                <p role="alert">
+                  Use an invitation from this site or paste the private group code.
+                </p>
+              )}
+              {note && <p role="alert">{note}</p>}
             </>
           ) : panel === 'Leave group' ? (
             <>
@@ -542,7 +653,6 @@ export function Live({
                 className="btn dark wide"
                 onClick={() => {
                   leave()
-                  input('')
                   close()
                 }}
               >
@@ -577,14 +687,15 @@ export function Live({
                 Only report while parked. Share the current 50 m segment, time, hazard and a random
                 browser ID with the group server. Reports retry for up to 15 minutes.
               </p>
+              {reportWarning && <p role="alert">{reportWarning}</p>}
               {kinds.map((kind) => (
                 <button
                   type="button"
                   className="btn wide"
                   key={kind}
-                  disabled={!onRoad || !stopped}
+                  disabled={!!reportWarning}
                   onClick={() => {
-                    if (onRoad && fix && Date.now() - fix.timestamp < 30000) {
+                    if (!reportWarning && onRoad && current(fix, Date.now())) {
                       submit(kind, onRoad.m)
                       close()
                     }
@@ -605,17 +716,44 @@ export function Live({
                 local conditions.
               </p>
             </>
+          ) : panel === 'Invite riders' && group ? (
+            <Share value={link} invite />
+          ) : panel === 'Share location' ? (
+            fresh && snapshot && current(snapshot.position, Date.now()) ? (
+              <Share value={snapshot.message} invite={false} />
+            ) : (
+              <p role="status">Location expired. Close and share again with a fresh GPS fix.</p>
+            )
           ) : (
-            <Share
-              value={panel === 'Invite riders' ? link : body}
-              invite={panel === 'Invite riders'}
-            />
+            <p role="status">This report is no longer available.</p>
           )}
         </Modal>
       )}
     </>
   )
 }
+function Forward({ room, device, vote }: { room: string; device: string; vote: Vote }) {
+  const [code, set] = useState<string | null>()
+  useEffect(() => {
+    let live = true
+    packVote(room, device, vote).then(
+      (value) => {
+        if (live) set(value)
+      },
+      () => {
+        if (live) set(null)
+      },
+    )
+    return () => {
+      live = false
+    }
+  }, [room, device, vote])
+  if (code === null)
+    return <p role="alert">Could not sign this report. Check that the site uses HTTPS.</p>
+  if (!code) return <p role="status">Preparing report…</p>
+  return <Share value={code} invite={false} forwarding />
+}
+
 function Share({
   value,
   invite,
@@ -625,7 +763,6 @@ function Share({
   invite: boolean
   forwarding?: boolean
 }) {
-  if (!value) return <p>Location expired. Wait for a current GPS fix.</p>
   return (
     <>
       <div className="shareQR">
@@ -636,7 +773,7 @@ function Share({
           ? 'Share this code with your group by SMS or QR. Ask another rider to paste it in Receive report. It expires 15 minutes after the observation.'
           : invite
             ? 'Anyone with this link can read and add reports. Connect to the same server on each phone.'
-            : 'This shares your exact GPS reading. A QR works without mobile data.'}
+            : 'This shares one exact GPS reading. The QR works offline and disappears 30 seconds after the reading.'}
       </p>
       <textarea
         readOnly
@@ -666,16 +803,19 @@ function Share({
   )
 }
 
-function Receive({ room, add }: { room: string; add: (v: Vote) => void }) {
+function Receive({ room, add, now }: { room: string; add: (v: Vote) => void; now: number }) {
   const [raw, change] = useState('')
-  const [vote, check] = useState<Vote | null>()
+  const [verified, check] = useState<Vote | null>()
+  const vote = verified && !voteFresh(verified.at, now) ? null : verified
   useEffect(() => {
     let current = true
     check(undefined)
     if (raw)
-      readVote(room, raw, Date.now()).then((v) => {
-        if (current) check(v)
-      })
+      readVote(room, raw, Date.now())
+        .catch(() => null)
+        .then((v) => {
+          if (current) check(v)
+        })
     return () => {
       current = false
     }
@@ -701,7 +841,7 @@ function Receive({ room, add }: { room: string; add: (v: Vote) => void }) {
         disabled={!vote}
         className="btn dark wide"
         onClick={() => {
-          if (vote) add(vote)
+          if (vote && voteFresh(vote.at, Date.now())) add(vote)
         }}
       >
         Relay to group

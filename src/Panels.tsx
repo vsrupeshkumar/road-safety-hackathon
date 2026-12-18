@@ -115,7 +115,15 @@ export function CheckIn({
     </Modal>
   )
 }
-export function Receipt({ item, offline }: { item: Case; offline: boolean }) {
+export function Receipt({
+  item,
+  offline,
+  rejected,
+}: {
+  item: Case
+  offline: boolean
+  rejected: boolean
+}) {
   const [copied, copy] = useState(false)
   const [fallback, show] = useState(false)
   const p = item.packet
@@ -184,7 +192,15 @@ export function Receipt({ item, offline }: { item: Case; offline: boolean }) {
         </div>
         <div>
           {item.received ? <CloudCheck /> : <WifiOff />} Demo sync{' '}
-          <b>{item.received ? 'Acknowledged' : offline ? 'Queued offline' : 'Pending receipt'}</b>
+          <b>
+            {item.received
+              ? 'Acknowledged'
+              : rejected
+                ? 'Rejected by server'
+                : offline
+                  ? 'Queued offline'
+                  : 'Pending receipt'}
+          </b>
         </div>
       </div>
       <small>
@@ -196,7 +212,8 @@ export function Receipt({ item, offline }: { item: Case; offline: boolean }) {
 export function Forecast({ ride: r, send, now }: { ride: Ride; send: Send; now: number }) {
   const { ahead, stop, tyre, psi, margin } = forecast(r, now)
   const h = ahead[0]
-  const [target, adjust] = useState(Math.min(30, r.speed - 1))
+  const [chosen, adjust] = useState(30)
+  const target = Math.max(15, Math.min(chosen, r.speed - 1))
   const slower = stopping(target, r.wet)
   return (
     <>
@@ -360,20 +377,32 @@ export function HazardInfo({
     </>
   )
 }
-export function ReportForm({ ride, send, close }: { ride: Ride; send: Send; close: () => void }) {
+export function ReportForm({
+  ride,
+  send,
+  close,
+}: {
+  ride: Ride
+  send: (a: Action) => Ride
+  close: () => void
+}) {
   const [kind, set] = useState<Kind>('Pothole')
+  const [error, setError] = useState('')
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault()
         const fd = new FormData(e.currentTarget)
-        send({
+        const next = send({
           type: 'report',
           report: { kind, m: Number(fd.get('m')), at: Date.now(), rider: Number(fd.get('rider')) },
         })
-        close()
+        if (next.reports === ride.reports)
+          setError('Report could not be added. Check for a duplicate or clear older hazards.')
+        else close()
       }}
     >
+      {error && <p role="alert">{error}</p>}
       <p>Add evidence to this device’s demo. Repeated reports by one rider count once.</p>
       <label>
         Hazard type

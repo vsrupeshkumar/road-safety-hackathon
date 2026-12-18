@@ -1,0 +1,191 @@
+import { useEffect, useRef, useState } from 'react'
+import { Box, Camera, Hospital, Route, TriangleAlert } from 'lucide-react'
+import { MapView } from './Map.tsx'
+import { brakingAt, type Hazard, type Ride } from './engine.ts'
+import type { Frame, createScene } from './scene/render.ts'
+
+function Street({
+  ride,
+  dark,
+  next,
+  angle,
+  onFail,
+}: {
+  ride: Ride
+  dark: boolean
+  next?: Hazard
+  angle: number
+  onFail: () => void
+}) {
+  const ref = useRef<HTMLCanvasElement>(null)
+  const scene = useRef<ReturnType<typeof createScene> | null>(null)
+  const latest = useRef<Frame>({
+    m: ride.m,
+    dark,
+    wet: ride.wet,
+    speed: ride.speed,
+    playing: ride.playing,
+    angle,
+    next,
+  })
+  const [loaded, ready] = useState(false)
+  useEffect(() => {
+    const canvas = ref.current
+    if (!canvas) return
+    let disposed = false
+    const observer = new ResizeObserver(() => scene.current?.draw(latest.current))
+    function fail() {
+      if (!disposed) onFail()
+    }
+    canvas.addEventListener('webglcontextlost', fail)
+    import('./scene/render.ts')
+      .then(({ createScene }) => {
+        if (disposed) return
+        scene.current = createScene(canvas)
+        observer.observe(canvas)
+        scene.current.draw(latest.current)
+        ready(true)
+      })
+      .catch(fail)
+    return () => {
+      disposed = true
+      observer.disconnect()
+      canvas.removeEventListener('webglcontextlost', fail)
+      scene.current?.dispose()
+      scene.current = null
+    }
+  }, [onFail])
+  useEffect(() => {
+    const current = scene.current
+    const from = latest.current
+    const to = {
+      m: ride.m,
+      dark,
+      wet: ride.wet,
+      speed: ride.speed,
+      playing: ride.playing,
+      angle,
+      next,
+    }
+    if (
+      !current ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      (!ride.playing && from.angle === angle) ||
+      Math.abs(to.m - from.m) > 40
+    ) {
+      latest.current = to
+      current?.draw(to)
+      return
+    }
+    const start = performance.now()
+    let id = 0
+    function animate(t: number) {
+      const fraction = Math.min(1, Math.max(0, (t - start) / 200))
+      latest.current = {
+        ...to,
+        m: from.m + (to.m - from.m) * fraction,
+        angle: from.angle + (angle - from.angle) * fraction,
+      }
+      current?.draw(latest.current)
+      if (fraction < 1) id = requestAnimationFrame(animate)
+    }
+    id = requestAnimationFrame(animate)
+    return () => cancelAnimationFrame(id)
+  }, [ride.m, ride.wet, ride.speed, ride.playing, angle, dark, next?.m, next?.kind])
+  return (
+    <>
+      <canvas aria-label="Illustrative NH 16 motorcycle replay" className="street" ref={ref} />
+      {!loaded && (
+        <span className="loadingStreet" role="status">
+          Preparing the 3D ride…
+        </span>
+      )}
+    </>
+  )
+}
+
+const angles = [9, -18, 0]
+export function RoadStage({
+  ride,
+  dark,
+  spots,
+  select,
+}: {
+  ride: Ride
+  dark: boolean
+  spots: Hazard[]
+  select: (h: Hazard) => void
+}) {
+  const [mode, setMode] = useState<'ride' | 'route' | 'hospitals' | 'fallback'>('ride')
+  const [camera, change] = useState(0)
+  const fail = useRef(() => setMode('fallback'))
+  const next = spots.find((h) => h.confirmed && h.m > Math.round(ride.m))
+  const gap = next ? next.m - ride.m : Infinity
+  const { reserve } = brakingAt(ride.speed, ride.wet, gap)
+  if (mode !== 'ride')
+    return (
+      <>
+        <MapView
+          m={ride.m}
+          dark={dark}
+          spots={spots}
+          select={select}
+          initialSupport={mode === 'hospitals'}
+          showRide={() => setMode('ride')}
+        />
+        {mode === 'fallback' && (
+          <div className="fallback" role="status">
+            3D unavailable. Replay continues on the map.
+          </div>
+        )}
+      </>
+    )
+  return (
+    <div className="roadScene">
+      <Street ride={ride} dark={dark} angle={angles[camera]} next={next} onFail={fail.current} />
+      {next && gap <= 150 && ride.speed > 0 && (
+        <button
+          type="button"
+          className="streetWarning"
+          onClick={() => select(next)}
+          data-late={reserve < 0}
+        >
+          <TriangleAlert />
+          <span>
+            <strong>
+              {next.kind} · {Math.round(gap)} m
+            </strong>
+            <small>
+              {reserve < 0 ? `${-reserve} m stopping shortfall` : `Braking point in ${reserve} m`}
+            </small>
+          </span>
+        </button>
+      )}
+      <div className="mapSwitch mapBox">
+        <button type="button" aria-pressed="true" onClick={() => change(0)}>
+          <Box />
+          3D ride
+        </button>
+        <button type="button" aria-pressed="false" onClick={() => setMode('route')}>
+          <Route />
+          Route
+        </button>
+        <button type="button" aria-pressed="false" onClick={() => setMode('hospitals')}>
+          <Hospital />
+          Hospitals
+        </button>
+      </div>
+      <div className="mapTools">
+        <button
+          type="button"
+          className="mapBox"
+          title="Change camera"
+          aria-label="Change camera"
+          onClick={() => change((camera + 1) % angles.length)}
+        >
+          <Camera />
+        </button>
+      </div>
+    </div>
+  )
+}

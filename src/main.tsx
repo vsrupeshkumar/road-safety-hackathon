@@ -37,7 +37,7 @@ import {
   AlertOctagon,
 } from 'lucide-react'
 import { approachPoint, brakingAt, hazards, forecast, pack, mergePack, type Log } from './engine.ts'
-import { MapView } from './Map.tsx'
+import { RoadStage } from './RoadStage.tsx'
 import { useRide } from './useRide.ts'
 import { km, range, sector, lengthM } from './route.ts'
 import { CheckIn, Modal, HazardInfo, Forecast, ReportForm, Receipt, time } from './Panels.tsx'
@@ -81,7 +81,21 @@ function EventList({ logs }: { logs: Log[] }) {
   )
 }
 function App() {
-  const { ride: r, send, online, ready, retry, offline, pending, saved, now } = useRide()
+  const {
+    ride: r,
+    send,
+    online,
+    ready,
+    retry,
+    offline,
+    pending,
+    saved,
+    repaired,
+    rejected,
+    retryNow,
+    now,
+  } = useRide()
+  const [pendingInvite, setPendingInvite] = useState(invite)
   const [page, go] = useState(location.hash === '#live' ? 3 : 0)
   const [theme, changeTheme] = usePreference('theme', ['day', 'night'] as const)
   const dark = theme === 'night'
@@ -103,7 +117,7 @@ function App() {
   const [message, setMessage] = useState('')
   const relayCount = relay.group?.queue.length ?? 0
   const spots = hazards(r.reports, now)
-  const { ahead, tyre, margin } = forecast(r, now)
+  const { ahead, tyre, margin, urgent: forecastUrgent } = forecast(r, now)
   const h = ahead[0]
   const matched = spots.find((item) => item.key === panel)
   const currentCase = r.cases.find((c) => c.packet.id === (r.active || caseId))
@@ -180,7 +194,7 @@ function App() {
           {sector(c.packet.m)} · {c.packet.id.slice(0, 8)}
         </small>
       </span>
-      <em>{c.received ? 'Received' : 'Pending'}</em>
+      <em>{c.received ? 'Received' : rejected.has(c.packet.id) ? 'Rejected' : 'Pending'}</em>
       <ChevronRight />
     </button>
   ))
@@ -193,7 +207,7 @@ function App() {
     setTimeout(() => URL.revokeObjectURL(link.href), 1000)
   }
   const warn = tyre?.risk && !stopped
-  const urgent = margin !== null && margin <= (5 * r.speed) / 3.6 && !stopped && !warn
+  const urgent = forecastUrgent && !stopped && !warn
   return (
     <>
       <header>
@@ -236,7 +250,7 @@ function App() {
               onClick={() => open('Offline mode')}
             >
               {offline ? <WifiOff /> : <i />}
-              {offline ? 'Offline' : retry ? 'Retrying' : 'Online'}
+              {offline ? 'Offline' : rejected.size ? 'Review sync' : retry ? 'Retrying' : 'Online'}
               {pending.length + relayCount > 0 ? ` · ${pending.length + relayCount}` : ''}
               <ChevronDown />
             </button>
@@ -252,6 +266,11 @@ function App() {
         </div>
       </header>
       <main className={page === 0 || page === 3 ? 'workbench' : 'records wrap'}>
+        {repaired && (
+          <div role="status" className="notice">
+            Some saved ride data was invalid. Valid records were kept.
+          </div>
+        )}
         {!saved && (
           <div role="alert" className="notice danger">
             Local storage unavailable. This session may be lost when you close the tab.
@@ -324,24 +343,45 @@ function App() {
           </div>
         )}
         {page === 3 && (
-          <Live invite={invite} relay={relay} dark={dark} offline={offline} now={now} />
+          <Live
+            invite={pendingInvite}
+            clearInvite={() => setPendingInvite('')}
+            relay={relay}
+            dark={dark}
+            offline={offline}
+            now={now}
+          />
         )}
 
         {page === 0 && (
           <div className="workspace replay" data-playing={r.playing}>
             <section className="mapStage" aria-label="Ride map">
-              <MapView dark={dark} m={r.m} spots={spots} select={(item) => open(item.key)} />
+              <RoadStage dark={dark} ride={r} spots={spots} select={(item) => open(item.key)} />
               <div className="player">
                 <button
                   type="button"
                   className="play"
                   aria-label={
-                    stopped ? 'Reset simulation' : r.playing ? 'Pause replay' : 'Play replay'
+                    finished
+                      ? 'Reset simulation'
+                      : stopped
+                        ? 'Inspect tyre'
+                        : r.playing
+                          ? 'Pause replay'
+                          : 'Play replay'
                   }
-                  onClick={() => send({ type: stopped ? 'rewind' : 'play' })}
+                  onClick={() =>
+                    finished
+                      ? open('Restart demo?')
+                      : stopped
+                        ? open('Trip forecast')
+                        : send({ type: 'play' })
+                  }
                 >
-                  {stopped ? (
+                  {finished ? (
                     <RotateCcw />
+                  ) : stopped ? (
+                    <Disc3 />
                   ) : r.playing ? (
                     <Pause fill="currentColor" />
                   ) : (
@@ -372,7 +412,7 @@ function App() {
                     aria-label="Route distance"
                     aria-valuetext={range(r.m)}
                     style={{
-                      background:
+                      backgroundImage:
                         'linear-gradient(to right, var(--track) ' +
                         (r.m * 100) / lengthM +
                         '%, var(--line) 0)',
@@ -469,7 +509,7 @@ function App() {
                           : warn
                             ? `25 psi in ${range(tyre.distance)}`
                             : urgent
-                              ? `${Math.max(0, margin)} m braking reserve`
+                              ? `${Math.max(0, margin ?? 0)} m braking reserve`
                               : h
                                 ? `${h.count} rider reports · ${Math.max(1, Math.round(((h.m - r.m) * 3.6) / r.speed))} s away`
                                 : 'Stay aware of road conditions'}
@@ -662,7 +702,14 @@ function App() {
             close()
           }}
         >
-          <Receipt item={currentCase} offline={offline} />
+          {!saved && (
+            <p role="alert">Storage is unavailable. Copy the details before closing this tab.</p>
+          )}
+          <Receipt
+            item={currentCase}
+            offline={offline}
+            rejected={rejected.has(currentCase.packet.id)}
+          />
           <button
             type="button"
             className="btn dark wide"
@@ -826,7 +873,19 @@ function App() {
               Offline mode pauses uploads. Demo handoffs retry while this tab is open and online.
               Live group reports also wait for a connection and expire after 15 minutes.
             </p>
-            {retry && <p role="alert">Demo server unavailable. Waiting for acknowledgement.</p>}
+            {!offline && retry && (
+              <p role="status">Waiting for a matching receipt. Retrying automatically.</p>
+            )}
+            {rejected.size > 0 && (
+              <p role="alert">
+                {rejected.size} rejected by the demo server. Review these handoffs in the event log.
+              </p>
+            )}
+            {!offline && (retry || rejected.size > 0) && (
+              <button type="button" className="btn wide" onClick={retryNow}>
+                Retry pending handoffs
+              </button>
+            )}
             <button
               type="button"
               className="btn dark wide"

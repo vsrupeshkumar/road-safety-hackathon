@@ -13,31 +13,38 @@ export type Hazard = {
 }
 const minute = 60000
 const windowMs = 15 * minute
+const warningMs = 60 * minute
+// A vote can support a quorum at age 15 min. That proof expires 60 min later.
+const retained = (a: Report, now: number) => now - a.at < windowMs + warningMs
+const signature = (a: Report) => [a.kind, a.at, a.m, a.rider].join(':')
+export function validReport(a: Report, now: number) {
+  return (
+    !!a &&
+    Number.isInteger(a.rider) &&
+    a.rider >= 1 &&
+    a.rider <= 99 &&
+    Number.isInteger(a.m) &&
+    a.m >= 0 &&
+    a.m <= lengthM &&
+    kinds.includes(a.kind) &&
+    Number.isSafeInteger(a.at) &&
+    a.at <= now
+  )
+}
 export const checkMs = 12000
 export const keyOf = (r: Report) => `${r.kind}-${Math.floor(r.m / 50)}`
 export function hazards(reports: Report[], now: number) {
   const groups = new Map<string, Report[]>()
   for (const r of reports) {
-    if (
-      !Number.isInteger(r.rider) ||
-      r.rider < 1 ||
-      r.rider > 99 ||
-      !Number.isFinite(r.m) ||
-      r.m < 0 ||
-      r.m > lengthM ||
-      !kinds.includes(r.kind) ||
-      !Number.isFinite(r.at) ||
-      r.at > now ||
-      now - r.at > 75 * minute
-    )
-      continue
+    if (!validReport(r, now) || !retained(r, now)) continue
     const id = keyOf(r)
     if (!groups.has(id)) groups.set(id, [])
     groups.get(id)?.push(r)
   }
   const result: Hazard[] = []
   for (const [key, items] of groups) {
-    items.sort((a, b) => a.at - b.at)
+    // Ties must resolve identically regardless of which offline file arrived first.
+    items.sort((a, b) => a.at - b.at || a.m - b.m)
     const recent = new Map<number, Report>()
     function prune(t: number) {
       for (const [id, r] of recent) if (t - r.at > windowMs) recent.delete(id)
@@ -51,7 +58,7 @@ export function hazards(reports: Report[], now: number) {
       if (recent.size >= 3) proof = [...recent.values()]
     }
     prune(now)
-    const confirmed = !!proof.length && now - proof[proof.length - 1].at < 60 * minute
+    const confirmed = !!proof.length && now - proof[proof.length - 1].at < warningMs
     const votes = confirmed ? proof : [...recent.values()]
     if (votes.length)
       result.push({
@@ -63,16 +70,18 @@ export function hazards(reports: Report[], now: number) {
         last: votes[votes.length - 1].at,
       })
   }
-  return result.sort((a, b) => a.m - b.m)
+  return result.sort((a, b) => a.m - b.m || kinds.indexOf(a.kind) - kinds.indexOf(b.kind))
 }
 
 export type Signal = { before: number; speed: number; lean: number; g: number }
 export function classify(s: Signal) {
   if (
-    !Object.values(s).every(Number.isFinite) ||
+    !s ||
+    ![s.before, s.speed, s.lean, s.g].every(Number.isFinite) ||
     s.before < 0 ||
     s.speed < 0 ||
     s.g < 0 ||
+    s.g > 30 ||
     Math.abs(s.lean) > 180
   )
     return 'invalid'
@@ -176,34 +185,46 @@ export const reactionSeconds = 1.5
 export function brakingAt(speed: number, wet: boolean, gap: number) {
   const stop = stopping(speed, wet)
   const reserve = Math.floor(gap) - stop
-  const timeLeft = speed > 0 ? (reserve * 3.6) / speed : Infinity
+  const timeLeft = speed > 0 ? ((gap - stop) * 3.6) / speed : Infinity
   return { stop, reserve, timeLeft, reaction: Math.round((speed / 3.6) * reactionSeconds) }
 }
+const leakSamples = [32, 31.4, 30.8]
+// Project once from the original sample. Rounding a new distance on every tick
+// could move the threshold past the destination as the replay advances.
+const leakDistance = pressureForecast(leakSamples, lengthM)?.distance ?? Infinity
+function inspectionPoint(r: Ride) {
+  return r.leakAt === null ? Infinity : r.leakAt + leakDistance
+}
 export function seekBounds(r: Ride) {
-  // A leak starts at a known sample. Seeking cannot skip the inspection.
-  const start = r.leakAt ?? 0
-  const limit = pressureForecast([32, 31.4, 30.8], lengthM)
-  const end = r.leakAt !== null && limit ? Math.min(lengthM, start + limit.distance) : lengthM
-  return { start, end }
+  return { start: r.leakAt ?? 0, end: Math.min(lengthM, inspectionPoint(r)) }
+}
+// Only the replay slider uses integer metres. The timer, alert and log all
+// cross the five-second threshold at the same fractional route position.
+function warningAt(h: Hazard, speed: number, stop: number) {
+  return h.m - stop - (5 * speed) / 3.6
 }
 export function approachPoint(r: Ride, h: Hazard) {
   const speed = r.speed || r.cruise || 48
-  return Math.max(0, Math.ceil(h.m - stopping(speed, r.wet) - (5 * speed) / 3.6))
+  return Math.max(0, Math.ceil(warningAt(h, speed, stopping(speed, r.wet))))
 }
 export function forecast(r: Ride, now: number) {
   const ahead = hazards(r.reports, now).filter((h) => h.confirmed && h.m > Math.round(r.m))
   const stop = stopping(r.speed, r.wet)
   const travelled = r.leakAt === null ? 0 : Math.max(0, r.m - r.leakAt)
   const psi =
-    r.leakAt === null
-      ? [32, 32, 32]
-      : [32, 31.4, 30.8].map((v) => Math.max(5, v - travelled * 0.006))
-  const tyre = pressureForecast(psi, lengthM - r.m)
+    r.leakAt === null ? [32, 32, 32] : leakSamples.map((v) => Math.max(5, v - travelled * 0.006))
+  const point = inspectionPoint(r)
+  const tyre = {
+    distance: Math.max(0, Math.ceil(point - r.m)),
+    risk: point <= lengthM,
+    psi: psi[psi.length - 1],
+  }
   return {
     ahead,
     stop,
     tyre,
     psi,
+    urgent: !!ahead.length && r.speed > 0 && r.m >= warningAt(ahead[0], r.speed, stop),
     margin: ahead.length ? Math.floor(ahead[0].m - r.m) - stop : null,
   }
 }
@@ -238,11 +259,17 @@ export function step(state: Ride, action: Action, now: number): Ride {
   function log(category: Category, title: string, detail: string) {
     r = { ...r, logs: [{ category, title, detail, at: now }, ...r.logs].slice(0, 200) }
   }
+  function finish(m: number, cruise: number) {
+    if (m === inspectionPoint(r))
+      log('Ride', 'Tyre threshold reached', 'Replay stopped · 25 psi model limit')
+    else log('Ride', 'Ride complete', `Vani Vihar · ${km(lengthM)}`)
+    return { ...r, playing: false, m, speed: 0, cruise }
+  }
   // Wall time stays independent of replay speed, pause, reload and playback position.
   if (r.check && now >= r.check.at + checkMs) {
     const p = r.check
     r = { ...r, check: null, active: p.id, cases: [{ packet: p, received: false }, ...r.cases] }
-    log('Response', 'Handoff created', 'No reply in 12 s · Saved on device')
+    log('Response', 'Handoff created', 'No reply in 12 s · Drill queued')
   }
   if (action.type === 'offline') {
     r = { ...r, offline: !r.offline }
@@ -271,14 +298,15 @@ export function step(state: Ride, action: Action, now: number): Ride {
     return r
   }
   switch (action.type) {
-    case 'rewind':
-      return {
-        ...initial(now),
-        offline: r.offline,
-        cases: r.cases
-          .filter((c) => !c.received)
-          .concat(r.cases.filter((c) => c.received).slice(0, 20)),
-      }
+    case 'rewind': {
+      // Old offline cases may be acknowledged after newer cases. Keep event order.
+      let receipts = 0
+      const cases = r.cases
+        .slice()
+        .sort((a, b) => b.packet.at - a.packet.at)
+        .filter((c) => !c.received || ++receipts <= 20)
+      return { ...initial(now), offline: r.offline, cases }
+    }
     case 'rate':
       return { ...r, rate: r.rate === 1 ? 4 : r.rate === 4 ? 8 : 1 }
     case 'play':
@@ -288,17 +316,16 @@ export function step(state: Ride, action: Action, now: number): Ride {
       const { start, end } = seekBounds(r)
       const m = Math.max(start, Math.min(end, Math.round(action.m)))
       const cruise = r.speed || r.cruise || 48
-      const atLimit = m === end
-      return { ...r, m, cruise, speed: atLimit ? 0 : cruise, playing: false }
+      if (m === end) return r.speed ? finish(m, cruise) : r
+      return { ...r, m, cruise, speed: cruise, playing: false }
     }
     case 'tick': {
-      if (!r.playing || action.seconds <= 0) return r
-      const m = Math.min(lengthM, r.m + (action.seconds * r.rate * r.speed) / 3.6)
-      const { ahead, tyre } = forecast(r, now)
-      const limit = tyre?.risk ? seekBounds(r).end : Infinity
-      const end = Math.min(m, limit)
+      if (!r.playing || !Number.isFinite(action.seconds) || action.seconds <= 0) return r
+      const { ahead, stop } = forecast(r, now)
+      const limit = seekBounds(r).end
+      const end = Math.min(limit, r.m + (action.seconds * r.rate * r.speed) / 3.6)
       for (const h of ahead) {
-        const alertAt = h.m - stopping(r.speed, r.wet) - (5 * r.speed) / 3.6
+        const alertAt = warningAt(h, r.speed, stop)
         if (r.m < alertAt && end >= alertAt)
           log(
             'Hazard',
@@ -308,14 +335,7 @@ export function step(state: Ride, action: Action, now: number): Ride {
         if (h.m <= Math.round(end))
           log('Hazard', `${h.kind} passed`, `${sector(h.m)} · ${r.speed} km/h`)
       }
-      if (end >= limit) {
-        log('Ride', 'Tyre threshold reached', 'Replay stopped · 25 psi model limit')
-        return { ...r, playing: false, m: end, speed: 0, cruise: r.speed }
-      }
-      if (end === lengthM) {
-        log('Ride', 'Ride complete', `Vani Vihar · ${km(lengthM)}`)
-        return { ...r, playing: false, m: end, speed: 0, cruise: r.speed }
-      }
+      if (end === limit) return finish(end, r.speed)
       return { ...r, m: end }
     }
     case 'surface':
@@ -330,10 +350,11 @@ export function step(state: Ride, action: Action, now: number): Ride {
       break
     }
     case 'stop':
+      if (r.leakAt === null || !r.speed) return r
       log('Ride', 'Trip held for tyre inspection', 'Simulated stop · No workshop contacted')
       return { ...r, playing: false, speed: 0 }
     case 'resume':
-      if (r.m === lengthM) return r
+      if (r.m === lengthM || r.leakAt === null || r.speed) return r
       log('Ride', 'Inspection complete', 'Tyre reset to 32 psi · Replay ready')
       return { ...r, speed: 30, leakAt: null }
     case 'leak':
@@ -346,6 +367,7 @@ export function step(state: Ride, action: Action, now: number): Ride {
       const kind = classify(s)
       if (kind === 'invalid') return r
       if (kind === 'check') {
+        if (r.cases.some((c) => c.packet.id === action.id)) return r
         r = {
           ...r,
           check: { id: action.id, at: now, m: Math.round(r.m), g: s.g, lean: s.lean },
@@ -390,7 +412,11 @@ export function step(state: Ride, action: Action, now: number): Ride {
     }
     case 'report': {
       const a = action.report
-      const reports = [...r.reports.filter((p) => now - p.at <= 75 * minute), a]
+      if (!validReport(a, now) || !retained(a, now)) return r
+      const reports = r.reports.filter((p) => retained(p, now))
+      const id = signature(a)
+      if (reports.some((p) => signature(p) === id)) return r
+      reports.push(a)
       const h = hazards(reports, now).find((v) => v.key === keyOf(a))
       if (!h) return r
       if (reports.length > 1000) {
@@ -414,7 +440,7 @@ export function pack(reports: Report[], now: number) {
   return JSON.stringify({
     corridor: corridorId,
     simulation: true,
-    reports: reports.filter((a) => now - a.at <= 75 * minute),
+    reports: reports.filter((a) => retained(a, now)),
   })
 }
 export function mergePack(existing: Report[], source: string, now: number) {
@@ -426,8 +452,7 @@ export function mergePack(existing: Report[], source: string, now: number) {
     input.reports.length > 1000
   )
     throw Error('Invalid corridor or report count')
-  const result = existing.filter((a) => now - a.at <= 75 * minute)
-  const signature = (a: Report) => [a.kind, a.at, a.m, a.rider].join(':')
+  const result = existing.filter((a) => retained(a, now))
   const seen = new Set(result.map(signature))
   let added = 0
   for (const a of input.reports) {
@@ -435,13 +460,10 @@ export function mergePack(existing: Report[], source: string, now: number) {
       !a ||
       typeof a !== 'object' ||
       Object.keys(a).sort().join(',') !== 'at,kind,m,rider' ||
-      !Number.isSafeInteger(a.at) ||
-      !Number.isInteger(a.m) ||
-      !hazards([a], a.at).length ||
-      a.at > now
+      !validReport(a, now)
     )
       throw Error('Invalid report')
-    if (now - a.at > 75 * minute || seen.has(signature(a))) continue
+    if (!retained(a, now) || seen.has(signature(a))) continue
     result.push(a)
     seen.add(signature(a))
     added++

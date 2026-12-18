@@ -1,33 +1,81 @@
-import { profile, type Vote } from './transfer.ts'
-import { cityWeather } from './weather.mjs'
+import {
+  profile,
+  validId,
+  validSpot,
+  validVote,
+  voteFresh,
+  voteLifetime,
+  voteSkew,
+  type Vote,
+} from './transfer.ts'
+import { cityWeather, validWeather } from './weather.mjs'
 import { useEffect, useState, useCallback, useRef } from 'react'
-import { kinds, type Kind, type Hazard } from './engine.ts'
+import type { Kind, Hazard } from './engine.ts'
 import { lengthM } from './route.ts'
-const ttl = 900000
 const key = 'roadrelay:group:1'
 const newId = () => crypto.randomUUID().replaceAll('-', '')
-const valid = (value: string) => /^[a-f0-9]{32}$/.test(value)
 type Entry = { segment: number; kind: Kind; oldest: number; latest: number; count: number }
-type Group = { room: string; device: string; queue: Vote[]; entries: Entry[]; last: number }
+type Group = {
+  room: string
+  device: string
+  queue: Vote[]
+  entries: Entry[]
+  last: number
+  received?: number
+}
 export function invitation(input: string) {
   const code = input.trim().split('#ride=').at(-1) ?? ''
-  return valid(code) ? code : ''
+  return validId(code) ? code : ''
+}
+const timestamp = (at: number) => Number.isSafeInteger(at) && at > 0 && at <= 8640000000000000
+function validEntry(entry: Entry, now: number) {
+  return (
+    validSpot(entry) &&
+    Number.isSafeInteger(entry.count) &&
+    entry.count > 0 &&
+    timestamp(entry.oldest) &&
+    entry.oldest > now - voteLifetime &&
+    timestamp(entry.latest) &&
+    entry.oldest <= entry.latest &&
+    entry.latest <= now
+  )
+}
+function voteKey(v: Vote, device: string) {
+  return `${v.segment}:${v.kind}:${v.source ?? device}`
 }
 function restore(): Group | null {
   try {
     const group = JSON.parse(localStorage.getItem(key) ?? 'null')
-    if (
-      group &&
-      valid(group.room) &&
-      valid(group.device) &&
-      Array.isArray(group.queue) &&
-      Array.isArray(group.entries)
-    )
-      return group
+    if (!validId(group?.room) || !validId(group.device)) return null
+    const now = Date.now()
+    const votes = new Map<string, Vote>()
+    if (Array.isArray(group.queue)) {
+      for (const vote of group.queue) {
+        if (!validVote(vote, now)) continue
+        const id = voteKey(vote, group.device)
+        if (vote.at > (votes.get(id)?.at ?? 0)) votes.set(id, vote)
+      }
+    }
+    const last = timestamp(group.last) ? group.last : 0
+    const received = timestamp(group.received) ? group.received : last
+    const entries =
+      Array.isArray(group.entries) && received <= now
+        ? group.entries.filter(
+            (entry: Entry) =>
+              validEntry(entry, last) && entry.oldest > last + (now - received) - voteLifetime,
+          )
+        : []
+    return {
+      room: group.room,
+      device: group.device,
+      queue: [...votes.values()],
+      entries,
+      last,
+      received,
+    }
   } catch {
-    /* No stored ride. */
+    return null
   }
-  return null
 }
 export function useRelay(offline: boolean, now: number) {
   const [group, set] = useState(restore)
@@ -46,12 +94,12 @@ export function useRelay(offline: boolean, now: number) {
       save(false)
     }
   }, [group])
-  const expired = group?.queue.some((v) => v.at <= now - ttl)
+  const expired = group?.queue.some((v) => !voteFresh(v.at, now))
   useEffect(() => {
     if (!room || !device) return
     if (expired) {
-      set((g) => g && { ...g, queue: g.queue.filter((v) => v.at > Date.now() - ttl) })
-      tell('Unsent report expired after 15 minutes.')
+      set((g) => g && { ...g, queue: g.queue.filter((v) => voteFresh(v.at, Date.now())) })
+      tell('Unsent report expired or phone clock changed.')
       return
     }
     if (offline) {
@@ -75,27 +123,44 @@ export function useRelay(offline: boolean, now: number) {
             report: report ? { segment: report.segment, kind: report.kind, at: report.at } : null,
           }),
         })
-        if (cancel.signal.aborted) return
-        if (report && [410, 422].includes(response.status)) {
-          set((g) => g && { ...g, queue: g.queue.slice(1) })
-          tell('Report rejected. Check your phone clock and report again.')
-          return
-        }
-        if (!response.ok) throw Error()
         const data = await response.json()
         if (cancel.signal.aborted) return
         if (
+          report &&
+          ((response.status === 410 && data.error === 'Report expired') ||
+            (response.status === 422 && data.error === 'Invalid report'))
+        ) {
+          set((g) =>
+            g?.room === room && g?.queue[0] === report ? { ...g, queue: g.queue.slice(1) } : g,
+          )
+          tell('Report rejected. Check your phone clock and report again.')
+          return
+        }
+        if (
+          !response.ok ||
           data.ack !== (report?.at ?? null) ||
+          !timestamp(data.now) ||
           !Array.isArray(data.groups) ||
-          !Number.isSafeInteger(data.now)
+          !data.groups.every((entry: Entry) => validEntry(entry, data.now)) ||
+          (report &&
+            (!voteFresh(report.at, data.now) ||
+              !data.groups.some(
+                (entry: Entry) =>
+                  entry.segment === report.segment &&
+                  entry.kind === report.kind &&
+                  // A retry retains the first server observation, even for a fast sender clock.
+                  entry.latest >= report.at - voteSkew,
+              )))
         )
           throw Error()
+        const received = Date.now()
         set((g) =>
-          g && g.room === room
+          g && g.room === room && g.queue[0] === report
             ? {
                 ...g,
                 entries: data.groups,
                 last: data.now,
+                received,
                 queue: report ? g.queue.slice(1) : g.queue,
               }
             : g,
@@ -121,19 +186,31 @@ export function useRelay(offline: boolean, now: number) {
       document.removeEventListener('visibilitychange', visibility)
     }
   }, [room, device, report, offline, expired])
-  async function join(code = newId()) {
-    if (!valid(code) || group) return
-    let seed = newId()
-    try {
-      const stored = localStorage.getItem('roadrelay:seed')
-      if (stored && valid(stored)) seed = stored
-      else localStorage.setItem('roadrelay:seed', seed)
-    } catch {
-      /* Ephemeral when storage fails. */
+  async function join(input?: string) {
+    if (group || (input !== undefined && !validId(input))) return false
+    if (!globalThis.crypto?.subtle || !crypto.randomUUID) {
+      tell('Group sharing needs HTTPS or localhost.')
+      return false
     }
-    set({ room: code, device: await profile(code, seed), last: 0, queue: [], entries: [] })
+    try {
+      const code = input ?? newId()
+      let seed = newId()
+      try {
+        const stored = localStorage.getItem('roadrelay:seed')
+        if (validId(stored)) seed = stored
+        else localStorage.setItem('roadrelay:seed', seed)
+      } catch {
+        /* Ephemeral when storage fails. */
+      }
+      const device = await profile(code, seed)
+      set((g) => g ?? { room: code, device, last: 0, queue: [], entries: [] })
+    } catch {
+      tell('Could not create a group identity on this device.')
+      return false
+    }
     show('')
     tell('')
+    return true
   }
   function leave() {
     set(null)
@@ -146,32 +223,43 @@ export function useRelay(offline: boolean, now: number) {
     enqueue(vote)
   }
   function enqueue(vote: Vote) {
+    if (!group || !validVote(vote, Date.now())) {
+      tell('Report unavailable. Check its age and your phone clock.')
+      return
+    }
+    const id = voteKey(vote, group.device)
     set((g) => {
-      if (
-        !g ||
-        g.queue.some(
-          (v) =>
-            v.segment === vote.segment &&
-            v.kind === vote.kind &&
-            (v.source ?? g.device) === (vote.source ?? g.device),
-        )
-      )
-        return g
-      return { ...g, queue: [...g.queue, vote] }
+      if (!g || g.room !== group.room) return g
+      const i = g.queue.findIndex((v) => voteKey(v, g.device) === id)
+      if (i === -1) return { ...g, queue: [...g.queue, vote] }
+      if (g.queue[i].at >= vote.at) return g
+      const queue = [...g.queue]
+      queue[i] = vote
+      return { ...g, queue }
     })
-    tell('Report queued on this device.')
+    tell('Latest report queued on this device.')
   }
-  // Without a fresh count, drop a whole cluster as soon as its oldest vote expires.
-  const spots: Hazard[] = (group?.entries ?? [])
-    .filter((e) => kinds.includes(e.kind) && e.oldest > now - ttl)
-    .map((e) => ({
-      m: Math.min(lengthM, e.segment * 50 + 25),
-      key: `${e.segment}-${e.kind}`,
-      count: e.count,
-      kind: e.kind,
-      confirmed: e.count >= 3,
-      last: e.latest,
-    }))
+  // Age aggregates on the server timeline even when the phone clock differs.
+  // Drop a whole cluster when its oldest vote expires, or after clock rollback.
+  const elapsed = now - (group?.received ?? now)
+  const serverNow = (group?.last ?? 0) + Math.max(0, elapsed)
+  // React's wall-clock tick can predate the network response by one second.
+  const active = (group?.entries ?? []).filter(
+    (e) => elapsed > -2000 && e.oldest > serverNow - voteLifetime,
+  )
+  useEffect(() => {
+    if (group && active.length !== group.entries.length) {
+      set((g) => (g === group ? { ...g, entries: active } : g))
+    }
+  }, [group, active])
+  const spots: Hazard[] = active.map((e) => ({
+    m: Math.min(lengthM, e.segment * 50 + 25),
+    key: `${e.segment}-${e.kind}`,
+    count: e.count,
+    kind: e.kind,
+    confirmed: e.count >= 3,
+    last: e.latest,
+  }))
   return {
     group,
     spots,
@@ -190,11 +278,7 @@ export function useWeather(offline: boolean) {
   const [data, update] = useState<Conditions | undefined>(() => {
     try {
       const value = JSON.parse(localStorage.getItem(weatherKey) ?? 'null')
-      if (
-        value &&
-        [value.at, value.temp, value.rain, value.wind, value.code].every(Number.isFinite)
-      )
-        return value
+      if (validWeather(value)) return value
     } catch {
       /* Start without a reading. */
     }
@@ -238,8 +322,7 @@ export function useWeather(offline: boolean) {
         if (!response.ok) throw Error()
         const value = await response.json()
         if (abort.signal.aborted) return
-        if (![value.at, value.temp, value.rain, value.wind, value.code].every(Number.isFinite))
-          throw Error()
+        if (!validWeather(value)) throw Error()
         saveReading(value, Boolean(value.saved))
       } catch {
         if (!abort.signal.aborted) cache(true)

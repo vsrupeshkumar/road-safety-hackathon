@@ -1,62 +1,108 @@
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { initial, step, type Ride, type Action } from './engine.ts'
+import { recoverRide, storageKey } from './rideStorage.ts'
+import { useHandoffs } from './useHandoffs.ts'
 
-const storageKey = 'roadrelay:ride:1'
-function restore() {
+function load() {
   try {
-    const raw = localStorage.getItem(storageKey)
-    if (raw) {
-      const ride: Ride = JSON.parse(raw)
-      if (
-        Array.isArray(ride.cases) &&
-        Array.isArray(ride.logs) &&
-        Array.isArray(ride.reports) &&
-        Number.isFinite(ride.m)
-      ) {
-        return step({ ...ride, playing: false }, { type: 'tick', seconds: 0 }, Date.now())
+    return recoverRide(localStorage.getItem(storageKey), Date.now())
+  } catch {
+    return { ride: initial(Date.now()), repaired: false }
+  }
+}
+
+function useOfflinePack() {
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    if (!('serviceWorker' in navigator) || !import.meta.env.PROD) return
+    const worker = navigator.serviceWorker
+    let disposed = false
+    let close = () => {}
+    async function check() {
+      try {
+        const registration = await worker.ready
+        if (disposed) return
+        close()
+        const channel = new MessageChannel()
+        function finish(value: boolean) {
+          close()
+          setReady(value)
+        }
+        const timer = window.setTimeout(() => finish(false), 8000)
+        close = () => {
+          window.clearTimeout(timer)
+          channel.port1.close()
+        }
+        channel.port1.onmessage = (event) => finish(event.data?.ready === true)
+        registration.active?.postMessage({ type: 'roadrelay:check' }, [channel.port2])
+      } catch {
+        if (!disposed) setReady(false)
       }
     }
-  } catch {
-    /* Storage may be disabled. The UI reports save failure. */
-  }
-  return initial(Date.now())
+    worker
+      .register('./sw.js')
+      .then(check)
+      .catch(() => setReady(false))
+    worker.addEventListener('controllerchange', check)
+    window.addEventListener('online', check)
+    window.addEventListener('offline', check)
+    return () => {
+      disposed = true
+      close()
+      worker.removeEventListener('controllerchange', check)
+      window.removeEventListener('online', check)
+      window.removeEventListener('offline', check)
+    }
+  }, [])
+  return ready
 }
+
 export function useRide() {
-  const [ride, setRide] = useState(restore)
+  const [snapshot] = useState(load)
+  const [ride, setRide] = useState(snapshot.ride)
   const [saved, setSaved] = useState(true)
   const [online, setOnline] = useState(navigator.onLine)
-  const [ready, setReady] = useState(false)
-  const [retry, setRetry] = useState(false)
+  const ready = useOfflinePack()
   const [now, setNow] = useState(Date.now)
   const current = useRef(ride)
-  const send = useCallback((action: Action) => {
-    const next = step(current.current, action, Date.now())
-    if (next === current.current) return
-    current.current = next
+  const save = useCallback((next: Ride) => {
     try {
       localStorage.setItem(storageKey, JSON.stringify(next))
       setSaved(true)
     } catch {
       setSaved(false)
     }
-    setRide(next)
   }, [])
+  const send = useCallback(
+    (action: Action) => {
+      const next = step(current.current, action, Date.now())
+      if (next === current.current) return current.current
+      current.current = next
+      save(next)
+      setRide(next)
+      return next
+    },
+    [save],
+  )
   useEffect(() => {
+    save(current.current)
     const update = () => setOnline(navigator.onLine)
+    function refresh(event: StorageEvent) {
+      if (event.key !== storageKey && event.key !== null) return
+      // A passive tab mirrors the newest snapshot without continuing its timer.
+      const restored = load()
+      current.current = restored.ride
+      setRide(restored.ride)
+    }
+    window.addEventListener('storage', refresh)
     window.addEventListener('online', update)
     window.addEventListener('offline', update)
-    if ('serviceWorker' in navigator && import.meta.env.PROD) {
-      navigator.serviceWorker
-        .register('./sw.js')
-        .then(() => navigator.serviceWorker.ready)
-        .then(() => setReady(true))
-        .catch(() => setReady(false))
-    }
     return () => {
+      window.removeEventListener('storage', refresh)
       window.removeEventListener('online', update)
       window.removeEventListener('offline', update)
     }
-  }, [])
+  }, [save])
   useEffect(() => {
     let prev = performance.now()
     const timer = setInterval(
@@ -72,41 +118,6 @@ export function useRide() {
   }, [send, ride.playing, ride.check])
 
   const offline = ride.offline || !online
-  const pending = ride.cases.filter((c) => !c.received)
-  const packet = pending.at(-1)?.packet
-  useEffect(() => {
-    if (offline || !packet) return
-    let timer: number,
-      disposed = false
-    const cancel = new AbortController()
-    async function sync() {
-      try {
-        const res = await fetch('./api/drills', {
-          method: 'POST',
-          signal: AbortSignal.any([cancel.signal, AbortSignal.timeout(5000)]),
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(packet),
-        })
-        if (!res.ok) throw Error('Handoff unavailable')
-        const receipt = await res.json()
-        if (receipt.id !== packet?.id || receipt.received !== true) throw Error('Invalid receipt')
-        if (!disposed) {
-          setRetry(false)
-          send({ type: 'ack', id: receipt.id })
-        }
-      } catch {
-        if (!disposed) {
-          setRetry(true)
-          timer = window.setTimeout(sync, 8000)
-        }
-      }
-    }
-    sync()
-    return () => {
-      disposed = true
-      clearTimeout(timer)
-      cancel.abort()
-    }
-  }, [send, offline, packet])
-  return { ride, send, online, ready, retry, offline, pending, saved, now }
+  const queue = useHandoffs(ride.cases, offline, send)
+  return { ride, send, online, ready, offline, saved, now, repaired: snapshot.repaired, ...queue }
 }

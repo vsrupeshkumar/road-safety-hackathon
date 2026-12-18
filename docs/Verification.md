@@ -2,45 +2,49 @@
 
 ## A. Outcome
 
-The production build replays a 6.5 km NH 16 ride, exchanges local road evidence, evaluates a pressure trend and preserves a synthetic fall handoff while offline. The reviewer can inspect every decision from confirmation through the demo server receipt.
+A reviewer can now ride the 6.5 km NH 16 simulation from three camera angles, inspect hazards on the route map, see where braking would need to start in the model and test the same scenario offline. A separate phone screen runs the opt-in GPS and group relay. The replay, map, screenshots and 97-second walkthrough use the same app.
 
-## B. Findings
+## B. Root cause and findings
 
-The target repository was empty. The main design risk was losing the ability to inspect or transfer evidence when the network drops. Keeping decision logic and route geometry in the browser makes warnings, countdowns and the QR independent of server availability after setup. A 50 m segment on one route makes direction explicit for this exercise. Other roads and the opposite carriageway are outside the model.
+The original revision, `21af05a`, passed its 21 Node tests and 11 browser tests. The new recovery scenarios failed on that revision. A partially readable ride could still contain unusable records. The startup countdown could expire in memory without being saved. A single permanent rejection held up later uploads. The replay button could erase the scenario at an inspection stop.
+
+The map and phone reviews found overlapping facility links, unchecked GPS failures, an SMS draft that changed with subsequent fixes and an invitation that could reappear after dismissal. The safety model repeatedly rounded the projected tyre distance and could change its conclusion near the end of the route. A partial server receipt could clear a local vote. The new cache initially missed the Live ride fragment during offline reload. The three-browser test caught this, and a second test now exercises a URL with both a query and a fragment.
 
 ## C. Implementation
 
-The TypeScript decision engine takes an explicit timestamp. Playback speed affects position only. A fall stores a fresh identifier and timestamp before the check opens. The check and the handoff survive serialisation. The pending case is retained until a matching server receipt arrives. The request is idempotent because the server stores one row per identifier and rejects changed contents. A separate path merges validated hazard files locally. Inspect [the walkthrough and assumptions](../README.md) and [the map source](map.md).
+- [Ride monitor](../src/RoadStage.tsx) draws the original motorcycle and street locally with [instanced geometry](../src/scene/model.ts). It loads the renderer on demand. Live GPS stays on the [map](../src/Map.tsx). WebGL failure preserves the active ride on that map.
+- [Safety engine](../src/engine.ts) calculates one inspection point and uses a consistent warning threshold. The map, advisory, event log and 3D stopping line use the same ride state. The renderer adds no measured road or vehicle data.
+- [Ride restoration](../src/rideStorage.ts) checks individual records. [Demo uploads](../src/useHandoffs.ts) verify receipts, back off on temporary failures and leave rejected drills available for manual retry. The browser and server share one [drill validator](../src/drill.mjs).
+- [Phone controls](../src/Live.tsx) capture one expiring location per draft. [Group delivery](../src/relay.ts) validates the returned evidence. The [database](../scripts/relay.mjs) remembers the first observation time, so retrying a fast phone's vote cannot extend its lifetime.
+- [Offline installation](../scripts/worker.js) uses asset hashes, recovers missing files and waits for existing tabs before changing versions. The offline pack excludes API data and submission downloads.
 
 ## D. Verification evidence
 
-Local checks on Node 24.22.3 and headless Chromium 156.0.8078.79, Linux. The browser network tests use isolated contexts and test coordinates.
+Local Linux checks used Node 24.22.3 and Chromium 156.0.8078.79. The production tests used isolated browser sessions and a separate SQLite test directory.
 
 | Verification | Result | Evidence |
 | --- | --- | --- |
-| Clean dependency install | Passed | `npm ci` installed the locked versions. |
-| Lint | Passed | `npm run lint` checked 23 files with Biome. |
-| Type checking | Passed | `npx tsc --noEmit` ran in `npm run build`. |
-| Production build | Passed | `npm run check` produced the browser assets and content-keyed service worker. Vite printed two nonfatal Lucide client directive notices. |
-| Logic | Passed | `npm test` ran 13 engine tests including distinct riders, expiry, reimport, zero-distance rounding, hazard order, pressure, stopping, cancellation and deadline recovery. |
-| Server integration | Passed | The same command ran 2 API tests. Ten concurrent copies produced one 201 and nine 200 responses. After reopening the SQLite database, replay returned 200 and conflicting data returned 409. |
-| Browser | Passed | `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e` ran 11 tests against the production server. They cover loss of connectivity, reload, cancellation, local file exchange, replay, inspection, repair and map drag accuracy, mobile controls and resizing from 320 to 1440 CSS pixels. |
-| Runtime | Passed | With Chromium set offline, reload during the rider check preserved the deadline. A second reload preserved the handoff. Reconnection produced one 201 receipt. An independent QR decoder read the drill warning, location, time, impact and identifier from the captured handoff. |
-| Dependency and size checks | Completed | `npm audit --omit=dev` reported zero known issues. The built directory contains about 1.21 MB before packaging. No field latency measurement was made. |
-| Live relay | Passed | Three browser contexts, one offline reload, a forwarded report and automatic retry resulted in three votes. Requests excluded phone coordinates. The test inspected a draft URL without sending any SMS. |
-| New unit coverage | Passed | Six additional tests cover inverse map projection, segmented replay and braking, transfer integrity and expiry, vote isolation, weather validation and recovery after a provider outage. |
-| Field data | Partial | Open-Meteo responded for Bhubaneswar. A direct browser refresh succeeded after the hosted preview server fell back to its saved reading. Browser location tests covered denial, poor accuracy, stale fixes and a fix outside the corridor using synthetic GPS inputs. Hospital points are mapped records only. |
+| Clean installation | Passed | `npm ci --no-audit --no-fund` installed 44 packages in a separate copy. |
+| Build | Passed | `npm run check` compiled the production site and generated the service worker. Two nonfatal Lucide client directive notices remain. |
+| Type checking | Passed | `tsc --noEmit` checked the app, Playwright tests and build configurations. |
+| Linting | Passed | `npm run lint` checked 42 files with Biome. |
+| Unit tests | Passed | `npm test` passed 43 total Node checks. These include 13 engine tests, 10 additional safety cases, 3 recovery tests and 6 relay and data checks. |
+| Integration tests | Passed | The other 11 Node tests include SQLite restart, concurrent duplicates, a busy writer, provider outages, validation of UTF-8 requests and graceful CLI shutdown. |
+| End-to-end tests | Passed 33 of 33 | `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e` covered offline camera changes, two-tab upgrades, storage damage, rejected and mismatched receipts, inspection and repair, GPS errors, three-phone delivery, expiry and responsive layouts. |
+| Runtime verification | Passed | At the same 106 m hazard gap and 48 km/h, the scene displayed 66 m to the modelled braking point on dry pavement and 51 m on wet pavement. The browser test also disabled connectivity, reloaded and moved between 3D and map views at the same distance. |
+| Dependency and size checks | Completed | `npm audit --omit=dev` reported zero known production dependency issues. The build is about 1.79 MB before submission materials. Three.js core and the scene renderer together are about 142 kB with gzip. No physical-device performance benchmark was run. |
+| Submission media | Passed | `ffprobe` measured 97.33 seconds of H.264 video. Eight updated slides passed package and layout validation. The screenshots are captures of the running app. |
 
 ## E. Remaining risks
 
-These tests use synthetic scenarios. They cannot establish crash detection accuracy, stopping performance or lives saved. No physical-device field test, hospital integration or emergency communication took place. The browser needs an initial successful load and storage. A bystander needs physical access to the displayed QR. The manual offline switch pauses uploads and does not change operating-system connectivity.
+The city scene is illustrative and repeats scenery. The map is a simplified one-direction extract. No result establishes crash recognition accuracy, an appropriate stopping speed, road condition, hospital availability or lives saved. A suspended browser cannot process a deadline until it resumes. Clock changes, storage eviction and unavailable graphics hardware can affect demonstrations. Use one active tab per phone for group reporting.
 
-The server is for private review, with no user authentication or rate limiting. Avoid public deployment or sensitive data. Use one active tab. Browser storage eviction, clock skew and background suspension can affect the exercise. A field design would need a durable background service, calibrated inputs, authenticated reports, consent, a retention policy and a supervised emergency workflow.
+The browser exercises used test coordinates and network isolation. No physical phones, carrier failover, SMS delivery or emergency-service links were tested. The private demonstration server has no account authentication. Group members must be trusted. Never enter real incident details or handle the app while riding.
 
-## F. Repository quality
+## F. Repository quality improvements
 
-The lockfile, browser suite, temporary database restart checks, continuous integration workflow and typed event transitions allow reviewers to reproduce the local checks. The map, fonts and instruments ship locally. Weather uses Open-Meteo when online. The replay needs no third-party service.
+The lockfile, shared checks, isolated SQLite fixtures, browser tests for damaged state and cache upgrades, and stricter TypeScript coverage make the checks reproducible from the [README](../README.md). The existing CI workflow runs the Node and browser suites when the repository is published.
 
-## G. Readiness
+## G. Contribution and product readiness
 
-Ready for hackathon review as a replay and phone-to-phone proof of concept. A real-world pilot requires independent validation and local partner approval.
+Ready for private hackathon review as a proof of concept. A public pilot still needs physical-device validation, calibrated inputs, privacy and retention review, authenticated participation and supervised work with local partners.

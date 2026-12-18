@@ -4,9 +4,10 @@ import {
   useRef,
   useState,
   type PointerEvent,
-  type CSSProperties,
+  type KeyboardEvent as ReactKeyEvent,
 } from 'react'
 import {
+  Box,
   Navigation2,
   Flag,
   Plus,
@@ -29,6 +30,9 @@ import type { Hazard } from './engine.ts'
 
 type Geo = Record<string, Point[][]>
 type Camera = { w: number; h: number; x: number; y: number; scale: number; dark: boolean }
+// Keep the full hospital layer in frame, including sites beyond the highway.
+const north = Math.min(...hospitals.map(({ site }) => site[1]))
+const south = Math.max(...hospitals.map(({ site }) => site[1]))
 const labels: [string, number, number, number?][] = [
   ['Nayapalli', 6830, 8310],
   ['Jayadev Vihar', 7080, 4440],
@@ -114,6 +118,8 @@ function draw(el: HTMLCanvasElement, data: Geo, c: Camera) {
   ctx.textAlign = 'center'
   ctx.lineWidth = 3.5 / s
   ctx.strokeStyle = night ? '#162024cc' : '#ffffffd9'
+  // Labels overwhelm the road network at the smallest hospital overview scale.
+  if (s < 0.018) return
   for (const [name, x, y, a] of labels) {
     if (
       (a === 2 && s < 0.096) ||
@@ -187,9 +193,13 @@ export function MapView({
   dark,
   live = false,
   located = true,
+  showRide,
+  initialSupport = false,
 }: {
   dark: boolean
   live?: boolean
+  showRide?: () => void
+  initialSupport?: boolean
   located?: boolean
   m: number
   spots: Hazard[]
@@ -204,24 +214,67 @@ export function MapView({
   const [layers, setLayers] = useState(false)
   const [tracking, follow] = useState(false)
   const [showHazards, toggleHazards] = useState(true)
-  const [support, toggleSupport] = useState(false)
+  const [support, toggleSupport] = useState(initialSupport)
   const [expanded, expand] = useState(false)
   const canvas = useRef<HTMLCanvasElement>(null)
+  const layersButton = useRef<HTMLButtonElement>(null)
+  const expandButton = useRef<HTMLButtonElement>(null)
+  const panel = useRef<HTMLDivElement>(null)
   const drag = useRef<{ from: Point; focus: Point } | null>(null)
   const p = position(m)
   const { w, h } = size
   const compact = w < 560
   // Fit the actual road between the layer controls and the floating player.
-  const top = expanded ? 78 : compact ? 64 : h < 510 ? 80 : 131
+  const top = support
+    ? compact || h < 460
+      ? 90
+      : 131
+    : expanded
+      ? 78
+      : compact
+        ? 64
+        : h < 510
+          ? 80
+          : 131
   const bottom = expanded ? 56 : compact ? (live ? 52 : 102) : live ? 90 : h < 510 ? 110 : 148
   const scale =
-    Math.min(w / (compact ? 12300 : 12400), Math.max(h - top - bottom, 100) / 5213) * zoom
+    Math.min(
+      w / (support ? 15500 : compact ? 12300 : 12400),
+      Math.max(h - top - bottom, 84) / (support ? south - north : 5213),
+    ) * zoom
   const focus = tracking && located ? p.point : center
   const x = Math.min(14200, Math.max(1400, focus[0]))
-  const framing = 400 + (bottom - top) / (2 * scale)
+  const framing = (support ? (north + south) / 2 - 7540 : 400) + (bottom - top) / (2 * scale)
   const y = Math.min(13400, Math.max(1800, focus[1])) + (tracking && located ? 0 : framing)
-  function place([px, py]: Point): CSSProperties {
+  function place([px, py]: Point) {
     return { left: w / 2 + (px - x) * scale, top: h / 2 + (py - y) * scale }
+  }
+  // Offset close links in screen pixels only. Leaders retain the surveyed positions.
+  const occupied = located ? [place(p.point)] : []
+  const gap = compact ? 30 : 43
+  const sites = support
+    ? hospitals.map((hospital) => {
+        const anchor = place(hospital.site)
+        let pin = anchor
+        for (let i = 0; i < 72; i++) {
+          const { left, top } = pin
+          if (occupied.every((other) => Math.hypot(left - other.left, top - other.top) >= gap))
+            break
+          const radius = (1 + Math.floor(i / 12)) * gap * 0.55
+          const angle = (i * Math.PI) / 6
+          pin = {
+            left: anchor.left + radius * Math.cos(angle),
+            top: anchor.top + radius * Math.sin(angle),
+          }
+          if (pin.left < 20 || pin.left > w - 60 || pin.top < top - 2 || pin.top > h - bottom)
+            pin = anchor
+        }
+        occupied.push(pin)
+        return { hospital, anchor, pin }
+      })
+    : []
+  function tabIndex({ left, top }: ReturnType<typeof place>) {
+    return left < 12 || top < 12 || left > w - 12 || top > h - 12 ? -1 : 0
   }
   const next = spots.find((a) => a.confirmed && a.m > Math.round(m))
   function screen(pt: Point) {
@@ -247,20 +300,63 @@ export function MapView({
     })
     const parent = canvas.current?.parentElement
     if (parent) observer.observe(parent)
-    const close = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') expand(false)
+    return () => observer.disconnect()
+  }, [])
+  useEffect(() => {
+    if (!layers && !expanded) return
+    function close(e: KeyboardEvent) {
+      if (e.key !== 'Escape') return
+      if (layers) {
+        setLayers(false)
+        layersButton.current?.focus()
+      } else {
+        expand(false)
+        expandButton.current?.focus()
+      }
+    }
+    function outside(e: Event) {
+      if (
+        e.target instanceof Node &&
+        !panel.current?.contains(e.target) &&
+        !layersButton.current?.contains(e.target)
+      )
+        setLayers(false)
     }
     window.addEventListener('keydown', close)
+    document.addEventListener('pointerdown', outside)
+    document.addEventListener('focusin', outside)
     return () => {
-      observer.disconnect()
       window.removeEventListener('keydown', close)
+      document.removeEventListener('pointerdown', outside)
+      document.removeEventListener('focusin', outside)
     }
-  }, [])
+  }, [layers, expanded])
+  useLayoutEffect(() => {
+    if (!expanded) return
+    // Prevent keyboard focus from moving behind the full-screen map.
+    const hidden: HTMLElement[] = []
+    let el = canvas.current?.parentElement
+    while (el?.parentElement && el !== document.body) {
+      for (const sibling of el.parentElement.children) {
+        if (sibling instanceof HTMLElement && sibling !== el && !sibling.inert) {
+          sibling.inert = true
+          hidden.push(sibling)
+        }
+      }
+      el = el.parentElement
+    }
+    return () => {
+      for (const sibling of hidden) sibling.inert = false
+    }
+  }, [expanded])
+  useEffect(() => {
+    if (!located) follow(false)
+  }, [located])
   useLayoutEffect(() => {
     if (geo && w && h && canvas.current) draw(canvas.current, geo, { w, h, x, y, scale, dark })
   }, [geo, x, y, w, h, scale, dark])
   function move(e: PointerEvent) {
-    if (!drag.current) return
+    if (!drag.current || !e.isPrimary) return
     follow(false)
     setCenter([
       drag.current.focus[0] + (drag.current.from[0] - e.clientX) / scale,
@@ -272,12 +368,30 @@ export function MapView({
     setZoom(1)
     setCenter([7000, 7540])
   }
+  function pan(e: ReactKeyEvent<HTMLCanvasElement>) {
+    const dx = Number(e.key === 'ArrowRight') - Number(e.key === 'ArrowLeft')
+    const dy = Number(e.key === 'ArrowDown') - Number(e.key === 'ArrowUp')
+    if (e.key === 'Home') reset()
+    else if (dx || dy) {
+      follow(false)
+      setCenter([x + (dx * 64) / scale, y - framing + (dy * 64) / scale])
+    } else return
+    e.preventDefault()
+  }
+  function switchView(value: boolean) {
+    toggleSupport(value)
+    reset()
+  }
   return (
     <div className={`map${expanded ? ' full' : ''}`}>
       <canvas
         aria-label="NH 16 route from Baramunda to Vani Vihar"
         ref={canvas}
+        tabIndex={0}
+        aria-description="Arrow keys pan the map. Home fits the route."
+        onKeyDown={pan}
         onPointerDown={(e) => {
+          if (!e.isPrimary || e.button !== 0) return
           e.currentTarget.setPointerCapture(e.pointerId)
           drag.current = { from: [e.clientX, e.clientY], focus: [x, y] }
         }}
@@ -310,33 +424,55 @@ export function MapView({
             )
           )
         })}
+        {sites.map(
+          ({ hospital, anchor, pin }) =>
+            pin !== anchor && (
+              <line
+                key={hospital.name}
+                x1={anchor.left}
+                y1={anchor.top}
+                x2={pin.left}
+                y2={pin.top}
+                stroke="#cc2840"
+              />
+            ),
+        )}
       </svg>
-      <span className="marker origin" style={place(road[0])}>
-        {!support && <span>Baramunda</span>}
-      </span>
-      <span
-        className={`marker end ${Number(place(position(lengthM).point).top) < (compact ? 99 : 138) ? 'belowFlag' : ''}`}
-        style={place(position(lengthM).point)}
-      >
-        <Flag size={14} fill="currentColor" />
-        {!support && <span>Vani Vihar</span>}
-      </span>
-      {support &&
-        hospitals.map((a) => (
-          <a
-            href={osmLink(a.site)}
-            target="_blank"
-            rel="noreferrer"
-            className="marker resource"
-            key={a.name}
-            aria-label={a.name}
-            title={a.name}
-            style={place(a.site)}
+      {!support && (
+        <>
+          <span
+            className="marker origin"
+            data-close={located && m * scale < 25}
+            style={place(road[0])}
           >
-            <Plus size={18} />
-            <span>{a.name}</span>
-          </a>
-        ))}
+            <span>Baramunda</span>
+          </span>
+          <span
+            className={`marker end ${Number(place(position(lengthM).point).top) < (compact ? 99 : 138) ? 'belowFlag' : ''}`}
+            data-close={located && (lengthM - m) * scale < 25}
+            style={place(position(lengthM).point)}
+          >
+            <Flag size={14} fill="currentColor" />
+            <span>Vani Vihar</span>
+          </span>
+        </>
+      )}
+      {sites.map(({ hospital: a, pin }) => (
+        <a
+          href={osmLink(a.site)}
+          target="_blank"
+          rel="noreferrer"
+          className="marker resource"
+          key={a.name}
+          aria-label={a.name}
+          title={a.name}
+          style={pin}
+          tabIndex={tabIndex(pin)}
+        >
+          <Plus size={18} />
+          <span>{a.name}</span>
+        </a>
+      ))}
       {showHazards &&
         !support &&
         spots.map((a) => (
@@ -352,6 +488,7 @@ export function MapView({
             aria-label={`${a.kind} at ${a.m} m`}
             key={a.key}
             style={place(position(a.m).point)}
+            tabIndex={tabIndex(place(position(a.m).point))}
             onClick={() => {
               expand(false)
               select(a)
@@ -395,11 +532,17 @@ export function MapView({
         </button>
       ) : (
         <div className="mapSwitch mapBox">
-          <button type="button" aria-pressed={!support} onClick={() => toggleSupport(false)}>
+          {showRide && (
+            <button type="button" aria-pressed="false" onClick={showRide}>
+              <Box />
+              3D ride
+            </button>
+          )}
+          <button type="button" aria-pressed={!support} onClick={() => switchView(false)}>
             <Route />
             Route
           </button>
-          <button type="button" aria-pressed={support} onClick={() => toggleSupport(true)}>
+          <button type="button" aria-pressed={support} onClick={() => switchView(true)}>
             <Hospital />
             Hospitals
           </button>
@@ -410,37 +553,42 @@ export function MapView({
         <button
           type="button"
           className="mapBox"
+          ref={layersButton}
           aria-label="Map layers"
           aria-expanded={layers}
           onClick={() => setLayers(!layers)}
         >
           {layers ? <X /> : <Layers />}
         </button>
+        {layers && (
+          <div ref={panel} className="layerBox mapBox">
+            <label>
+              <input
+                type="checkbox"
+                checked={showHazards && !support}
+                onChange={(e) => {
+                  toggleHazards(e.target.checked)
+                  if (support) switchView(false)
+                }}
+              />{' '}
+              Road hazards
+            </label>
+            <label>
+              <input type="checkbox" checked={support} onChange={() => switchView(!support)} />{' '}
+              Mapped hospitals
+            </label>
+          </div>
+        )}
         <button
           type="button"
           className="mapBox"
+          ref={expandButton}
           aria-label={expanded ? 'Close full map' : 'Expand map'}
           onClick={() => expand(!expanded)}
         >
           {expanded ? <Minimize /> : <Maximize />}
         </button>
       </div>
-      {layers && (
-        <div className="layerBox mapBox">
-          <label>
-            <input
-              type="checkbox"
-              checked={showHazards}
-              onChange={() => toggleHazards(!showHazards)}
-            />{' '}
-            Road hazards
-          </label>
-          <label>
-            <input type="checkbox" checked={support} onChange={() => toggleSupport(!support)} />{' '}
-            Mapped hospitals
-          </label>
-        </div>
-      )}
       <div className="zoom">
         <button
           type="button"

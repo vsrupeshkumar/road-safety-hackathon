@@ -1,8 +1,10 @@
-import { createRelay, createWeather } from './scripts/relay.mjs'
+import { validDrill as valid } from './src/drill.mjs'
+import { createRelay, createWeather, isBusy } from './scripts/relay.mjs'
 import http, { createServer } from 'node:http'
 import { readFileSync, mkdirSync, statSync, createReadStream } from 'node:fs'
 import { join, resolve, extname, sep } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
+import { pipeline } from 'node:stream/promises'
 import { pathToFileURL } from 'node:url'
 
 const types = {
@@ -20,35 +22,23 @@ const types = {
   '.mp4': 'video/mp4',
   '.pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
 }
-function valid(p, total) {
-  return (
-    p &&
-    Object.keys(p).sort().join(',') === 'at,g,id,lean,m' &&
-    typeof p.id === 'string' &&
-    /^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(p.id) &&
-    Number.isSafeInteger(p.at) &&
-    p.at > 0 &&
-    p.at <= Date.now() + 60000 &&
-    Number.isInteger(p.m) &&
-    p.m >= 0 &&
-    p.m <= total &&
-    Number.isFinite(p.g) &&
-    p.g >= 0 &&
-    p.g <= 30 &&
-    Number.isFinite(p.lean) &&
-    Math.abs(p.lean) >= 60 &&
-    Math.abs(p.lean) <= 180
-  )
+export function app(path, total, dir = 'dist') {
+  if (!Number.isSafeInteger(total) || total <= 0) throw Error('Invalid route length')
+  const db = new DatabaseSync(path)
+  try {
+    return serve(db, total, resolve(dir))
+  } catch (error) {
+    db.close()
+    throw error
+  }
 }
 
-export function app(path, total, dir = resolve('dist')) {
-  const db = new DatabaseSync(path)
+function serve(db, total, dir) {
   db.exec(
     'CREATE TABLE IF NOT EXISTS drills (id TEXT PRIMARY KEY, m INTEGER, at INTEGER, g REAL, lean REAL)',
   )
   const relay = createRelay(db, total)
   const weather = createWeather(fetch, db)
-  const cleanup = setInterval(() => relay.expire(), 60000).unref()
   const insert = db.prepare('INSERT OR IGNORE INTO drills VALUES (?,?,?,?,?)')
   const get = db.prepare('SELECT * FROM drills WHERE id=?')
   const server = createServer(async (req, res) => {
@@ -74,19 +64,25 @@ export function app(path, total, dir = resolve('dist')) {
       }
       if ((uri === '/api/drills' || uri === '/api/relay') && req.method === 'POST') {
         if (
-          req.headers['content-type'] !== 'application/json' ||
+          !/^application\/json(?:\s*;\s*charset\s*=\s*(?:utf-8|"utf-8"))?$/i.test(
+            req.headers['content-type'] ?? '',
+          ) ||
           req.headers['sec-fetch-site'] === 'cross-site'
         )
           return json(415, { error: 'JSON required' })
-        let body = ''
-        req.setEncoding('utf8')
-        for await (const chunk of req) {
-          body += chunk
-          if (body.length > 1024) return json(413, { error: 'Too large' })
+        const chunks = []
+        let bytes = 0
+        for await (const chunk of req.iterator({ destroyOnReturn: false })) {
+          bytes += chunk.length
+          if (bytes > 1024) {
+            req.resume()
+            return json(413, { error: 'Too large' })
+          }
+          chunks.push(chunk)
         }
         let p
         try {
-          p = JSON.parse(body)
+          p = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks)))
         } catch {
           return json(400, { error: 'Bad JSON' })
         }
@@ -101,21 +97,31 @@ export function app(path, total, dir = resolve('dist')) {
       }
       if (!['GET', 'HEAD'].includes(req.method)) return json(405, { error: 'Method not allowed' })
       const file = resolve(dir, `.${uri === '/' ? '/index.html' : uri}`)
-      if (!file.startsWith(dir + sep) || !statSync(file, { throwIfNoEntry: false })?.isFile())
-        return json(404, { error: 'Missing' })
+      const stat = file.startsWith(dir + sep) ? statSync(file, { throwIfNoEntry: false }) : null
+      if (!stat?.isFile()) return json(404, { error: 'Missing' })
       res.writeHead(200, {
         'Content-Type': types[extname(file)] || 'application/octet-stream',
-        'Content-Length': statSync(file).size,
+        'Content-Length': stat.size,
       })
       if (req.method === 'HEAD') return res.end()
-      createReadStream(file)
-        .on('error', () => res.destroy())
-        .pipe(res)
-    } catch {
-      if (!res.headersSent) json(500, { error: 'Unavailable' })
+      await pipeline(createReadStream(file), res)
+    } catch (error) {
+      if (res.headersSent || res.destroyed) return
+      if (isBusy(error)) {
+        res.setHeader('Retry-After', '1')
+        return json(503, { error: 'Unavailable' })
+      }
+      json(500, { error: 'Unavailable' })
     }
   })
-  server.on('close', () => {
+  const cleanup = setInterval(() => {
+    try {
+      relay.expire()
+    } catch (error) {
+      console.error('Report expiry failed', error.code)
+    }
+  }, 60000).unref()
+  server.once('close', () => {
     clearInterval(cleanup)
     db.close()
   })
@@ -126,9 +132,15 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const root = process.env.DATA_DIR || '.data'
   mkdirSync(root, { recursive: true })
   const limit = Number(readFileSync('dist/route-length.txt', 'utf8'))
-  app(join(root, 'drills.db'), limit).listen(
-    Number(process.env.PORT || 3000),
-    process.env.HOST || '127.0.0.1',
-    () => console.log('RoadRelay listening on port', process.env.PORT || 3000),
+  const server = app(join(root, 'drills.db'), limit)
+  server.listen(Number(process.env.PORT || 3000), process.env.HOST || '127.0.0.1', () =>
+    console.log('RoadRelay listening on port', server.address().port),
   )
+  function shutdown() {
+    if (!server.listening) return
+    const deadline = setTimeout(() => server.closeAllConnections(), 8000).unref()
+    server.close(() => clearTimeout(deadline))
+  }
+  process.once('SIGTERM', shutdown)
+  process.once('SIGINT', shutdown)
 }
