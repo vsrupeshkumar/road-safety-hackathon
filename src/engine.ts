@@ -87,7 +87,7 @@ export function classify(s: Signal) {
 // Illustrative reaction + constant-deceleration distance. No recommended safe speed.
 export function stopping(kph: number, wet: boolean) {
   const v = kph / 3.6
-  return Math.ceil(1.5 * v + (v * v) / (2 * (wet ? 2.6 : 4.5)))
+  return Math.ceil(reactionSeconds * v + (v * v) / (2 * (wet ? 2.6 : 4.5)))
 }
 export function pressureForecast(psi: number[], remaining: number) {
   // Samples are 100 m apart. Reject isolated sensor spikes.
@@ -110,6 +110,7 @@ export type Case = { packet: Packet; received: boolean }
 export type Ride = {
   m: number
   speed: number
+  cruise?: number
   playing: boolean
   rate: number
   wet: boolean
@@ -171,6 +172,24 @@ export function initial(now: number): Ride {
     ],
   }
 }
+export const reactionSeconds = 1.5
+export function brakingAt(speed: number, wet: boolean, gap: number) {
+  const stop = stopping(speed, wet)
+  const reserve = Math.floor(gap) - stop
+  const timeLeft = speed > 0 ? (reserve * 3.6) / speed : Infinity
+  return { stop, reserve, timeLeft, reaction: Math.round((speed / 3.6) * reactionSeconds) }
+}
+export function seekBounds(r: Ride) {
+  // A leak starts at a known sample. Seeking cannot skip the inspection.
+  const start = r.leakAt ?? 0
+  const limit = pressureForecast([32, 31.4, 30.8], lengthM)
+  const end = r.leakAt !== null && limit ? Math.min(lengthM, start + limit.distance) : lengthM
+  return { start, end }
+}
+export function approachPoint(r: Ride, h: Hazard) {
+  const speed = r.speed || r.cruise || 48
+  return Math.max(0, Math.ceil(h.m - stopping(speed, r.wet) - (5 * speed) / 3.6))
+}
 export function forecast(r: Ride, now: number) {
   const ahead = hazards(r.reports, now).filter((h) => h.confirmed && h.m > Math.round(r.m))
   const stop = stopping(r.speed, r.wet)
@@ -206,6 +225,8 @@ export type Action =
         | 'stop'
         | 'resume'
     }
+  | { type: 'seek'; m: number }
+  | { type: 'reduce'; speed: number }
   | { type: 'tick'; seconds: number }
   | { type: 'shock'; signal: Signal; id: string }
   | { type: 'report'; report: Report }
@@ -262,11 +283,19 @@ export function step(state: Ride, action: Action, now: number): Ride {
       return { ...r, rate: r.rate === 1 ? 4 : r.rate === 4 ? 8 : 1 }
     case 'play':
       return r.speed === 0 ? r : { ...r, playing: !r.playing }
+    case 'seek': {
+      if (!Number.isFinite(action.m) || (!r.speed && r.m < lengthM)) return r
+      const { start, end } = seekBounds(r)
+      const m = Math.max(start, Math.min(end, Math.round(action.m)))
+      const cruise = r.speed || r.cruise || 48
+      const atLimit = m === end
+      return { ...r, m, cruise, speed: atLimit ? 0 : cruise, playing: false }
+    }
     case 'tick': {
       if (!r.playing || action.seconds <= 0) return r
       const m = Math.min(lengthM, r.m + (action.seconds * r.rate * r.speed) / 3.6)
       const { ahead, tyre } = forecast(r, now)
-      const limit = tyre?.risk ? r.m + tyre.distance : Infinity
+      const limit = tyre?.risk ? seekBounds(r).end : Infinity
       const end = Math.min(m, limit)
       for (const h of ahead) {
         const alertAt = h.m - stopping(r.speed, r.wet) - (5 * r.speed) / 3.6
@@ -281,21 +310,23 @@ export function step(state: Ride, action: Action, now: number): Ride {
       }
       if (end >= limit) {
         log('Ride', 'Tyre threshold reached', 'Replay stopped · 25 psi model limit')
-        return { ...r, playing: false, m: end, speed: 0 }
+        return { ...r, playing: false, m: end, speed: 0, cruise: r.speed }
       }
       if (end === lengthM) {
         log('Ride', 'Ride complete', `Vani Vihar · ${km(lengthM)}`)
-        return { ...r, playing: false, m: end, speed: 0 }
+        return { ...r, playing: false, m: end, speed: 0, cruise: r.speed }
       }
       return { ...r, m: end }
     }
     case 'surface':
       return { ...r, wet: !r.wet }
-    case 'slow': {
-      const saved = stopping(r.speed, r.wet) - stopping(30, r.wet)
-      if (r.speed <= 30) return r
-      r = { ...r, speed: 30 }
-      log('Ride', 'Speed reduced to 30 km/h', `${saved} m less stopping distance in model`)
+    case 'slow':
+    case 'reduce': {
+      const speed = action.type === 'reduce' ? action.speed : 30
+      if (!Number.isInteger(speed) || speed < 15 || speed >= r.speed) return r
+      const saved = stopping(r.speed, r.wet) - stopping(speed, r.wet)
+      r = { ...r, speed }
+      log('Ride', `Speed reduced to ${speed} km/h`, `${saved} m less stopping distance in model`)
       break
     }
     case 'stop':

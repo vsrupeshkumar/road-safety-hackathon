@@ -1,3 +1,4 @@
+import { riderText, type Language } from './preferences.ts'
 import { type ReactNode, useRef, useState, useEffect } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import {
@@ -77,28 +78,39 @@ export function Modal({
   )
 }
 type Send = (a: Action) => void
-export function CheckIn({ ride, send, now }: { ride: Ride; send: Send; now: number }) {
+export function CheckIn({
+  ride,
+  send,
+  now,
+  lang,
+}: {
+  ride: Ride
+  send: Send
+  now: number
+  lang: Language
+}) {
+  const t = riderText[lang]
   const p = ride.check
   if (!p) return null
   const remaining = Math.min(12, Math.max(0, Math.ceil((p.at + checkMs - now) / 1000)))
   return (
     <Modal title="Possible crash detected">
-      <div className="checkIn">
+      <div className="checkIn" lang={lang}>
         <span
           className="count"
           style={{ background: `conic-gradient(#fa633e ${remaining * 30}deg,#f3eae7 0deg)` }}
         >
           <b>{remaining}s</b>
         </span>
-        <h3>Are you OK?</h3>
+        <h3>{t.check}</h3>
         <p>
           {p.g} g impact · {p.lean}° lean · Motion stopped
         </p>
-        <p>If you don’t respond, the demo prepares an emergency handoff on this device.</p>
+        <p>{t.prepare}</p>
         <button type="button" className="btn lime wide" onClick={() => send({ type: 'ok' })}>
-          <ShieldCheck /> I’m OK
+          <ShieldCheck /> {t.ok}
         </button>
-        <small>Simulation only. No emergency service will be contacted.</small>
+        <small>{t.drill}</small>
       </div>
     </Modal>
   )
@@ -184,7 +196,8 @@ export function Receipt({ item, offline }: { item: Case; offline: boolean }) {
 export function Forecast({ ride: r, send, now }: { ride: Ride; send: Send; now: number }) {
   const { ahead, stop, tyre, psi, margin } = forecast(r, now)
   const h = ahead[0]
-  const slower = stopping(30, r.wet)
+  const [target, adjust] = useState(Math.min(30, r.speed - 1))
+  const slower = stopping(target, r.wet)
   return (
     <>
       <fieldset className="seg" aria-label="Road surface">
@@ -204,29 +217,49 @@ export function Forecast({ ride: r, send, now }: { ride: Ride; send: Send; now: 
       </fieldset>
       <h3>{h ? `${h.kind} · ${range(h.m - r.m)} ahead` : 'No confirmed hazards ahead'}</h3>
       <div className="bars">
-        {[...new Set([r.speed, 30])].map((speed) => (
-          <div key={speed}>
-            {speed} km/h{' '}
-            <span>
-              <i style={{ width: `${(stopping(speed, r.wet) / 60) * 100}%` }} />
-            </span>
-            <b>{stopping(speed, r.wet)} m</b>
-          </div>
-        ))}
+        {[...new Set([r.speed, ...(target >= 15 && target < r.speed ? [target] : [])])].map(
+          (speed) => (
+            <div key={speed}>
+              {speed} km/h{' '}
+              <span>
+                <i style={{ width: `${(stopping(speed, r.wet) / 60) * 100}%` }} />
+              </span>
+              <b>{stopping(speed, r.wet)} m</b>
+            </div>
+          ),
+        )}
       </div>
       <p>
         {margin !== null && (
           <>
-            At {r.speed} km/h, the model leaves <strong>{margin} m</strong> after stopping.{' '}
+            At {r.speed} km/h, the model predicts a <strong>{Math.abs(margin)} m</strong>{' '}
+            {margin >= 0 ? 'stopping margin' : 'shortfall'}.{' '}
           </>
         )}
         Assumes a 1.5 s reaction and {r.wet ? '2.6' : '4.5'} m/s² deceleration. This is an
         illustrative comparison.
       </p>
-      {r.speed > 30 && (
-        <button type="button" className="btn dark wide" onClick={() => send({ type: 'slow' })}>
-          Simulate 30 km/h · Save {stop - slower} m <ArrowRight />
-        </button>
+      {r.speed > 15 && target < r.speed && target >= 15 && (
+        <>
+          <label className="compare">
+            Compare at {target} km/h{' '}
+            <input
+              aria-label="Comparison speed"
+              type="range"
+              min="15"
+              max={r.speed - 1}
+              value={target}
+              onChange={(e) => adjust(Number(e.target.value))}
+            />
+          </label>
+          <button
+            type="button"
+            className="btn dark wide"
+            onClick={() => send({ type: 'reduce', speed: target })}
+          >
+            Simulate {target} km/h · Save {stop - slower} m <ArrowRight />
+          </button>
+        </>
       )}
       <hr />
       <h3>Tyre pressure outlook</h3>

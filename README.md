@@ -2,11 +2,11 @@
 
 **Road Safety Hackathon 2027 · Theme 2 · Protecting Two-Wheeler Riders and Pedestrians**
 
-What happens if mobile data drops between a pothole warning and a rider falling? RoadRelay lets a reviewer explore both events on the same 6.5 km stretch of NH 16 in Bhubaneswar, from Baramunda to Vani Vihar. The browser calculates how much room the rider has to stop, predicts a tyre inspection point and keeps a crash location readable offline.
+A rider with no data can still get a pothole report to the group. Another rider carries it over a different mobile network. When the original phone reconnects, the server counts the observation once. The pilot covers the 6.5 km stretch of NH 16 from Baramunda to Vani Vihar in Bhubaneswar, Odisha.
 
-**Simulation only.** All telemetry, rider IDs, hazards, responders and bed availability are synthetic. The demo never calls, messages or dispatches anyone. Never operate it while riding. In a real emergency in India, call [112](https://112.gov.in/).
+**Live ride** accepts optional phone GPS and reports from a private group. **Ride monitor**, **Hazard desk** and **Event log** run a separate simulation with fictional telemetry, hazards, response units and hospital capacity. Never operate the app while riding. No emergency service is connected. In India, call [112](https://112.gov.in/) in a real emergency.
 
-[One-page idea](docs/RoadRelay-Idea.pdf) · [7-slide pitch](docs/RoadRelay-Pitch.pptx) · [Captioned demo](docs/RoadRelay-Demo.mp4) · [Mobile view](docs/screens/mobile.png) · [Offline handoff](docs/screens/offline.png)
+[One-page idea](docs/RoadRelay-Idea.pdf) · [8-slide pitch](docs/RoadRelay-Pitch.pptx) · [Captioned demo](docs/RoadRelay-Demo.mp4) · [Live ride](docs/screens/live.png) · [Mobile view](docs/screens/mobile.png) · [Offline handoff](docs/screens/offline.png)
 
 ![RoadRelay desktop ride monitor on NH 16](docs/screens/desktop.png)
 
@@ -24,15 +24,33 @@ Open **http://localhost:3000/** in a recent Chromium browser. Allow storage. Wai
 
 The packaged review ZIP includes a built copy in `dist/`. On a machine with Node 24 you can run that copy without installing anything by running `node server.mjs` from the extracted project root. The Git repository contains the sources and lockfile. Use the build commands above after cloning.
 
-## Two-minute walkthrough
+## Test two mobile networks
 
-1. Press **Play**. The replay starts 2.81 km into the ride with a pothole 520 m ahead. Switch to 4× or 8×, pause and inspect the route. Select the route label to fit it again.
+1. While parked, open the **same HTTPS site** on both phones. Use separate browser profiles. Mobile data or Wi-Fi works on either phone. Allow one load online and wait for **Offline ready**. A private preview requires access for each viewer. The local server can also be exercised with isolated Chromium contexts using the tests below.
+2. Select **Live ride → Create group**. The second phone can scan the QR or use **Join group** and paste the invite. The link grants read and write access. Share it only with trusted participants.
+3. Select **Start GPS**. The page displays coordinates, reported accuracy, fix age and speed when supplied. Leave the page or select **Stop GPS** to end the watch. Reports require a fix under 30 seconds old with accuracy of 50 m or better and within 80 m of the sampled road. Detected speeds above 1 m/s block reporting. A missing speed cannot establish that the rider has stopped. Detected positions can match parallel roads. Off the route, GPS sharing still works.
+4. Disconnect the first phone from data. Use **Report at my location** and choose a hazard. Open **Forward offline report** and choose the queued report. Present the text QR or open the SMS draft. For SMS, select a recipient and, on supported phones, a SIM in the native app. Check that the code was populated and send manually. A phone may charge for SMS. With no service, scan the QR and copy its text.
+5. On the connected phone choose **Receive report**, paste the RR1 code, review it and press **Relay to group**. Reconnect the first phone. One original vote should remain. The second and third riders may independently report the same hazard. Three browser profiles reporting the same 50 m segment and type within 15 minutes trigger a warning. A warning covers both directions. Group observations are unverified.
+6. To exercise these steps away from Odisha, run the included browser tests. They supply a test fix near Nayapalli (20.28775, 85.81232) and use actual network isolation and SQLite. No real-world hazard or SMS is submitted.
+
+**Separate location handoff.** With a fresh fix, **Share location by SMS or QR** opens a voluntary exact-coordinate handoff with accuracy and time. Review it first. The app never sends a message automatically. Browser network estimates can also reflect Wi-Fi. They cannot identify a carrier, read SIM slots or switch SIMs.
+
+### Data sources and privacy
+
+- The [phone view](src/Live.tsx) projects location locally. Group uploads contain a random room key, group-specific pseudonym, segment, type and time. The [relay](scripts/relay.mjs) hashes room and pseudonym before storing a vote in SQLite. Server records expire at 15 minutes and are purged on access, startup and every minute. Group reads return aggregate counts and times. A server operator can observe source IP addresses. Use one active tab per profile.
+- [SMS and QR transfer](src/transfer.ts) uses an ASCII code with a truncated HMAC-SHA256 tag keyed by the group invite. This checks the group and detects changed codes. Any member can generate codes. A profile is only a proxy for a rider. Reinstalling or clearing storage can create another identity. Keep the original report queued until acknowledged. The receiving phone submits the original pseudonym so retries cannot add a vote. An active tab retries every five seconds and prunes expired observations. Leaving removes the local group, cached results and pending votes. The local random seed stays to prevent duplicate voting after rejoining.
+- The city weather button shows [Open-Meteo](https://open-meteo.com/) model estimates ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The Node server requests a fixed Bhubaneswar grid point (20.29, 85.82), caches for ten minutes and never forwards phone coordinates. Stale or offline readings show **Saved**. If unavailable, the replay remains usable. Weather does not establish road grip.
+- **Hospitals** displays ten [OpenStreetMap points](docs/map.md) from a December 2026 extract. Distances are straight-line estimates. An external link opens the facility in OpenStreetMap. There is no bed, trauma capability, dispatch or live status feed.
+
+## Replay walkthrough
+
+1. Press **Play**. The replay starts 2.81 km into the ride with a pothole 520 m ahead. Switch to 4× or 8×, pause and inspect the route. Drag the timeline or jump to a hazard. Select **Fit route** to reset a zoomed map. In **Rider view**, switch the replay prompts and rider check between English, Hindi and Odia.
 2. Open **Trip forecast**, switch to wet and compare 48 with 30 km/h. Apply the lower speed and check the log. **Simulate a slow leak** to find the projected 25 psi point. Stop for inspection, repair and resume.
 3. Under **Simulate event**, select **Pothole hit**. A moving bump adds a report. In **Hazard desk**, select that report and simulate two more distinct riders. Confirm the warning appears for an approaching rider. For an immediately visible example ahead, use the pending report at 5,950 m. Try marking it cleared.
 4. On **Ride monitor**, select **Online → Enable offline mode**. Trigger **Rider fall** and tap **I’m OK**. Try again and wait 12 real seconds. Scan the plain-text QR with a second device or copy the details. The handoff says **Queued offline**.
 5. Close the dialog, disable offline mode and open **Event log**. Acknowledgement appears when the local demo server responds. Replay speed does not shorten the rider check. Use the circular arrow next to playback speed to restore the sample ride.
 
-**Test a real outage.** After the first successful load, disable the browser network in DevTools, reload and repeat step 4 without the manual toggle. Reload during the countdown and after the QR appears. Restore connectivity and watch the same record sync. The manual toggle only pauses demo uploads.
+**Test a real outage.** After the first successful load, disable the browser network in DevTools, reload and repeat step 4 without the manual toggle. Reload during the countdown and after the QR appears. Restore connectivity and watch the same record sync. The manual toggle pauses drill uploads, group sync and weather updates.
 
 ## Exchange evidence without a server
 
@@ -40,7 +58,7 @@ In **Hazard desk → Exchange reports**, save a JSON file and move it to a secon
 
 For a deterministic check, on the first device add two loose gravel reports at 4,200 m from riders 21 and 22. Export. On the second device add rider 23 at the same position and import the file within 15 minutes. The warning should become confirmed. Devices need reasonably aligned clocks. Clearing is local. An older file can restore reports that were cleared.
 
-## What the calculations mean
+## What the replay calculations mean
 
 | Decision | Rule in this proof of concept |
 | --- | --- |
@@ -70,7 +88,7 @@ The Playwright suite starts a separate production server on port 4199. Set `CHRO
 
 ## What needs field testing
 
-This is a review tool. It uses scripted signals and no device sensors, background process or emergency-service links. A supervised study would first compare consented sensor traces against observer-labelled bumps and falls on a closed course. Measure warning lead time, missed falls, false checks per 100 km, time to read the location and records lost after an outage. Include low-end phones, night conditions, regional-language comprehension and rider distraction. Require privacy review, authenticated reports, calibrated sensors and emergency-service agreements before any live use.
+The phone view uses geolocation. The crash and tyre exercises use scripted signals. There is no background process or emergency-service link. A supervised study would first compare consented sensor traces against observer-labelled bumps and falls on a closed course. Measure warning lead time, missed falls, false checks per 100 km, time to read the location and records lost after an outage. Include low-end phones, night conditions, regional-language comprehension and rider distraction. Require privacy review, authenticated reports, calibrated sensors and emergency-service agreements before any live use.
 
 ## Sources and credits
 
@@ -78,4 +96,4 @@ The supplied Road Safety Hackathon 2027 brief reports that two-wheeler occupants
 
 This independent implementation combines ideas from Configure 2026 projects [Golden Hour](https://github.com/condense-io/golden-hour) (rider checks), [HazardMesh](https://github.com/condense-io/hazard-mesh) (multi-rider corroboration) and [TripGuard](https://github.com/condense-io/trip-guard) (route-aware forecasting). It adds a local braking comparison, offline evidence exchange and a scannable handoff. Their source code, deployments and benchmark results are not part of RoadRelay.
 
-Map data © OpenStreetMap contributors via OpenFreeMap and OpenMapTiles, ODbL 1.0. See [map provenance](docs/map.md) and [dependency and font licences](public/third-party.txt). The rider illustration was generated for this project. The screenshots and video are captures of the running app.
+Map data © OpenStreetMap contributors via OpenFreeMap and OpenMapTiles, ODbL 1.0. See [map provenance](docs/map.md) and [dependency and font licences](public/third-party.txt). The replay illustrations were generated for this project. The screenshots and video are captures of the running app.

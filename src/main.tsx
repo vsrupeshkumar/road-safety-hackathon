@@ -1,6 +1,11 @@
 import { useState, useEffect, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
+  Sun,
+  Moon,
+  Smartphone,
+  SkipForward,
+  Maximize2,
   LayoutDashboard,
   MapPinned,
   History,
@@ -34,15 +39,21 @@ import {
   AudioLines,
   AlertOctagon,
 } from 'lucide-react'
-import { hazards, forecast, pack, mergePack, type Log } from './engine.ts'
+import { approachPoint, brakingAt, hazards, forecast, pack, mergePack, type Log } from './engine.ts'
 import { MapView } from './Map.tsx'
 import { useRide } from './useRide.ts'
 import { km, range, sector, lengthM } from './route.ts'
 import { CheckIn, Modal, HazardInfo, Forecast, ReportForm, Receipt, time } from './Panels.tsx'
+import { Live, Weather } from './Live.tsx'
+import { invitation, useRelay, useWeather } from './relay.ts'
+import { usePreference, riderText, type Language } from './preferences.ts'
 import './style.css'
+import './ride.css'
+const invite = invitation(location.hash)
+if (invite) history.replaceState(null, '', '#live')
 
-const pages = ['Ride monitor', 'Hazard desk', 'Event log']
-const nav = [LayoutDashboard, MapPinned, History]
+const pages = ['Ride monitor', 'Hazard desk', 'Event log', 'Live ride']
+const nav = [LayoutDashboard, MapPinned, History, Smartphone]
 const scenarios = [
   { label: 'Rider fall', icon: AlertOctagon, detail: 'Start a 12-second safety check' },
   { label: 'Pothole hit', icon: Activity, detail: 'Register a bump with continued motion' },
@@ -73,12 +84,25 @@ function EventList({ logs }: { logs: Log[] }) {
 }
 function App() {
   const { ride: r, send, online, ready, retry, offline, pending, saved, now } = useRide()
-  const [page, go] = useState(0)
+  const [page, go] = useState(location.hash === '#live' ? 3 : 0)
+  const [theme, changeTheme] = usePreference('theme', ['night', 'day'] as const)
+  const dark = theme === 'night'
+  const [lang, setLang] = usePreference<Language>('language', ['en', 'hi', 'or'])
+  const t = riderText[lang]
+  const weather = useWeather(offline)
+  const relay = useRelay(offline, now)
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', dark ? '#101315' : '#f6f7f5')
+  }, [theme, dark])
   const [panel, set] = useState('')
   const [filter, filterBy] = useState('All')
   const [caseId, selectCase] = useState('')
   const [menu, show] = useState(false)
   const [message, setMessage] = useState('')
+  const relayCount = relay.group?.queue.length ?? 0
   const spots = hazards(r.reports, now)
   const { ahead, tyre, margin } = forecast(r, now)
   const h = ahead[0]
@@ -95,6 +119,8 @@ function App() {
     set(v)
   }
   const goto = (n: number) => {
+    if (n === 3 && r.playing) send({ type: 'play' })
+    history.replaceState(null, '', location.pathname + (n === 3 ? '#live' : ''))
     go(n)
     show(false)
     window.scrollTo(0, 0)
@@ -191,12 +217,20 @@ function App() {
           <div className="tools">
             <button
               type="button"
+              className="icon"
+              aria-label={dark ? 'Day mode' : 'Night mode'}
+              onClick={() => changeTheme(dark ? 'day' : 'night')}
+            >
+              {dark ? <Sun /> : <Moon />}
+            </button>
+            <button
+              type="button"
               className={`network ${offline ? 'off' : ''}`}
               onClick={() => open('Offline mode')}
             >
               {offline ? <WifiOff /> : <Wifi />}
               {offline ? 'Offline' : retry ? 'Retrying' : 'Online'}
-              {pending.length > 0 ? ` · ${pending.length}` : ''}
+              {pending.length + relayCount > 0 ? ` · ${pending.length + relayCount}` : ''}
               <ChevronDown />
             </button>
             <button
@@ -219,8 +253,8 @@ function App() {
         {offline && (
           <button type="button" className="offlineBar" onClick={() => open('Offline mode')}>
             <WifiOff /> Offline ·{' '}
-            {pending.length
-              ? `${pending.length} handoff(s) waiting for sync`
+            {pending.length + relayCount
+              ? `${pending.length + relayCount} waiting for sync`
               : ready
                 ? 'Map and safety checks available on device'
                 : 'Keep this page open until caching finishes'}{' '}
@@ -230,8 +264,16 @@ function App() {
         <div className="between intro">
           <div>
             <div className="row">
-              <h1>{pages[page]}</h1>
-              {!page && (
+              <h1>
+                {page === 0 ? (
+                  <span className="routeTitle">
+                    Baramunda <ArrowRight /> Vani Vihar
+                  </span>
+                ) : (
+                  pages[page]
+                )}
+              </h1>
+              {page !== 3 && (
                 <span className="sim">
                   <AudioLines />
                   Simulation
@@ -239,10 +281,10 @@ function App() {
               )}
             </div>
             <p>
-              {page === 0 ? (
+              {page === 0 || page === 3 ? (
                 <>
                   <MapPin />
-                  Bhubaneswar, Odisha <i /> NH 16
+                  Bhubaneswar, Odisha <i /> NH 16 <i /> <Weather weather={weather} />
                 </>
               ) : page === 1 ? (
                 'Review local road reports along NH 16.'
@@ -311,6 +353,19 @@ function App() {
                 Report hazard
               </button>
             </div>
+          ) : page === 3 ? (
+            <span className="pilot">
+              <Radio />{' '}
+              {weather.data ? (
+                <>
+                  {weather.data.rain} mm in 15 min · Wind {weather.data.wind} km/h <i />
+                  Open-Meteo · {weather.cached ? 'Saved ' : ''}
+                  {time(weather.data.at).slice(0, 5)} IST
+                </>
+              ) : (
+                'NH 16 pilot · 6.5 km'
+              )}
+            </span>
           ) : (
             <button
               type="button"
@@ -331,11 +386,14 @@ function App() {
             </button>
           )}
         </div>
+        {page === 3 && (
+          <Live invite={invite} relay={relay} dark={dark} offline={offline} now={now} />
+        )}
         {page === 0 && (
           <>
             <div className="dashboard">
               <section className="mapCard card">
-                <MapView m={r.m} spots={spots} select={(item) => open(item.key)} />
+                <MapView dark={dark} m={r.m} spots={spots} select={(item) => open(item.key)} />
                 <div className="player">
                   <button
                     type="button"
@@ -366,8 +424,34 @@ function App() {
                         {km(r.m).split(' ')[0]} <span>/ {km(lengthM)}</span>
                       </span>
                     </div>
-                    <progress value={r.m} max={lengthM} aria-label="Route distance" />
+                    <input
+                      type="range"
+                      className="seek"
+                      min={0}
+                      max={lengthM}
+                      value={Math.round(r.m)}
+                      disabled={stopped && !finished}
+                      onChange={(e) => send({ type: 'seek', m: Number(e.target.value) })}
+                      aria-label="Route distance"
+                      aria-valuetext={range(r.m)}
+                      style={{
+                        background:
+                          'linear-gradient(to right, var(--track) ' +
+                          (r.m * 100) / lengthM +
+                          '%, var(--line) 0)',
+                      }}
+                    />
                   </div>
+                  <button
+                    type="button"
+                    className="icon skip"
+                    aria-label="Jump to next hazard"
+                    title="Jump to next hazard"
+                    disabled={stopped || !h}
+                    onClick={() => send({ type: 'seek', m: Math.max(r.m, approachPoint(r, h)) })}
+                  >
+                    <SkipForward />
+                  </button>
                   <button
                     type="button"
                     className="rate"
@@ -397,14 +481,13 @@ function App() {
                       <p>{sector(r.m)} · NH 16</p>
                     </div>
                   </div>
-                  <span className={`status ${stopped ? 'idle' : ''}`}>
-                    <i />
-                    {finished ? 'Arrived' : stopped ? 'Stopped' : 'On route'}
-                  </span>
+                  <button type="button" className="link view" onClick={() => open('Rider view')}>
+                    <Maximize2 /> Rider view
+                  </button>
                 </div>
                 <img
                   className="art"
-                  src="./rider.webp"
+                  src={dark ? './night.webp' : './rider.webp'}
                   alt="Illustration of a helmeted motorcyclist passing the Bhubaneswar skyline"
                 />
                 <div className="stats">
@@ -477,16 +560,53 @@ function App() {
                 </button>
               </section>
             </div>
-            <section className="card log">
-              <div className="between logTitle">
-                <h2>Recent events</h2>
-                <button type="button" className="link" onClick={() => goto(2)}>
-                  View event log
-                  <ArrowUpRight />
-                </button>
-              </div>
-              <EventList logs={r.logs.slice(0, 3)} />
-            </section>
+            <div className="below">
+              <section className="card log ahead">
+                <div className="between logTitle">
+                  <h2>Road ahead</h2>
+                  <button type="button" className="link" onClick={() => goto(1)}>
+                    All reports <ArrowUpRight />
+                  </button>
+                </div>
+                {ahead.slice(0, 3).map((a) => (
+                  <div className="aheadRow" key={a.key}>
+                    <button type="button" onClick={() => open(a.key)}>
+                      <span className="badge Hazard">
+                        <TriangleAlert />
+                      </span>
+                      <span>
+                        {a.kind}
+                        <small>
+                          {sector(a.m)} · {a.count} reports
+                        </small>
+                      </span>
+                    </button>
+                    <span>{range(a.m - r.m)}</span>
+                    <button
+                      type="button"
+                      className="icon"
+                      aria-label={`Replay approach to ${a.kind}`}
+                      title="Replay approach"
+                      disabled={stopped}
+                      onClick={() => send({ type: 'seek', m: approachPoint(r, a) })}
+                    >
+                      <SkipForward />
+                    </button>
+                  </div>
+                ))}
+                {!ahead.length && <p>No confirmed hazards ahead.</p>}
+              </section>
+              <section className="card log">
+                <div className="between logTitle">
+                  <h2>Recent events</h2>
+                  <button type="button" className="link" onClick={() => goto(2)}>
+                    View event log
+                    <ArrowUpRight />
+                  </button>
+                </div>
+                <EventList logs={r.logs.slice(0, 2)} />
+              </section>
+            </div>
           </>
         )}
         {page === 1 && (
@@ -549,7 +669,8 @@ function App() {
         )}
         <footer>
           <span>
-            <ShieldCheck /> Synthetic telemetry · No emergency services connected
+            <ShieldCheck /> {page === 3 ? 'GPS is optional' : 'Synthetic telemetry'} · No emergency
+            services connected
           </span>
           <button type="button" className="link" onClick={() => open('Offline mode')}>
             {ready ? <CloudCheck /> : <Clock3 />}
@@ -558,7 +679,7 @@ function App() {
         </footer>
       </main>
       {r.check ? (
-        <CheckIn ride={r} now={now} send={send} />
+        <CheckIn lang={lang} ride={r} now={now} send={send} />
       ) : active && currentCase ? (
         <Modal
           title="Emergency handoff"
@@ -582,6 +703,55 @@ function App() {
         </Modal>
       ) : matched ? (
         dialog(matched.kind, <HazardInfo h={matched} ride={r} send={send} close={close} />)
+      ) : panel === 'Rider view' ? (
+        dialog(
+          panel,
+          <div className="focusRide" lang={lang}>
+            <div className="seg">
+              {(['en', 'hi', 'or'] as const).map((l, i) => (
+                <button
+                  key={l}
+                  type="button"
+                  lang={l}
+                  aria-pressed={l === lang}
+                  onClick={() => setLang(l)}
+                >
+                  {['English', 'हिन्दी', 'ଓଡ଼ିଆ'][i]}
+                </button>
+              ))}
+            </div>
+            <div className="speedDial">
+              <b>{r.speed}</b> km/h
+            </div>
+            <h3>
+              {finished ? t.end : stopped ? t.inspect : warn ? t.leak : h ? t[h.kind] : t.clear}
+            </h3>
+            {h && !stopped && !warn && (
+              <>
+                <strong>{range(h.m - r.m)}</strong>
+                <p>
+                  {urgent
+                    ? t.slow
+                    : t.brake +
+                      ' · ' +
+                      Math.max(0, brakingAt(r.speed, r.wet, h.m - r.m).timeLeft).toFixed(1) +
+                      ' s'}
+                </p>
+              </>
+            )}
+            <button
+              type="button"
+              className="btn dark wide"
+              onClick={() => {
+                if (stopped) close()
+                else send({ type: 'play' })
+              }}
+            >
+              {stopped ? t.close : r.playing ? t.pause : t.play}
+            </button>
+            <p>{t.drill}</p>
+          </div>,
+        )
       ) : panel === 'Exchange reports' ? (
         dialog(
           panel,
@@ -674,10 +844,13 @@ function App() {
               <div>
                 <FileClock /> Pending handoffs <b>{pending.length}</b>
               </div>
+              <div>
+                <Radio /> Queued group reports<b>{relayCount}</b>
+              </div>
             </div>
             <p>
               Offline mode pauses uploads. Demo handoffs retry while this tab is open and online.
-              Reports and ride history stay local.
+              Live group reports also wait for a connection and expire after 15 minutes.
             </p>
             {retry && <p role="alert">Demo server unavailable. Waiting for acknowledgement.</p>}
             <button
@@ -698,8 +871,9 @@ function App() {
           panel,
           <>
             <p>
-              RoadRelay is a two-wheeler safety simulator for the Road Safety Hackathon 2027. All
-              ride data, response units and hospital capacity are synthetic.
+              Live ride uses optional phone GPS and group reports. Start it while parked. Ride
+              monitor, Hazard desk and Event log use simulated data. Emergency response and capacity
+              are fictional.
             </p>
             <h3>1. Look ahead</h3>
             <p>

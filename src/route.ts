@@ -50,9 +50,9 @@ export function position(m: number) {
   }
 }
 export function location(m: number) {
-  const {
-    point: [x, y],
-  } = position(m)
+  return coordinates(position(m).point)
+}
+export function coordinates([x, y]: Point) {
   const lon = ((x + 12096 * 4096) / world) * 360 - 180
   const lat =
     (Math.atan(Math.sinh(Math.PI * (1 - (2 * (y + 7247 * 4096)) / world))) * 180) / Math.PI
@@ -92,4 +92,45 @@ export function match(m: number, items: Resource[], level = 1) {
     .filter((r) => r.available && r.level >= level)
     .map((r) => ({ ...r, eta: (distance(point, r.site) * 1.4) / 500 }))
     .sort((a, b) => a.eta - b.eta)[0]
+}
+
+// OpenStreetMap points of interest from the same extract as the road geometry.
+export const hospitals: { name: string; site: Point }[] = [
+  { name: 'Apollo Hospitals', site: [9394, 3654] },
+  { name: 'Baramunda Hospital', site: [4005, 10307] },
+  { name: 'Capital Hospital (Bhubaneswar)', site: [7731, 12699] },
+  { name: 'ESI Hospital', site: [7408, 4696] },
+  { name: 'Kalinga Hospital', site: [6963, 2132] },
+  { name: 'Sparsh Hospital & Critical Care Pvt. Ltd.', site: [11570, 5690] },
+  { name: 'Trinity Neuro Hospital and Trauma Centre', site: [10904, 5761] },
+  { name: 'Unit-4 Govt. Hospital', site: [8564, 8766] },
+  { name: 'Usthi Hospital And Research Centre', site: [5599, 6062] },
+  { name: 'Vivekananda Hospital', site: [3537, 8890] },
+]
+export function osmLink(site: Point) {
+  const [lat, lon] = coordinates(site).split(', ')
+  return `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=17/${lat}/${lon}`
+}
+export function project(lat: number, lon: number) {
+  const point: Point = [
+    ((lon + 180) / 360) * world - 12096 * 4096,
+    ((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * world - 7247 * 4096,
+  ]
+  let m = 0,
+    offset = Infinity
+  for (let i = 1; i < road.length; i++) {
+    const [x, y] = road[i - 1],
+      dx = road[i][0] - x,
+      dy = road[i][1] - y
+    const fraction = Math.max(
+      0,
+      Math.min(1, ((point[0] - x) * dx + (point[1] - y) * dy) / (dx * dx + dy * dy)),
+    )
+    const gap = distance(point, [x + fraction * dx, y + fraction * dy])
+    if (gap < offset) {
+      offset = gap
+      m = marks[i - 1] + fraction * (marks[i] - marks[i - 1])
+    }
+  }
+  return { point, offset, m: Math.min(m, lengthM) }
 }

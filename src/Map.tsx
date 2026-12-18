@@ -15,27 +15,31 @@ import {
   Layers,
   TriangleAlert,
   Route,
+  Scan,
+  Footprints,
+  Construction,
+  CircleDashed,
   X,
   Maximize,
   Minimize,
   Ambulance,
 } from 'lucide-react'
-import { type Point, position, road, lengthM, centres, units } from './route.ts'
+import { type Point, position, road, lengthM, hospitals, osmLink, range } from './route.ts'
 import type { Hazard } from './engine.ts'
 
 type Geo = Record<string, Point[][]>
-type Camera = { w: number; h: number; x: number; y: number; scale: number }
+type Camera = { w: number; h: number; x: number; y: number; scale: number; dark: boolean }
 const labels: [string, number, number, number?][] = [
-  ['Baramunda', 1680, 9080],
+  ['Baramunda', 1790, 9280],
   ['Nayapalli', 6780, 8310],
-  ['Jayadev Vihar', 7280, 4780],
-  ['Acharya Vihar', 9630, 6270],
+  ['Jayadev Vihar', 7080, 4440],
+  ['Acharya Vihar', 9970, 6460],
   ['Vani Vihar', 11980, 4740],
   ['Saheed Nagar', 11950, 7440],
   ['Unit 8', 5450, 9610],
   ['Unit 4', 9490, 9080],
   ['Bapuji Nagar', 9210, 12470],
-  ['IRC Village', 5400, 5930],
+  ['IRC Village', 4890, 5900],
   ['Khandagiri', 1200, 11800],
   ['Rasulgarh', 14160, 6500],
   ['Forest Park', 7700, 13720],
@@ -47,7 +51,7 @@ const labels: [string, number, number, number?][] = [
   ['Janpath Rd', 11260, 9440, -71],
   ['Biju Patnaik Rd', 8800, 9560, -88],
   ['CRP Square', 4910, 8540, 2],
-  ['Science Park', 8700, 4650, 1],
+  ['Science Park', 8850, 4460, 1],
   ['Regional College', 10300, 3500, 2],
   ['Iskcon Temple', 6230, 7420, 2],
   ['Fire Station Square', 3820, 9390, 2],
@@ -60,6 +64,7 @@ function draw(el: HTMLCanvasElement, data: Geo, c: Camera) {
   el.width = Math.ceil(c.w * dpr)
   el.height = Math.ceil(c.h * dpr)
   const s = c.scale
+  const night = c.dark
   ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * (c.w / 2 - c.x * s), dpr * (c.h / 2 - c.y * s))
   ctx.lineJoin = 'round'
   ctx.lineCap = 'round'
@@ -68,9 +73,9 @@ function draw(el: HTMLCanvasElement, data: Geo, c: Camera) {
     for (let i = 1; i < points.length; i++) ctx.lineTo(...points[i])
   }
   for (const [kind, color] of [
-    ['block', '#e1e2dc'],
-    ['green', '#c7dfbe'],
-    ['water', '#9ccfeb'],
+    ['block', night ? '#20292f' : '#e1e2dc'],
+    ['green', night ? '#18392f' : '#c7dfbe'],
+    ['water', night ? '#194861' : '#9ccfeb'],
   ]) {
     ctx.fillStyle = color
     for (const l of data[kind] || []) {
@@ -87,25 +92,26 @@ function draw(el: HTMLCanvasElement, data: Geo, c: Camera) {
     ctx.lineWidth = (width * f) / s
     ctx.stroke()
   }
-  stroke('waterway', '#b9d7eb', 2.2)
-  stroke('rail', '#bbbdb6', 3)
+  stroke('waterway', night ? '#275166' : '#b9d7eb', 2.2)
+  stroke('rail', night ? '#444c50' : '#bbbdb6', 3)
   ctx.setLineDash([4 / s, 4 / s])
-  stroke('rail', '#f7f7f7', 1.5)
+  stroke('rail', night ? '#22282c' : '#f7f7f7', 1.5)
   ctx.setLineDash([])
-  stroke('lanes', '#f8f9f6', 1.35)
-  stroke('minor', '#fff', 2.25)
+  stroke('lanes', night ? '#2a343b' : '#f8f9f6', night ? 1 : 1.35)
+  stroke('minor', night ? '#323c42' : '#fff', night ? 1.65 : 2.25)
   const major: [string, number][] = [
     ['tertiary', 3.6],
     ['secondary', 4.4],
     ['primary', 6.5],
     ['trunk', 7.5],
   ]
-  for (const [kind, w] of major) stroke(kind, '#d2d4cd', w + 1.7)
-  for (const [kind, w] of major) stroke(kind, '#fff', w)
+  for (const [kind, w] of major) stroke(kind, night ? '#1e252b' : '#d2d4cd', w + 1.5)
+  for (const [kind, w] of major)
+    stroke(kind, night ? (w > 5 ? '#47515b' : '#39444c') : '#fff', night ? w * 0.85 : w)
   ctx.textBaseline = 'middle'
   ctx.textAlign = 'center'
   ctx.lineWidth = 3 / s
-  ctx.strokeStyle = '#ffffffb5'
+  ctx.strokeStyle = night ? '#162024cc' : '#ffffffb5'
   for (const [name, x, y, a] of labels) {
     if (
       (a === 2 && s < 0.096) ||
@@ -113,68 +119,75 @@ function draw(el: HTMLCanvasElement, data: Geo, c: Camera) {
       (s < 0.043 && ['Unit 6', 'Unit 4', 'IRC Village', 'Acharya Vihar'].includes(name))
     )
       continue
+    if (
+      c.w < 570 &&
+      (a || ['Saheed Nagar', 'Baramunda', 'Unit 6', 'Gajapati Nagar'].includes(name))
+    )
+      continue
+    const px = (x - c.x) * s + c.w / 2,
+      py = (y - c.y) * s + c.h / 2
+    const edge = name.length * 3.1
+    if (
+      px < edge ||
+      px > c.w - edge ||
+      py < 10 ||
+      py > c.h - 16 ||
+      (py < 60 && (px < 220 || px > c.w - 112))
+    )
+      continue
     ctx.save()
     ctx.translate(x, y)
     if ((a && a > 2) || (a && a < 0)) ctx.rotate((a * Math.PI) / 180)
     ctx.font = `${(a ? '500 ' : '600 ') + (a ? 11 : 12.5) / s}px Inter, sans-serif`
-    ctx.fillStyle = a === 1 ? '#44714b' : a ? '#848981' : '#5c645e'
+    ctx.fillStyle = night
+      ? a === 1
+        ? '#83b59c'
+        : a
+          ? '#7b8c94'
+          : '#adb8bc'
+      : a === 1
+        ? '#44714b'
+        : a
+          ? '#848981'
+          : '#5c645e'
     ctx.strokeText(name, 0, 0)
     ctx.fillText(name, 0, 0)
     ctx.restore()
   }
-  for (const [x, y] of [
-    [3310, 7700],
-    [10130, 4860],
-    [1710, 11460],
-  ]) {
-    ctx.save()
-    ctx.translate(x, y)
-    ctx.scale(1 / s, 1 / s)
-    ctx.fillStyle = '#f9e598'
-    ctx.strokeStyle = '#d1b555'
-    ctx.lineWidth = 0.8
-    ctx.beginPath()
-    ctx.roundRect(-16, -8, 32, 16, 3)
-    ctx.fill()
-    ctx.stroke()
-    ctx.fillStyle = '#655636'
-    ctx.font = 'bold 9px Inter, sans-serif'
-    ctx.fillText('NH 16', 0, 0.5)
-    ctx.restore()
-  }
-  ctx.beginPath()
-  path(road)
-  for (const [w, color] of [
-    [12, '#ffffffcd'],
-    [10, '#20271c'],
-    [5.7, '#c2fa37'],
-  ] as const) {
-    ctx.strokeStyle = color
-    ctx.lineWidth = w / s
-    ctx.stroke()
-  }
-  for (const m of [500, 1830, 3950, 5520]) {
-    const p = position(m)
-    ctx.save()
-    ctx.translate(...p.point)
-    ctx.rotate((p.angle * Math.PI) / 180)
-    ctx.scale(1 / s, 1 / s)
-    ctx.beginPath()
-    ctx.moveTo(-2, -3)
-    ctx.lineTo(1.3, 0)
-    ctx.lineTo(-2, 3)
-    ctx.strokeStyle = '#253227'
-    ctx.lineWidth = 1.8
-    ctx.stroke()
-    ctx.restore()
-  }
+  if (c.w > 480)
+    for (const [x, y] of [
+      [3310, 7700],
+      [10130, 4860],
+      [1710, 11460],
+    ]) {
+      ctx.save()
+      ctx.translate(x, y)
+      ctx.scale(1 / s, 1 / s)
+      ctx.fillStyle = night ? '#44412f' : '#f9e598'
+      ctx.strokeStyle = night ? '#706542' : '#d1b555'
+      ctx.lineWidth = 0.8
+      ctx.beginPath()
+      ctx.roundRect(-16, -8, 32, 16, 3)
+      ctx.fill()
+      ctx.stroke()
+      ctx.fillStyle = night ? '#efd88b' : '#655636'
+      ctx.font = 'bold 9px Inter, sans-serif'
+      ctx.fillText('NH 16', 0, 0.5)
+      ctx.restore()
+    }
 }
 
 export function MapView({
   m,
   spots,
   select,
+  dark,
+  live = false,
+  located = true,
 }: {
+  dark: boolean
+  live?: boolean
+  located?: boolean
   m: number
   spots: Hazard[]
   select: (h: Hazard) => void
@@ -186,6 +199,7 @@ export function MapView({
   const [zoom, setZoom] = useState(1)
   const [center, setCenter] = useState<Point>([7000, 7540])
   const [layers, setLayers] = useState(false)
+  const [tracking, follow] = useState(false)
   const [showHazards, toggleHazards] = useState(true)
   const [support, toggleSupport] = useState(false)
   const [expanded, expand] = useState(false)
@@ -193,15 +207,21 @@ export function MapView({
   const drag = useRef<Point | null>(null)
   const p = position(m)
   const { w, h } = size
-  const scale = Math.min(w / 13000, h / 7400) * zoom
-  const x = Math.max(w / scale / 2 - 100, Math.min(15400 - w / scale / 2, center[0]))
-  const y = Math.max(
-    Math.min(7540, h / scale / 2 + 400),
-    Math.min(14600 - h / scale / 2, center[1]),
-  )
+  const compact = w < 560
+  const scale = Math.min(w / (compact ? 11900 : 12800), h / 7600) * zoom
+  const focus = tracking && located ? p.point : center
+  const x = Math.max(w / scale / 2 - 100, Math.min(15400 - w / scale / 2, focus[0]))
+  const y = Math.max(Math.min(7540, h / scale / 2 + 400), Math.min(14600 - h / scale / 2, focus[1]))
   function place([px, py]: Point): CSSProperties {
     return { left: w / 2 + (px - x) * scale, top: h / 2 + (py - y) * scale }
   }
+  const next = spots.find((a) => a.confirmed && a.m > Math.round(m))
+  function screen(pt: Point) {
+    const point = place(pt)
+    return `${point.left},${point.top}`
+  }
+  const travelled = [...road.slice(0, p.i), p.point].map(screen).join(' ')
+  const remaining = [p.point, ...road.slice(p.i)].map(screen).join(' ')
   useEffect(() => {
     const ctrl = new AbortController()
     setError(false)
@@ -229,10 +249,11 @@ export function MapView({
     }
   }, [])
   useLayoutEffect(() => {
-    if (geo && w && h && canvas.current) draw(canvas.current, geo, { w, h, x, y, scale })
-  }, [geo, x, y, w, h, scale])
+    if (geo && w && h && canvas.current) draw(canvas.current, geo, { w, h, x, y, scale, dark })
+  }, [geo, x, y, w, h, scale, dark])
   function move(e: PointerEvent) {
     if (!drag.current) return
+    follow(false)
     setCenter([
       x + (drag.current[0] - e.clientX) / scale,
       y + (drag.current[1] - e.clientY) / scale,
@@ -240,6 +261,7 @@ export function MapView({
     drag.current = [e.clientX, e.clientY]
   }
   function reset() {
+    follow(false)
     setZoom(1)
     setCenter([7000, 7540])
   }
@@ -257,23 +279,56 @@ export function MapView({
           drag.current = null
         }}
       />
+      <svg
+        className={live ? 'track liveTrack' : 'track'}
+        aria-hidden="true"
+        width={w}
+        height={h}
+        viewBox={`0 0 ${w} ${h}`}
+      >
+        <polyline className="routeBase" points={road.map(screen).join(' ')} />
+        <polyline className="covered" points={travelled} />
+        <polyline className="future" points={remaining} />
+        {[440, 1920, 4010, 5420].map((at) => {
+          const point = position(at)
+          const loc = place(point.point)
+          return (
+            at > m + 160 && (
+              <path
+                key={at}
+                d="m-2,-3.4 3.8,3.4 -3.8,3.4"
+                transform={`translate(${loc.left} ${loc.top}) rotate(${point.angle})`}
+              />
+            )
+          )
+        })}
+      </svg>
       <span className="marker origin" style={place(road[0])} />
       <span className="marker end" style={place(position(lengthM).point)}>
         <Flag size={14} fill="currentColor" />
       </span>
       {support &&
-        [...centres, ...units]
-          .filter((a) => a.available)
-          .map((a) => (
-            <span className="marker resource" key={a.name} title={a.name} style={place(a.site)}>
-              {a.name.includes('Unit') ? <Ambulance size={18} /> : <Plus size={18} />}
-            </span>
-          ))}
+        hospitals.map((a) => (
+          <a
+            href={osmLink(a.site)}
+            target="_blank"
+            rel="noreferrer"
+            className="marker resource"
+            key={a.name}
+            aria-label={a.name}
+            title={a.name}
+            style={place(a.site)}
+          >
+            <Plus size={18} />
+            <span>{a.name}</span>
+          </a>
+        ))}
       {showHazards &&
+        !support &&
         spots.map((a) => (
           <button
             type="button"
-            className={`marker spot ${a.confirmed ? '' : 'unconfirmed'}`}
+            className={`marker spot ${!a.confirmed ? 'unconfirmed' : !live && a.m <= Math.round(m) ? 'passed' : a === next ? 'near' : ''}`}
             aria-label={`${a.kind} at ${a.m} m`}
             key={a.key}
             style={place(position(a.m).point)}
@@ -282,19 +337,50 @@ export function MapView({
               select(a)
             }}
           >
-            <TriangleAlert size={18} strokeWidth={2.5} />
+            {!a.confirmed ? (
+              <CircleDashed />
+            ) : a.kind === 'Blind crossing' ? (
+              <Footprints />
+            ) : a.kind === 'Loose gravel' ? (
+              <Construction />
+            ) : (
+              <TriangleAlert />
+            )}
+            {a === next && !live && located && !support && (!compact || expanded) && (
+              <span className="pinLabel">
+                {a.kind}
+                <b>{range(a.m - m)}</b>
+              </span>
+            )}
           </button>
         ))}
-      <div className="marker rider" style={place(p.point)}>
-        <Navigation2
-          size={22}
-          fill="currentColor"
-          style={{ transform: `rotate(${p.angle + 90}deg)` }}
-        />
-      </div>
-      <button type="button" className="routeTag mapBox" title="Fit full route" onClick={reset}>
-        <Route size={17} /> Baramunda <span>→</span> Vani Vihar
-      </button>
+      {located && (
+        <div className="marker rider" style={place(p.point)}>
+          <Navigation2
+            size={22}
+            fill="currentColor"
+            style={{ transform: `rotate(${p.angle + 90}deg)` }}
+          />
+        </div>
+      )}
+      {zoom !== 1 || center[0] !== 7000 || center[1] !== 7540 ? (
+        <button type="button" className="fitBtn mapBox" onClick={reset}>
+          <Scan />
+          Fit route
+        </button>
+      ) : (
+        <div className="mapSwitch mapBox">
+          <button type="button" aria-pressed={!support} onClick={() => toggleSupport(false)}>
+            <Route />
+            Route
+          </button>
+          <button type="button" aria-pressed={support} onClick={() => toggleSupport(true)}>
+            <Ambulance />
+            Hospitals
+          </button>
+        </div>
+      )}
+      {support && <div className="mapCaption">OSM · Availability unknown</div>}
       <div className="mapTools">
         <button
           type="button"
@@ -326,17 +412,23 @@ export function MapView({
           </label>
           <label>
             <input type="checkbox" checked={support} onChange={() => toggleSupport(!support)} />{' '}
-            Demo responders
+            Mapped hospitals
           </label>
         </div>
       )}
       <div className="zoom">
         <button
           type="button"
+          disabled={!located}
           aria-label="Locate rider"
+          aria-pressed={tracking}
           className="mapBox"
           onClick={() => {
-            setCenter(p.point)
+            if (tracking) {
+              reset()
+              return
+            }
+            follow(true)
             setZoom(2.4)
           }}
         >
@@ -356,6 +448,10 @@ export function MapView({
             aria-label="Zoom out"
             disabled={zoom <= 1}
             onClick={() => {
+              if (tracking) {
+                follow(false)
+                setCenter(p.point)
+              }
               if (zoom <= 1.46) reset()
               else setZoom(zoom / 1.45)
             }}

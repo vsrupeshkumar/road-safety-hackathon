@@ -1,4 +1,5 @@
-import { createServer } from 'node:http'
+import { createRelay, createWeather } from './scripts/relay.mjs'
+import http, { createServer } from 'node:http'
 import { readFileSync, mkdirSync, statSync, createReadStream } from 'node:fs'
 import { join, resolve, extname, sep } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -45,6 +46,9 @@ export function app(path, total, dir = resolve('dist')) {
   db.exec(
     'CREATE TABLE IF NOT EXISTS drills (id TEXT PRIMARY KEY, m INTEGER, at INTEGER, g REAL, lean REAL)',
   )
+  const relay = createRelay(db, total)
+  const weather = createWeather()
+  const cleanup = setInterval(() => relay.expire(), 60000).unref()
   const insert = db.prepare('INSERT OR IGNORE INTO drills VALUES (?,?,?,?,?)')
   const get = db.prepare('SELECT * FROM drills WHERE id=?')
   const server = createServer(async (req, res) => {
@@ -61,7 +65,14 @@ export function app(path, total, dir = resolve('dist')) {
     }
     try {
       const uri = new URL(req.url, 'http://localhost').pathname
-      if (uri === '/api/drills' && req.method === 'POST') {
+      if (uri === '/api/weather' && req.method === 'GET') {
+        try {
+          return json(200, await weather())
+        } catch {
+          return json(503, { error: 'Weather unavailable' })
+        }
+      }
+      if ((uri === '/api/drills' || uri === '/api/relay') && req.method === 'POST') {
         if (
           req.headers['content-type'] !== 'application/json' ||
           req.headers['sec-fetch-site'] === 'cross-site'
@@ -79,6 +90,7 @@ export function app(path, total, dir = resolve('dist')) {
         } catch {
           return json(400, { error: 'Bad JSON' })
         }
+        if (uri === '/api/relay') return relay.handle(p, json)
         if (!valid(p, total)) return json(422, { error: 'Invalid drill' })
         const args = [p.id, p.m, p.at, p.g, p.lean]
         const { changes } = insert.run(...args)
@@ -103,10 +115,14 @@ export function app(path, total, dir = resolve('dist')) {
       if (!res.headersSent) json(500, { error: 'Unavailable' })
     }
   })
-  server.on('close', () => db.close())
+  server.on('close', () => {
+    clearInterval(cleanup)
+    db.close()
+  })
   return server
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  http.setGlobalProxyFromEnv?.()
   const root = process.env.DATA_DIR || '.data'
   mkdirSync(root, { recursive: true })
   const limit = Number(readFileSync('dist/route-length.txt', 'utf8'))
