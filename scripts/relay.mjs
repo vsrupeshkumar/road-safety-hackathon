@@ -1,3 +1,4 @@
+import { cityWeather } from '../src/weather.mjs'
 import { createHash } from 'node:crypto'
 const hash = (value) => createHash('sha256').update(value).digest('hex')
 const id = (v) => typeof v === 'string' && /^[a-f0-9]{32}$/.test(v)
@@ -44,34 +45,27 @@ export function createRelay(db, total) {
     },
   }
 }
-const url =
-  'https://api.open-meteo.com/v1/forecast?latitude=20.29&longitude=85.82&current=temperature_2m,precipitation,weather_code,wind_speed_10m&timezone=Asia%2FKolkata'
-export function createWeather(request = fetch) {
-  let cached,
+export function createWeather(request = fetch, db) {
+  db?.exec('CREATE TABLE IF NOT EXISTS weather (id INTEGER PRIMARY KEY, reading TEXT)')
+  const last = db?.prepare('SELECT reading FROM weather WHERE id=1').get()
+  let cached = last ? { ...JSON.parse(last.reading), saved: true } : undefined,
     until = 0,
     pending
   async function pull() {
-    const response = await request(url, { signal: AbortSignal.timeout(5500) })
-    if (!response.ok) throw Error('Provider unavailable')
-    const { current } = await response.json()
-    const {
-      time,
-      temperature_2m: temp,
-      precipitation: rain,
-      weather_code: code,
-      wind_speed_10m: wind,
-    } = current
-    const at = Date.parse(`${time}+05:30`)
-    if (
-      ![at, temp, rain, code, wind].every(Number.isFinite) ||
-      rain < 0 ||
-      wind < 0 ||
-      at > Date.now() + 900000
-    )
-      throw Error('Invalid weather')
-    cached = { at, temp, rain, code, wind }
-    until = Date.now() + 600000
-    return cached
+    try {
+      const current = await cityWeather(request)
+      if (!cached || cached.at <= current.at) {
+        cached = current
+        db?.prepare('INSERT OR REPLACE INTO weather VALUES(1,?)').run(JSON.stringify(current))
+      }
+      until = Date.now() + 600000
+      return cached
+    } catch (e) {
+      if (!cached) throw e
+      until = Date.now() + 60000
+      cached = { ...cached, saved: true }
+      return cached
+    }
   }
   return async () => {
     if (Date.now() < until) return cached

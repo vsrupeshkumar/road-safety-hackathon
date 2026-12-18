@@ -70,6 +70,22 @@ export function Weather({ weather }: { weather: ReturnType<typeof useWeather> })
             · City estimate at 20.29° N, 85.82° E. Road surface conditions can differ. Choose wet or
             dry manually in Trip forecast.
           </p>
+          {!weather.offline && (
+            <>
+              <button
+                type="button"
+                className="btn wide"
+                disabled={weather.feedback === 'Refreshing…'}
+                onClick={weather.direct}
+              >
+                Refresh from Open-Meteo
+              </button>
+              <small>
+                This contacts Open-Meteo from your browser. Your GPS position stays private.
+              </small>
+              <p role="status">{weather.feedback}</p>
+            </>
+          )}
         </Modal>
       )}
     </>

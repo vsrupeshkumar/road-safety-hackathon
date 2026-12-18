@@ -1,5 +1,6 @@
 import { profile, type Vote } from './transfer.ts'
-import { useEffect, useState } from 'react'
+import { cityWeather } from './weather.mjs'
+import { useEffect, useState, useCallback, useRef } from 'react'
 import { kinds, type Kind, type Hazard } from './engine.ts'
 import { lengthM } from './route.ts'
 const ttl = 900000
@@ -199,6 +200,30 @@ export function useWeather(offline: boolean) {
     }
   })
   const [cached, cache] = useState(true)
+  const [feedback, notify] = useState('')
+  const latest = useRef(data?.at ?? 0)
+  const saveReading = useCallback((value: Conditions, saved: boolean) => {
+    if (value.at < latest.current) return
+    latest.current = value.at
+    update(value)
+    cache(saved)
+    try {
+      localStorage.setItem(weatherKey, JSON.stringify(value))
+    } catch {
+      /* Use in memory. */
+    }
+  }, [])
+  async function direct() {
+    if (offline) return
+    notify('Refreshing…')
+    try {
+      const reading = await cityWeather()
+      saveReading(reading, false)
+      notify(reading.at < latest.current ? 'Keeping the newer reading.' : 'Weather checked.')
+    } catch {
+      notify('Refresh failed. Check your connection.')
+    }
+  }
   useEffect(() => {
     if (offline) {
       cache(true)
@@ -215,13 +240,7 @@ export function useWeather(offline: boolean) {
         if (abort.signal.aborted) return
         if (![value.at, value.temp, value.rain, value.wind, value.code].every(Number.isFinite))
           throw Error()
-        update(value)
-        cache(false)
-        try {
-          localStorage.setItem(weatherKey, JSON.stringify(value))
-        } catch {
-          /* Use in memory. */
-        }
+        saveReading(value, Boolean(value.saved))
       } catch {
         if (!abort.signal.aborted) cache(true)
       }
@@ -232,6 +251,12 @@ export function useWeather(offline: boolean) {
       abort.abort()
       clearInterval(timer)
     }
-  }, [offline])
-  return { data, cached: cached || offline || Boolean(data && Date.now() - data.at > 1800000) }
+  }, [offline, saveReading])
+  return {
+    data,
+    offline,
+    direct,
+    feedback,
+    cached: cached || offline || Boolean(data && Date.now() - data.at > 1800000),
+  }
 }

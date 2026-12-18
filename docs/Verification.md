@@ -19,17 +19,17 @@ Local checks on Node 24.22.3 and headless Chromium 156.0.8078.79, Linux. The bro
 | Verification | Result | Evidence |
 | --- | --- | --- |
 | Clean dependency install | Passed | `npm ci` installed the locked versions. |
-| Lint | Passed | `npm run lint` checked 21 files with Biome. |
+| Lint | Passed | `npm run lint` checked 22 files with Biome. |
 | Type checking | Passed | `npx tsc --noEmit` ran in `npm run build`. |
 | Production build | Passed | `npm run check` produced the browser assets and content-keyed service worker. Vite printed two nonfatal Lucide client directive notices. |
 | Logic | Passed | `npm test` ran 13 engine tests including distinct riders, expiry, reimport, zero-distance rounding, hazard order, pressure, stopping, cancellation and deadline recovery. |
 | Server integration | Passed | The same command ran 2 API tests. Ten concurrent copies produced one 201 and nine 200 responses. After reopening the SQLite database, replay returned 200 and conflicting data returned 409. |
-| Browser | Passed | `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e` ran 8 tests against the production server. They cover loss of connectivity, reload, cancellation, local file exchange, replay, inspection, repair and resizing from 320 to 1440 CSS pixels. |
+| Browser | Passed | `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e` ran 9 tests against the production server. They cover loss of connectivity, reload, cancellation, local file exchange, replay, inspection, repair and resizing from 320 to 1440 CSS pixels. |
 | Runtime | Passed | With Chromium set offline, reload during the rider check preserved the deadline. A second reload preserved the handoff. Reconnection produced one 201 receipt. An independent QR decoder read the drill warning, location, time, impact and identifier from the captured handoff. |
 | Dependency and size checks | Completed | `npm audit --omit=dev` reported zero known issues. The built directory contains about 1.37 MB before packaging. No field latency measurement was made. |
 | Live relay | Passed | Three browser contexts, one offline reload, a forwarded report and automatic retry resulted in three votes. Requests excluded phone coordinates. The test inspected a draft URL without sending any SMS. |
-| New unit coverage | Passed | Five additional tests cover inverse map projection, segmented replay and braking, transfer integrity and expiry, vote isolation and weather validation. |
-| Field data | Partial | Open-Meteo responded for Bhubaneswar. Browser location tests covered denial, poor accuracy, stale fixes and a fix outside the corridor using synthetic GPS inputs. Hospital points are mapped records only. |
+| New unit coverage | Passed | Six additional tests cover inverse map projection, segmented replay and braking, transfer integrity and expiry, vote isolation, weather validation and recovery after a provider outage. |
+| Field data | Partial | Open-Meteo responded for Bhubaneswar. A direct browser refresh succeeded after the hosted preview server fell back to its saved reading. Browser location tests covered denial, poor accuracy, stale fixes and a fix outside the corridor using synthetic GPS inputs. Hospital points are mapped records only. |
 
 ## E. Remaining risks
 

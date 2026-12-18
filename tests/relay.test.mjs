@@ -96,3 +96,18 @@ test('weather uses city only, coalesces requests, labels IST and rejects bad rea
   )
   await assert.rejects(createWeather(async () => new Response(null, { status: 503 })))
 })
+
+test('stored city weather survives provider outage after server restart', async (t) => {
+  const db = new DatabaseSync(':memory:')
+  t.after(() => db.close())
+  const current = {
+    time: '2025-02-02T16:00',
+    temperature_2m: 28,
+    precipitation: 1.2,
+    weather_code: 61,
+    wind_speed_10m: 4,
+  }
+  const live = await createWeather(async () => Response.json({ current }), db)()
+  const saved = await createWeather(async () => new Response(null, { status: 503 }), db)()
+  assert.deepEqual(saved, { ...live, saved: true })
+})

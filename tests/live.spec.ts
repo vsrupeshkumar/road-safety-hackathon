@@ -153,3 +153,26 @@ test('saved weather, theme, local language and braking comparison work offline',
   await button(page, 'Close').click()
   await expect(page.locator('.stats')).toContainText('29 km/h')
 })
+
+test('direct city refresh works if host cannot reach the weather service', async ({ page }) => {
+  await page.route('**/api/weather', (r) => r.fulfill({ status: 503 }))
+  await page.route('https://api.open-meteo.com/**', (r) =>
+    r.fulfill({
+      headers: { 'Access-Control-Allow-Origin': '*' },
+      json: {
+        current: {
+          time: '2025-02-02T16:00',
+          temperature_2m: 28,
+          precipitation: 1.2,
+          weather_code: 61,
+          wind_speed_10m: 4,
+        },
+      },
+    }),
+  )
+  await page.goto('/#live')
+  await button(page, 'Weather').click()
+  await button(page, 'Refresh from Open-Meteo').click()
+  await expect(page.getByRole('dialog')).toContainText('1.2 mm')
+  await expect(page.getByRole('dialog')).toContainText('16:00 IST')
+})

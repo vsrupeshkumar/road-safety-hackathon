@@ -47,7 +47,7 @@ export function app(path, total, dir = resolve('dist')) {
     'CREATE TABLE IF NOT EXISTS drills (id TEXT PRIMARY KEY, m INTEGER, at INTEGER, g REAL, lean REAL)',
   )
   const relay = createRelay(db, total)
-  const weather = createWeather()
+  const weather = createWeather(fetch, db)
   const cleanup = setInterval(() => relay.expire(), 60000).unref()
   const insert = db.prepare('INSERT OR IGNORE INTO drills VALUES (?,?,?,?,?)')
   const get = db.prepare('SELECT * FROM drills WHERE id=?')
@@ -57,7 +57,7 @@ export function app(path, total, dir = resolve('dist')) {
     res.setHeader('Cache-Control', 'no-cache')
     res.setHeader(
       'Content-Security-Policy',
-      "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'self'",
+      "default-src 'self'; connect-src 'self' https://api.open-meteo.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'self'",
     )
     function json(status, value) {
       res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
