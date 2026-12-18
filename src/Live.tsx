@@ -34,7 +34,7 @@ export function Weather({ weather }: { weather: ReturnType<typeof useWeather> })
       <button type="button" className="weather" onClick={() => show(true)}>
         <Icon />
         {w ? `${Math.round(w.temp)}°C` : 'Weather'}
-        {cached && w ? ' · Saved' : ''}
+        {cached && w ? <span className="saved"> · Saved</span> : ''}
       </button>
       {open && (
         <Modal title="Bhubaneswar weather" close={() => show(false)}>
@@ -217,7 +217,7 @@ export function Live({
       : !coords
         ? active
           ? 'Finding your position…'
-          : 'Start GPS while parked. Your position stays on this device.'
+          : 'Start while parked. Your location stays on this phone.'
         : coords.accuracy > 50
           ? 'Low accuracy. Reports need a fix within ±50 m.'
           : !onRoad
@@ -234,24 +234,9 @@ export function Live({
   }
   return (
     <>
-      {closest && onRoad && (
-        <div className="notice liveAlert">
-          <TriangleAlert />
-          <div>
-            <b>
-              {closest.kind} ·{' '}
-              {Math.abs(closest.m - onRoad.m) < 50
-                ? 'In your area'
-                : `${range(Math.abs(closest.m - onRoad.m))} toward ${closest.m > onRoad.m ? 'Vani Vihar' : 'Baramunda'}`}
-            </b>
-            <small>
-              {closest.count} group reports · Both directions · {time(closest.last)} IST
-            </small>
-          </div>
-        </div>
-      )}
-      <div className="dashboard live">
-        <section className="mapCard card">
+      <div className="workspace live">
+        <section className="mapStage" aria-label="Phone map">
+          {' '}
           <MapView
             live
             dark={dark}
@@ -263,125 +248,223 @@ export function Live({
               show(s.kind)
             }}
           />
-          <div className="locationRow between">
-            <div>
-              <h3>{pin || 'Phone location'}</h3>
-              <p role="status">{message}</p>
-            </div>
-            <button type="button" className={`btn ${active ? '' : 'dark'}`} onClick={toggle}>
-              {active ? <Square /> : <LocateFixed />}
-              {active ? 'Stop GPS' : 'Start GPS'}
-            </button>
-          </div>
         </section>
-        <section className="liveBox card">
-          <div className="between">
-            <h2 className="row">
-              <Navigation />
-              My phone
-            </h2>
-            <span className={`status ${!fresh ? 'idle' : ''}`}>
-              <i />
-              {fresh ? 'GPS active' : active ? 'Searching' : 'GPS off'}
-            </span>
-          </div>
-          <div className="stats">
-            <div>
-              <span>Speed</span>
-              <b>{speed == null ? '—' : Math.round(speed * 3.6)}</b> km/h
-            </div>
-            <div>
-              <span>Accuracy</span>
-              <b>{coords ? `±${Math.ceil(coords.accuracy)}` : '—'}</b> m
-            </div>
-            <div>
-              <span>Fix age</span>
-              <b>{fresh ? Math.max(0, Math.floor((now - fresh.timestamp) / 1000)) : '—'}</b> s
-            </div>
-          </div>
-          <button
-            type="button"
-            className="btn wide"
-            disabled={!fresh}
-            onClick={() => show('Share location')}
-          >
-            <MessageSquare />
-            Share location by SMS or QR
-          </button>
-          <hr />
-          <div className="between">
-            <h2 className="row">
-              <Users />
-              Rider group
-            </h2>
-            {group && (
-              <span className={`status ${status === 'Connected' ? '' : 'idle'}`}>{status}</span>
-            )}
-          </div>
-          {!group ? (
-            <>
+        <aside className="side">
+          <div className="sideContent">
+            <div className="trip">
+              <div className="kicker">
+                <Navigation />
+                Live ride
+              </div>
+              <h1 className="journey">Bhubaneswar, Odisha</h1>
               <p>
-                Exchange hazard reports across mobile networks. Invite riders with a private link or
-                QR code.
+                NH 16 <i /> Baramunda to Vani Vihar
               </p>
-              <div className="row equal">
-                <button
-                  type="button"
-                  className="btn dark"
-                  onClick={async () => {
-                    await join()
-                    show('Invite riders')
-                  }}
-                >
-                  <Plus />
-                  Create group
-                </button>
-                <button type="button" className="btn" onClick={() => show('Join group')}>
-                  Join group
-                </button>
+            </div>
+            {closest && onRoad && (
+              <div className="notice liveAlert">
+                <TriangleAlert />
+                <div>
+                  <b>
+                    {closest.kind} ·{' '}
+                    {Math.abs(closest.m - onRoad.m) < 50
+                      ? 'In your area'
+                      : `${range(Math.abs(closest.m - onRoad.m))} toward ${closest.m > onRoad.m ? 'Vani Vihar' : 'Baramunda'}`}
+                  </b>
+                  <small>
+                    {closest.count} group reports · Both directions · {time(closest.last)} IST
+                  </small>
+                </div>
               </div>
-            </>
-          ) : (
-            <>
-              <div className="between">
-                <button type="button" className="link" onClick={() => show('Invite riders')}>
-                  <Share2 /> Invite riders
-                </button>
-                <button type="button" className="link" onClick={() => show('Leave group')}>
-                  Leave group
-                </button>
+            )}
+            <div className="locationRow between">
+              <div>
+                <h3>{pin || (active ? 'Locating phone…' : 'Use phone GPS')}</h3>
+                <p role="status">{message}</p>
               </div>
+              <button type="button" className={`btn ${active ? '' : 'dark'}`} onClick={toggle}>
+                {active ? <Square /> : <LocateFixed />}
+                {active ? 'Stop GPS' : 'Start GPS'}
+              </button>
+            </div>
+            <section className="liveBox">
+              {active && (
+                <>
+                  <div className="between">
+                    <h2 className="row">My phone</h2>
+                    <span className={`status ${!fresh ? 'idle' : ''}`}>
+                      <i />
+                      {fresh ? 'GPS active' : active ? 'Searching' : 'GPS off'}
+                    </span>
+                  </div>
+                  <div className="stats">
+                    <div>
+                      <span>Speed</span>
+                      <b>{speed == null ? '—' : Math.round(speed * 3.6)}</b> km/h
+                    </div>
+                    <div>
+                      <span>Accuracy</span>
+                      <b>{coords ? `±${Math.ceil(coords.accuracy)}` : '—'}</b> m
+                    </div>
+                    <div>
+                      <span>Fix age</span>
+                      <b>{fresh ? Math.max(0, Math.floor((now - fresh.timestamp) / 1000)) : '—'}</b>{' '}
+                      s
+                    </div>
+                  </div>
+                </>
+              )}
               <button
                 type="button"
-                className="btn dark wide"
-                disabled={!onRoad || !stopped}
-                onClick={() => show('Share a hazard')}
+                className={active ? 'btn wide' : 'quickShare'}
+                disabled={!fresh}
+                onClick={() => show('Share location')}
               >
-                <Plus />
-                Report at my location
+                <MessageSquare />
+                Share location by SMS or QR
               </button>
-              <small role="status">
-                {note ||
-                  (!onRoad
-                    ? 'GPS on the pilot route is required.'
-                    : !stopped
-                      ? 'Stop safely before reporting.'
-                      : 'Share a 50 m segment only.')}{' '}
-                · {group.queue.length} queued
-              </small>
+              <hr />
               <div className="between">
-                <button type="button" className="link" onClick={() => show('Receive report')}>
-                  Receive report
-                </button>
-                {group.queue.length > 0 && (
-                  <button type="button" className="link" onClick={() => show('Offline queue')}>
-                    Forward offline report <ArrowRight />
-                  </button>
+                <h2 className="row">
+                  <Users />
+                  Rider group
+                </h2>
+                {group && (
+                  <span className={`status ${status === 'Connected' ? '' : 'idle'}`}>{status}</span>
                 )}
               </div>
-              {!saved && <p role="alert">Storage unavailable. Keep this page open.</p>}
-            </>
-          )}
+              {!group ? (
+                <>
+                  <p>
+                    Share hazards across networks. Invite riders with a private link or QR code.
+                  </p>
+                  <div className="row equal">
+                    <button
+                      type="button"
+                      className="btn dark"
+                      onClick={async () => {
+                        await join()
+                        show('Invite riders')
+                      }}
+                    >
+                      <Plus />
+                      Create group
+                    </button>
+                    <button type="button" className="btn" onClick={() => show('Join group')}>
+                      Join group
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="between">
+                    <button type="button" className="link" onClick={() => show('Invite riders')}>
+                      <Share2 /> Invite riders
+                    </button>
+                    <button type="button" className="link" onClick={() => show('Leave group')}>
+                      Leave group
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn dark wide"
+                    disabled={!onRoad || !stopped}
+                    onClick={() => show('Share a hazard')}
+                  >
+                    <Plus />
+                    Report at my location
+                  </button>
+                  <small role="status">
+                    {note ||
+                      (!onRoad
+                        ? 'GPS on the pilot route is required.'
+                        : !stopped
+                          ? 'Stop safely before reporting.'
+                          : 'Share a 50 m segment only.')}{' '}
+                    · {group.queue.length} queued
+                  </small>
+                  <div className="between">
+                    <button type="button" className="link" onClick={() => show('Receive report')}>
+                      Receive report
+                    </button>
+                    {group.queue.length > 0 && (
+                      <button type="button" className="link" onClick={() => show('Offline queue')}>
+                        Forward offline report <ArrowRight />
+                      </button>
+                    )}
+                  </div>
+                  {!saved && <p role="alert">Storage unavailable. Keep this page open.</p>}
+                </>
+              )}
+            </section>{' '}
+            <div className="liveBottom">
+              {group && (
+                <section className="log">
+                  <div className="between logTitle">
+                    <h2>Group reports</h2>
+                    <span>Last 15 min</span>
+                  </div>
+                  {spots.map((s) => (
+                    <button
+                      type="button"
+                      className="deskRow"
+                      key={s.key}
+                      onClick={() => {
+                        select(s)
+                        show(s.kind)
+                      }}
+                    >
+                      <TriangleAlert />
+                      <span>
+                        {s.kind}
+                        <small>
+                          {sector(s.m)} · {range(s.m)} from start
+                        </small>
+                      </span>
+                      <em className={s.confirmed ? '' : 'gray'}>
+                        {s.count} {s.count === 1 ? 'report' : 'reports'}
+                      </em>
+                      <ArrowRight />
+                    </button>
+                  ))}
+                  {!spots.length && <p>No current reports in this group.</p>}
+                  <p>
+                    A warning appears when three browser profiles report the same hazard in one 50 m
+                    segment. Reports are unverified.
+                  </p>
+                </section>
+              )}
+              <section className="log">
+                <div className="between logTitle">
+                  <h2 className="row">
+                    <Hospital />
+                    Mapped hospitals
+                  </h2>
+                  <button type="button" className="link" onClick={() => show('Mapped hospitals')}>
+                    View all <ArrowRight />
+                  </button>
+                </div>
+                <small>
+                  © OpenStreetMap · {places[0].gap !== null ? 'Straight-line distances · ' : ''}
+                  Availability unknown
+                </small>
+                {places.slice(0, 3).map((h) => (
+                  <a
+                    className="hospital"
+                    href={osmLink(h.site)}
+                    key={h.name}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {h.name}
+                    <span>
+                      {h.gap !== null && range(h.gap)} <ArrowUpRight />
+                    </span>
+                  </a>
+                ))}
+              </section>
+            </div>
+          </div>{' '}
           <div className="networkDetail">
             <Signal />
             <span>
@@ -396,79 +479,8 @@ export function Live({
               </small>
             </span>
           </div>
-        </section>
-      </div>
-      <div className="liveBottom">
-        <section className="card log">
-          <div className="between logTitle">
-            <h2>Group reports</h2>
-            <span>Last 15 min</span>
-          </div>
-          {spots.map((s) => (
-            <button
-              type="button"
-              className="deskRow"
-              key={s.key}
-              onClick={() => {
-                select(s)
-                show(s.kind)
-              }}
-            >
-              <TriangleAlert />
-              <span>
-                {s.kind}
-                <small>
-                  {sector(s.m)} · {range(s.m)} from start
-                </small>
-              </span>
-              <em className={s.confirmed ? '' : 'gray'}>
-                {s.count} {s.count === 1 ? 'report' : 'reports'}
-              </em>
-              <ArrowRight />
-            </button>
-          ))}
-          {!spots.length && (
-            <p>
-              {group
-                ? 'No current reports in this group.'
-                : 'Create or join a group to see reports.'}
-            </p>
-          )}
-          <p>
-            A warning appears when three browser profiles report the same hazard in one 50 m
-            segment. Reports are unverified.
-          </p>
-        </section>
-        <section className="card log">
-          <div className="between logTitle">
-            <h2 className="row">
-              <Hospital />
-              Mapped hospitals
-            </h2>
-            <button type="button" className="link" onClick={() => show('Mapped hospitals')}>
-              View all <ArrowRight />
-            </button>
-          </div>
-          <small>
-            © OpenStreetMap · {places[0].gap !== null ? 'Straight-line distances · ' : ''}
-            Availability unknown
-          </small>
-          {places.slice(0, 3).map((h) => (
-            <a
-              className="hospital"
-              href={osmLink(h.site)}
-              key={h.name}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {h.name}
-              <span>
-                {h.gap !== null && range(h.gap)} <ArrowUpRight />
-              </span>
-            </a>
-          ))}
-        </section>
-      </div>
+        </aside>
+      </div>{' '}
       {panel && (
         <Modal title={panel} close={close}>
           {panel === 'Offline queue' && group ? (

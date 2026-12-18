@@ -1,0 +1,713 @@
+.map {
+  background: #eff0f1;
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+  --pad: 24px;
+}
+[data-theme="night"] .map {
+  background: #1a232f;
+}
+.map.full {
+  position: fixed;
+  z-index: 21;
+}
+.map canvas,
+.track {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+.map canvas {
+  touch-action: none;
+  cursor: grab;
+}
+.map canvas:active {
+  cursor: grabbing;
+}
+.track {
+  pointer-events: none;
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+.routeHalo {
+  stroke: #ffffffd9;
+  stroke-width: 15;
+}
+[data-theme="night"] .routeHalo {
+  stroke: #102032;
+}
+.routeBase {
+  stroke: #1845d5;
+  stroke-width: 10;
+}
+.covered {
+  stroke: #a1b8fb;
+  stroke-width: 10;
+}
+.future,
+.liveTrack .covered {
+  stroke: #366bff;
+  stroke-width: 7;
+}
+.track path {
+  stroke: #fff;
+}
+.liveTrack path {
+  display: none;
+}
+.marker {
+  position: absolute;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  border: 3px solid #fff;
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  background: #17243c;
+  color: white;
+  box-shadow:
+    0 2px 6px #20334826,
+    0 0 0 1px #17263b13;
+}
+.origin {
+  background: white;
+  border: 5px solid #295cf6;
+  width: 22px;
+  height: 22px;
+  box-shadow:
+    0 0 0 3px white,
+    0 2px 12px #10203622;
+}
+.origin span,
+.end span,
+.pinLabel,
+.resource span {
+  position: absolute;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: var(--frame);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 8px 12px;
+  border-radius: 10px;
+}
+.origin span {
+  left: calc(100% + 15px);
+}
+.end span {
+  bottom: calc(100% + 12px);
+}
+.end.belowFlag span {
+  top: calc(100% + 10px);
+  bottom: auto;
+}
+.end svg {
+  width: 15px;
+}
+.spot[data-overlap="yes"] {
+  translate: -50% calc(-50% - 50px);
+}
+.spot[data-overlap="yes"]::after {
+  content: "";
+  width: 2px;
+  height: 18px;
+  background: #ff942d;
+  position: absolute;
+  top: 100%;
+  pointer-events: none;
+}
+.spot {
+  background: #ff8a21;
+  border: 3px solid #fff;
+  box-shadow: 0 2px 6px #6c3a083b;
+  transition: scale 0.16s;
+}
+.spot[data-kind="Blind crossing"] {
+  background: #ffbc45;
+  color: #452604;
+}
+.spot.near {
+  width: 40px;
+  height: 40px;
+}
+.spot svg {
+  stroke-width: 2.4;
+  width: 19px;
+  height: 19px;
+}
+.spot.near svg {
+  width: 22px;
+  height: 22px;
+}
+.pinLabel {
+  bottom: calc(100% + 14px);
+  color: #fff;
+  background: #162237;
+  font-size: 13px;
+  padding: 10px 13px;
+  box-shadow: 0 3px 12px #111a342b;
+}
+.pinLabel b {
+  color: #ffbe6a;
+  font-size: 13px;
+}
+.pinLabel::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 5px);
+  bottom: -5px;
+  width: 10px;
+  height: 10px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+.spot.passed {
+  background: #7989ae;
+  width: 30px;
+  height: 30px;
+}
+.spot.unconfirmed {
+  background: #fff8e9;
+  color: #b55d09;
+  border: 2px dashed #f49636;
+  width: 29px;
+  height: 29px;
+}
+.spot.unconfirmed svg {
+  width: 16px;
+}
+.spot:hover,
+.spot:focus-visible {
+  scale: 1.12;
+  z-index: 2;
+}
+.rider {
+  height: 52px;
+  width: 52px;
+  background: #255afb;
+  color: white;
+  box-shadow:
+    0 0 0 11px #245dff28,
+    0 0 0 21px #2857fa18,
+    0 4px 10px #1b418842;
+  pointer-events: none;
+}
+.rider svg {
+  width: 26px;
+  height: 26px;
+}
+.resource {
+  width: 31px;
+  height: 31px;
+  background: #e74158;
+}
+.resource svg {
+  stroke-width: 3;
+}
+.resource span {
+  bottom: calc(100% + 8px);
+  display: none;
+  max-width: 165px;
+  white-space: normal;
+}
+.resource:hover,
+.resource:focus-visible {
+  z-index: 2;
+}
+.resource:hover span,
+.resource:focus-visible span {
+  display: block;
+}
+.mapBox,
+.player,
+.mapCaption,
+.retry {
+  background: var(--surface);
+  box-shadow: var(--frame);
+  border-radius: 13px;
+}
+.mapTools,
+.zoom,
+.layerBox,
+.mapSwitch,
+.fitBtn,
+.mapCaption,
+.retry,
+.ruler,
+.credit,
+.player {
+  position: absolute;
+}
+.mapTools,
+.mapSwitch,
+.zoom {
+  display: flex;
+  gap: 10px;
+}
+.mapTools,
+.mapSwitch,
+.fitBtn {
+  top: var(--pad);
+}
+.mapTools,
+.zoom,
+.layerBox {
+  right: var(--pad);
+}
+.mapSwitch,
+.fitBtn,
+.mapCaption,
+.ruler {
+  left: var(--pad);
+}
+.mapSwitch {
+  gap: 2px;
+  padding: 5px;
+}
+.mapSwitch button,
+.fitBtn {
+  padding: 10px 14px;
+  border-radius: 9px;
+  gap: 7px;
+  font-size: 13px;
+}
+.mapSwitch button svg {
+  width: 16px;
+  height: 16px;
+}
+.mapSwitch [aria-pressed="true"] {
+  color: var(--key);
+  background: var(--wash);
+}
+.mapSwitch [aria-pressed="false"] {
+  color: var(--muted);
+}
+.fitBtn {
+  height: 45px;
+}
+.mapTools button,
+.zoom button {
+  width: 45px;
+  height: 45px;
+  display: flex;
+}
+.mapTools button:hover,
+.zoom button:not(:disabled):hover,
+.mapSwitch [aria-pressed="false"]:hover {
+  background: var(--lift);
+  color: var(--ink);
+}
+.mapTools svg,
+.zoom svg {
+  width: 20px;
+  height: 20px;
+}
+.zoom {
+  bottom: calc(var(--pad) + 22px);
+  flex-direction: column-reverse;
+  gap: 12px;
+}
+.zoom .mapBox {
+  overflow: hidden;
+}
+.zoom .mapBox button + button {
+  border-top: 1px solid var(--line);
+}
+.zoom [aria-pressed="true"] {
+  color: var(--key);
+}
+.layerBox {
+  top: calc(54px + var(--pad));
+  font-size: 13px;
+  padding: 10px 14px;
+  z-index: 4;
+}
+.layerBox label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 0;
+  cursor: pointer;
+}
+.layerBox input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+.mapCaption {
+  top: calc(var(--pad) + 59px);
+  font-size: 11px;
+  padding: 7px 12px;
+}
+.retry {
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  padding: 12px;
+}
+.ruler {
+  bottom: 15px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 10px;
+  font-weight: 600;
+  color: #546177;
+  text-shadow: 0 0 3px white;
+  pointer-events: none;
+}
+.ruler i {
+  border: 1.5px solid currentColor;
+  border-top: 0;
+  height: 5px;
+}
+[data-theme="night"] .ruler {
+  color: #b1c0d0;
+  text-shadow: 0 0 3px black;
+}
+.credit {
+  bottom: 0;
+  right: 0;
+  color: #545d6b;
+  background: #ffffffca;
+  font-size: 10px;
+  padding: 3px 7px;
+  border-radius: 6px 0 0;
+}
+.player {
+  --pad: 24px;
+  left: 50%;
+  bottom: 36px;
+  translate: -50% 0;
+  width: min(640px, calc(100% - 184px));
+  display: flex;
+  gap: 14px;
+  padding: 17px 20px;
+  border-radius: 21px;
+  box-shadow:
+    0 7px 28px #1b2b4c1c,
+    0 1px 4px #111d3012;
+}
+.play {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  flex: none;
+}
+.play svg {
+  width: 18px;
+  height: 18px;
+}
+.progress {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+}
+.progress .between > span {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.progress .between span span {
+  font-weight: 470;
+  color: var(--muted);
+}
+.seek {
+  width: 100%;
+  cursor: pointer;
+  display: block;
+  appearance: none;
+  border-radius: 9px;
+  margin: 12px 0 4px;
+  height: 6px;
+}
+.seek::-webkit-slider-thumb {
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  background: var(--blue);
+  border-radius: 50%;
+  border: 2px solid var(--surface);
+  box-shadow: 0 0 0 1px var(--blue);
+}
+.rate {
+  font-size: 13px;
+  font-weight: 700;
+  width: 42px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--lift);
+}
+.player .icon {
+  width: 28px;
+}
+.player .icon svg {
+  width: 19px;
+  height: 19px;
+}
+@media (max-width: 1110px) {
+  .map {
+    --pad: 17px;
+  }
+  .player {
+    width: calc(100% - 120px);
+    left: 17px;
+    translate: 0;
+    gap: 9px;
+    padding: 15px 17px;
+  }
+}
+@media (max-width: 880px) {
+  .map {
+    --pad: 14px;
+  }
+  .mapTools,
+  .zoom {
+    gap: 7px;
+  }
+  .mapBox {
+    border-radius: 11px;
+  }
+  .mapTools button,
+  .zoom button {
+    width: 36px;
+    height: 36px;
+  }
+  .zoom {
+    bottom: 20px;
+  }
+  .mapTools svg,
+  .zoom svg {
+    width: 17px;
+    height: 17px;
+  }
+  .mapSwitch {
+    padding: 4px;
+  }
+  .mapSwitch button,
+  .fitBtn {
+    font-size: 12px;
+    padding: 7px 10px;
+    gap: 5px;
+  }
+  .fitBtn {
+    height: 36px;
+  }
+  .mapSwitch button svg {
+    width: 14px;
+    height: 14px;
+  }
+  .mapCaption {
+    top: 56px;
+  }
+  .ruler {
+    display: none;
+  }
+  .credit {
+    font-size: 9px;
+    padding: 2px 5px;
+  }
+  .player {
+    width: calc(100% - 86px);
+    bottom: 22px;
+    left: 14px;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 16px;
+  }
+  .play {
+    width: 38px;
+    height: 38px;
+  }
+  .play svg {
+    width: 15px;
+  }
+  .progress {
+    font-size: 12px;
+  }
+  .progress .between > span {
+    font-size: 11.5px;
+  }
+  .seek {
+    margin-top: 10px;
+    height: 5px;
+  }
+}
+@media (max-width: 570px) {
+  .map {
+    --pad: 11px;
+  }
+  .mapTools button,
+  .zoom button {
+    width: 33px;
+    height: 33px;
+  }
+  .mapSwitch button,
+  .fitBtn {
+    font-size: 11px;
+    padding: 6px 8px;
+  }
+  .mapSwitch {
+    padding: 3px;
+  }
+  .routeHalo {
+    stroke-width: 10;
+  }
+  .routeBase,
+  .covered {
+    stroke-width: 7;
+  }
+  .future,
+  .liveTrack .covered {
+    stroke-width: 5;
+  }
+  .track path {
+    stroke-width: 1.5px;
+  }
+  .marker {
+    height: 24px;
+    width: 24px;
+    border-width: 2px;
+  }
+  .origin {
+    height: 14px;
+    width: 14px;
+    border-width: 3px;
+    box-shadow: 0 0 0 2px #fff;
+  }
+  .rider {
+    height: 33px;
+    width: 33px;
+    box-shadow:
+      0 0 0 6px #2857fa33,
+      0 0 0 11px #2857fa16;
+  }
+  .spot svg,
+  .end svg,
+  .resource svg {
+    width: 13px;
+    height: 13px;
+  }
+  .spot.near,
+  .spot.passed {
+    width: 23px;
+    height: 23px;
+  }
+  .spot.near svg {
+    height: 14px;
+    width: 14px;
+  }
+  .spot.unconfirmed {
+    height: 19px;
+    width: 19px;
+  }
+  .spot.unconfirmed svg {
+    width: 11px;
+  }
+  .rider svg {
+    width: 18px;
+    height: 18px;
+  }
+  .end span,
+  .origin span {
+    font-size: 10.5px;
+    padding: 4px 7px;
+    border-radius: 6px;
+  }
+  .origin span {
+    left: calc(100% + 10px);
+  }
+  .end span {
+    right: -10px;
+    bottom: calc(100% + 7px);
+  }
+  .player {
+    width: calc(100% - 68px);
+    bottom: 20px;
+    padding: 10px;
+    gap: 7px;
+    border-radius: 15px;
+  }
+  .player .icon {
+    width: 21px;
+  }
+  .player .icon svg {
+    width: 16px;
+  }
+  .player .rate {
+    width: 30px;
+    height: 28px;
+    font-size: 11px;
+  }
+  .progress,
+  .progress .between > span {
+    font-size: 10.5px;
+  }
+  .play {
+    width: 34px;
+    height: 34px;
+  }
+  .replay .map:not(.full) .zoom {
+    bottom: 88px;
+  }
+  .spot[data-overlap="yes"] {
+    translate: -50% calc(-50% - 33px);
+  }
+  .spot[data-overlap="yes"]::after {
+    height: 10px;
+  }
+  .end.belowFlag span {
+    right: 0;
+    top: calc(100% + 7px);
+  }
+  .replay .player {
+    width: calc(100% - 22px);
+    left: 11px;
+    bottom: 18px;
+  }
+  .replay .map:not(.full) .credit {
+    font-size: 8px;
+  }
+  .mapCaption {
+    top: 48px;
+    font-size: 10px;
+  }
+}
+@media (max-width: 370px) {
+  .progress,
+  .progress .between > span {
+    font-size: 10px;
+  }
+  .player {
+    padding: 9px;
+    gap: 6px;
+  }
+  .player .icon {
+    width: 17px;
+  }
+  .mapBox button {
+    font-size: 10px;
+  }
+  .progress b {
+    max-width: 84px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .replay[data-playing="true"] .map:not(:has(canvas:active)) .rider {
+    transition:
+      left 0.19s linear,
+      top 0.19s linear;
+  }
+}

@@ -5,8 +5,7 @@ import {
   Moon,
   Smartphone,
   SkipForward,
-  Maximize2,
-  LayoutDashboard,
+  Navigation,
   MapPinned,
   History,
   Wifi,
@@ -18,7 +17,6 @@ import {
   ChevronDown,
   Motorbike,
   Activity,
-  Gauge,
   TriangleAlert,
   ArrowRight,
   ChevronRight,
@@ -33,7 +31,6 @@ import {
   Radio,
   Clock3,
   ArrowUpRight,
-  TriangleRight,
   FileClock,
   Route,
   AudioLines,
@@ -48,12 +45,13 @@ import { Live, Weather } from './Live.tsx'
 import { invitation, useRelay, useWeather } from './relay.ts'
 import { usePreference, riderText, type Language } from './preferences.ts'
 import './style.css'
-import './ride.css'
+import { Instrument } from './Instrument.tsx'
+import './map.css'
 const invite = invitation(location.hash)
 if (invite) history.replaceState(null, '', '#live')
 
 const pages = ['Ride monitor', 'Hazard desk', 'Event log', 'Live ride']
-const nav = [LayoutDashboard, MapPinned, History, Smartphone]
+const nav = [Navigation, MapPinned, History, Smartphone]
 const scenarios = [
   { label: 'Rider fall', icon: AlertOctagon, detail: 'Start a 12-second safety check' },
   { label: 'Pothole hit', icon: Activity, detail: 'Register a bump with continued motion' },
@@ -85,7 +83,7 @@ function EventList({ logs }: { logs: Log[] }) {
 function App() {
   const { ride: r, send, online, ready, retry, offline, pending, saved, now } = useRide()
   const [page, go] = useState(location.hash === '#live' ? 3 : 0)
-  const [theme, changeTheme] = usePreference('theme', ['night', 'day'] as const)
+  const [theme, changeTheme] = usePreference('theme', ['day', 'night'] as const)
   const dark = theme === 'night'
   const [lang, setLang] = usePreference<Language>('language', ['en', 'hi', 'or'])
   const t = riderText[lang]
@@ -95,8 +93,9 @@ function App() {
     document.documentElement.dataset.theme = theme
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', dark ? '#101315' : '#f6f7f5')
+      ?.setAttribute('content', dark ? '#0f1725' : '#ffffff')
   }, [theme, dark])
+  const [timeline, upcoming] = useState(false)
   const [panel, set] = useState('')
   const [filter, filterBy] = useState('All')
   const [caseId, selectCase] = useState('')
@@ -121,12 +120,14 @@ function App() {
   const goto = (n: number) => {
     if (n === 3 && r.playing) send({ type: 'play' })
     history.replaceState(null, '', location.pathname + (n === 3 ? '#live' : ''))
+    if (n === 0) upcoming(false)
     go(n)
     show(false)
     window.scrollTo(0, 0)
   }
   function scenario(i: number) {
     show(false)
+    upcoming(false)
     if (i === 3) {
       send({ type: 'leak' })
       open('Trip forecast')
@@ -197,7 +198,12 @@ function App() {
     <>
       <header>
         <div className="wrap bar">
-          <button type="button" className="brand" onClick={() => goto(0)}>
+          <button
+            type="button"
+            className="brand"
+            aria-label="RoadRelay home"
+            onClick={() => goto(0)}
+          >
             <img src="./mark.svg" alt="" />
             RoadRelay
           </button>
@@ -215,6 +221,7 @@ function App() {
             ))}
           </nav>
           <div className="tools">
+            <Weather weather={weather} />
             <button
               type="button"
               className="icon"
@@ -228,7 +235,7 @@ function App() {
               className={`network ${offline ? 'off' : ''}`}
               onClick={() => open('Offline mode')}
             >
-              {offline ? <WifiOff /> : <Wifi />}
+              {offline ? <WifiOff /> : <i />}
               {offline ? 'Offline' : retry ? 'Retrying' : 'Online'}
               {pending.length + relayCount > 0 ? ` · ${pending.length + relayCount}` : ''}
               <ChevronDown />
@@ -244,7 +251,7 @@ function App() {
           </div>
         </div>
       </header>
-      <main className="wrap">
+      <main className={page === 0 || page === 3 ? 'workbench' : 'records wrap'}>
         {!saved && (
           <div role="alert" className="notice danger">
             Local storage unavailable. This session may be lost when you close the tab.
@@ -261,259 +268,171 @@ function App() {
             <ArrowRight />
           </button>
         )}
-        <div className="between intro">
-          <div>
-            <div className="row">
-              <h1>
-                {page === 0 ? (
-                  <span className="routeTitle">
-                    Baramunda <ArrowRight /> Vani Vihar
-                  </span>
-                ) : (
-                  pages[page]
-                )}
-              </h1>
-              {page !== 3 && (
+        {(page === 1 || page === 2) && (
+          <div className="between intro">
+            <div>
+              <div className="row">
+                <h1>{pages[page]}</h1>
                 <span className="sim">
                   <AudioLines />
                   Simulation
                 </span>
-              )}
+              </div>
+              <p>
+                {page === 1
+                  ? 'Review reports along NH 16 in Bhubaneswar.'
+                  : 'Replay decisions and handoffs on this device.'}
+              </p>
             </div>
-            <p>
-              {page === 0 || page === 3 ? (
-                <>
-                  <MapPin />
-                  Bhubaneswar, Odisha <i /> NH 16 <i /> <Weather weather={weather} />
-                </>
-              ) : page === 1 ? (
-                'Review local road reports along NH 16.'
-              ) : (
-                'Ride decisions and handoffs on this device.'
-              )}
-            </p>
-          </div>
-          {page === 0 ? (
-            <div className="row actions">
-              <button type="button" className="btn" onClick={() => open('Trip forecast')}>
-                <ChartSpline />
-                Trip forecast
-              </button>
-              <div className="scenario">
+            {page === 1 ? (
+              <div className="row actions">
                 <button
                   type="button"
-                  className="btn dark"
-                  onClick={() => show(!menu)}
-                  aria-expanded={menu}
+                  className="btn"
+                  onClick={() => {
+                    setMessage('')
+                    open('Exchange reports')
+                  }}
                 >
-                  <Zap />
-                  Simulate event
-                  <ChevronDown />
+                  <Download />
+                  Exchange reports
                 </button>
-                {menu && (
-                  <div className="drop">
-                    {scenarios.map(({ label, detail, icon: Icon }, i) => (
-                      <button
-                        type="button"
-                        key={label}
-                        disabled={(stopped && i !== 2) || (i === 3 && r.leakAt !== null)}
-                        onClick={() => scenario(i)}
-                      >
-                        <Icon />
-                        <span>
-                          {label}
-                          <small>{detail}</small>
-                        </span>
-                      </button>
-                    ))}
-                    <hr />
-                    <button type="button" onClick={() => open('Offline mode')}>
-                      <WifiOff />
-                      Offline mode
-                    </button>
-                  </div>
-                )}
+                <button type="button" className="btn dark" onClick={() => open('Report hazard')}>
+                  <Plus />
+                  Report hazard
+                </button>
               </div>
-            </div>
-          ) : page === 1 ? (
-            <div className="row actions">
+            ) : (
               <button
                 type="button"
-                className="btn"
-                onClick={() => {
-                  setMessage('')
-                  open('Exchange reports')
-                }}
+                className="btn dark"
+                onClick={() =>
+                  exportFile(
+                    JSON.stringify(
+                      { simulation: true, logs: filtered, hazards: spots, handoffs: r.cases },
+                      null,
+                      2,
+                    ),
+                    'roadrelay-drill.json',
+                  )
+                }
               >
                 <Download />
-                Exchange reports
+                Export JSON
               </button>
-              <button type="button" className="btn dark" onClick={() => open('Report hazard')}>
-                <Plus />
-                Report hazard
-              </button>
-            </div>
-          ) : page === 3 ? (
-            <span className="pilot">
-              <Radio />{' '}
-              {weather.data ? (
-                <>
-                  {weather.data.rain} mm in 15 min · Wind {weather.data.wind} km/h <i />
-                  Open-Meteo · {weather.cached ? 'Saved ' : ''}
-                  {time(weather.data.at).slice(0, 5)} IST
-                </>
-              ) : (
-                'NH 16 pilot · 6.5 km'
-              )}
-            </span>
-          ) : (
-            <button
-              type="button"
-              className="btn dark"
-              onClick={() =>
-                exportFile(
-                  JSON.stringify(
-                    { simulation: true, logs: filtered, hazards: spots, handoffs: r.cases },
-                    null,
-                    2,
-                  ),
-                  'roadrelay-drill.json',
-                )
-              }
-            >
-              <Download />
-              Export JSON
-            </button>
-          )}
-        </div>
+            )}
+          </div>
+        )}
         {page === 3 && (
           <Live invite={invite} relay={relay} dark={dark} offline={offline} now={now} />
         )}
+
         {page === 0 && (
-          <>
-            <div className="dashboard">
-              <section className="mapCard card">
-                <MapView dark={dark} m={r.m} spots={spots} select={(item) => open(item.key)} />
-                <div className="player">
-                  <button
-                    type="button"
-                    className="play"
-                    aria-label={
-                      stopped ? 'Reset simulation' : r.playing ? 'Pause replay' : 'Play replay'
-                    }
-                    onClick={() => send({ type: stopped ? 'rewind' : 'play' })}
-                  >
-                    {stopped ? (
-                      <RotateCcw />
-                    ) : r.playing ? (
-                      <Pause fill="currentColor" />
-                    ) : (
-                      <Play fill="currentColor" />
-                    )}
-                  </button>
-                  <div className="progress">
-                    <div className="between">
-                      <b>
-                        {finished
-                          ? 'Ride complete'
-                          : stopped
-                            ? 'Stopped for inspection'
-                            : 'Ride replay'}
-                      </b>
-                      <span>
-                        {km(r.m).split(' ')[0]} <span>/ {km(lengthM)}</span>
-                      </span>
-                    </div>
-                    <input
-                      type="range"
-                      className="seek"
-                      min={0}
-                      max={lengthM}
-                      value={Math.round(r.m)}
-                      disabled={stopped && !finished}
-                      onChange={(e) => send({ type: 'seek', m: Number(e.target.value) })}
-                      aria-label="Route distance"
-                      aria-valuetext={range(r.m)}
-                      style={{
-                        background:
-                          'linear-gradient(to right, var(--track) ' +
-                          (r.m * 100) / lengthM +
-                          '%, var(--line) 0)',
-                      }}
-                    />
-                  </div>
-                  <button
-                    type="button"
-                    className="icon skip"
-                    aria-label="Jump to next hazard"
-                    title="Jump to next hazard"
-                    disabled={stopped || !h}
-                    onClick={() => send({ type: 'seek', m: Math.max(r.m, approachPoint(r, h)) })}
-                  >
-                    <SkipForward />
-                  </button>
-                  <button
-                    type="button"
-                    className="rate"
-                    aria-label={`Replay speed ${r.rate} times`}
-                    onClick={() => send({ type: 'rate' })}
-                  >
-                    {r.rate}×
-                  </button>
-                  <button
-                    type="button"
-                    className="icon reset"
-                    aria-label="Restart demo"
-                    onClick={() => open('Restart demo?')}
-                  >
+          <div className="workspace replay" data-playing={r.playing}>
+            <section className="mapStage" aria-label="Ride map">
+              <MapView dark={dark} m={r.m} spots={spots} select={(item) => open(item.key)} />
+              <div className="player">
+                <button
+                  type="button"
+                  className="play"
+                  aria-label={
+                    stopped ? 'Reset simulation' : r.playing ? 'Pause replay' : 'Play replay'
+                  }
+                  onClick={() => send({ type: stopped ? 'rewind' : 'play' })}
+                >
+                  {stopped ? (
                     <RotateCcw />
-                  </button>
-                </div>
-              </section>
-              <section className="riderCard card">
-                <div className="between riderHead">
-                  <div className="row">
-                    <span className="moto">
-                      <Motorbike />
-                    </span>
-                    <div>
-                      <h2>Rider 07</h2>
-                      <p>{sector(r.m)} · NH 16</p>
-                    </div>
-                  </div>
-                  <button type="button" className="link view" onClick={() => open('Rider view')}>
-                    <Maximize2 /> Rider view
-                  </button>
-                </div>
-                <img
-                  className="art"
-                  src={dark ? './night.webp' : './rider.webp'}
-                  alt="Illustration of a helmeted motorcyclist passing the Bhubaneswar skyline"
-                />
-                <div className="stats">
-                  <div>
+                  ) : r.playing ? (
+                    <Pause fill="currentColor" />
+                  ) : (
+                    <Play fill="currentColor" />
+                  )}
+                </button>
+                <div className="progress">
+                  <div className="between">
+                    <b>
+                      {finished
+                        ? 'Ride complete'
+                        : stopped
+                          ? 'Stopped for inspection'
+                          : 'Ride replay'}
+                    </b>
                     <span>
-                      <Gauge />
-                      Speed
+                      {km(r.m).split(' ')[0]} <span>/ {km(lengthM)}</span>
                     </span>
-                    <b>{r.speed}</b> km/h
                   </div>
-                  <div>
-                    <span>
-                      <TriangleRight />
-                      Lean
-                    </span>
-                    <b>{stopped ? 0 : Math.round(6 + 2 * Math.sin((r.m - 2810) / 70))}°</b>
-                  </div>
-                  <div>
-                    <span>
-                      <Activity />
-                      Impact
-                    </span>
-                    <b>{stopped ? '1.0' : (1.1 + 0.08 * Math.sin((r.m - 2810) / 38)).toFixed(1)}</b>{' '}
-                    g
-                  </div>
+                  <input
+                    type="range"
+                    className="seek"
+                    min={0}
+                    max={lengthM}
+                    value={Math.round(r.m)}
+                    disabled={stopped && !finished}
+                    onChange={(e) => send({ type: 'seek', m: Number(e.target.value) })}
+                    aria-label="Route distance"
+                    aria-valuetext={range(r.m)}
+                    style={{
+                      background:
+                        'linear-gradient(to right, var(--track) ' +
+                        (r.m * 100) / lengthM +
+                        '%, var(--line) 0)',
+                    }}
+                  />
                 </div>
+                <button
+                  type="button"
+                  className="icon skip"
+                  aria-label="Jump to next hazard"
+                  title="Jump to next hazard"
+                  disabled={stopped || !h}
+                  onClick={() => {
+                    const next = ahead.find((a) => approachPoint(r, a) > r.m)
+                    if (next) send({ type: 'seek', m: approachPoint(r, next) })
+                    else open('Trip forecast')
+                  }}
+                >
+                  <SkipForward />
+                </button>
+                <button
+                  type="button"
+                  className="rate"
+                  title="Change replay speed"
+                  aria-label={`Replay speed ${r.rate} times`}
+                  onClick={() => send({ type: 'rate' })}
+                >
+                  {r.rate}×
+                </button>
+                <button
+                  type="button"
+                  className="icon reset"
+                  aria-label="Restart demo"
+                  onClick={() => open('Restart demo?')}
+                >
+                  <RotateCcw />
+                </button>
+              </div>
+            </section>
+            <aside className="side">
+              <div className="sideContent">
+                <div className="trip">
+                  <div className="between">
+                    <span className="kicker">
+                      <MapPin />
+                      Bhubaneswar, Odisha
+                    </span>
+                    <span className="sim">
+                      <AudioLines />
+                      Simulation
+                    </span>
+                  </div>
+                  <h1 className="journey">
+                    Baramunda <ArrowRight /> Vani Vihar
+                  </h1>
+                  <p>
+                    NH 16 <i /> {km(lengthM)} <i /> {km(lengthM - r.m)} remaining
+                  </p>
+                </div>
+                <Instrument ride={r} expand={() => open('Rider view')} />
                 <button
                   type="button"
                   className={`advisory ${urgent ? 'danger' : (!h && !warn) || stopped ? 'clear' : ''}`}
@@ -540,11 +459,11 @@ function App() {
                               ? `${h.kind} · Slow down`
                               : h
                                 ? `${h.kind} ahead`
-                                : 'Route clear'}
+                                : 'No alerts ahead'}
                     </strong>
                     <small>
                       {finished
-                        ? 'Review the event log below'
+                        ? 'Review your ride in Event log'
                         : stopped
                           ? 'View trip forecast to resume'
                           : warn
@@ -552,62 +471,117 @@ function App() {
                             : urgent
                               ? `${Math.max(0, margin)} m braking reserve`
                               : h
-                                ? `${range(h.m - r.m)} · ${h.count} rider reports`
-                                : 'No confirmed hazards ahead'}
+                                ? `${h.count} rider reports · ${Math.max(1, Math.round(((h.m - r.m) * 3.6) / r.speed))} s away`
+                                : 'Stay aware of road conditions'}
                     </small>
                   </span>
+                  {h && !stopped && !warn && <b className="gap">{range(h.m - r.m)}</b>}
                   <ChevronRight />
                 </button>
-              </section>
-            </div>
-            <div className="below">
-              <section className="card log ahead">
-                <div className="between logTitle">
-                  <h2>Road ahead</h2>
-                  <button type="button" className="link" onClick={() => goto(1)}>
-                    All reports <ArrowUpRight />
-                  </button>
-                </div>
-                {ahead.slice(0, 3).map((a) => (
-                  <div className="aheadRow" key={a.key}>
-                    <button type="button" onClick={() => open(a.key)}>
-                      <span className="badge Hazard">
-                        <TriangleAlert />
-                      </span>
-                      <span>
-                        {a.kind}
-                        <small>
-                          {sector(a.m)} · {a.count} reports
-                        </small>
-                      </span>
-                    </button>
-                    <span>{range(a.m - r.m)}</span>
+
+                <section className="activity">
+                  <div className="between logTitle">
+                    <div className="switch">
+                      <button
+                        type="button"
+                        aria-pressed={!timeline}
+                        onClick={() => upcoming(false)}
+                      >
+                        Recent events
+                      </button>
+                      <button type="button" aria-pressed={timeline} onClick={() => upcoming(true)}>
+                        Road ahead
+                      </button>
+                    </div>
                     <button
                       type="button"
-                      className="icon"
-                      aria-label={`Replay approach to ${a.kind}`}
-                      title="Replay approach"
-                      disabled={stopped}
-                      onClick={() => send({ type: 'seek', m: approachPoint(r, a) })}
+                      className="link"
+                      onClick={() => goto(timeline ? 1 : 2)}
+                      aria-label={timeline ? 'View all reports' : 'View event log'}
                     >
-                      <SkipForward />
+                      View all <ArrowUpRight />
                     </button>
                   </div>
-                ))}
-                {!ahead.length && <p>No confirmed hazards ahead.</p>}
-              </section>
-              <section className="card log">
-                <div className="between logTitle">
-                  <h2>Recent events</h2>
-                  <button type="button" className="link" onClick={() => goto(2)}>
-                    View event log
-                    <ArrowUpRight />
+                  {timeline ? (
+                    <>
+                      {ahead.slice(0, 4).map((a) => (
+                        <div className="aheadRow" key={a.key}>
+                          <button type="button" onClick={() => open(a.key)}>
+                            <span className="badge Hazard">
+                              <TriangleAlert />
+                            </span>
+                            <span>
+                              {a.kind}
+                              <small>
+                                {sector(a.m)} · {a.count} reports
+                              </small>
+                            </span>
+                          </button>
+                          <span>{range(a.m - r.m)}</span>
+                          <button
+                            type="button"
+                            className="icon"
+                            aria-label={`Replay approach to ${a.kind}`}
+                            title="Replay approach"
+                            disabled={stopped}
+                            onClick={() => send({ type: 'seek', m: approachPoint(r, a) })}
+                          >
+                            <SkipForward />
+                          </button>
+                        </div>
+                      ))}
+                      {!ahead.length && <p>No confirmed hazards ahead.</p>}
+                    </>
+                  ) : (
+                    <EventList logs={r.logs.slice(0, 3)} />
+                  )}
+                </section>
+              </div>
+              <div className="sideFoot">
+                <div className="row actions">
+                  <button type="button" className="btn" onClick={() => open('Trip forecast')}>
+                    <ChartSpline />
+                    Trip forecast
                   </button>
+                  <div className="scenario">
+                    <button
+                      type="button"
+                      className="btn dark"
+                      onClick={() => show(!menu)}
+                      aria-expanded={menu}
+                    >
+                      <Zap />
+                      Simulate event
+                      <ChevronDown />
+                    </button>
+                    {menu && (
+                      <div className="drop">
+                        {scenarios.map(({ label, detail, icon: Icon }, i) => (
+                          <button
+                            type="button"
+                            key={label}
+                            disabled={(stopped && i !== 2) || (i === 3 && r.leakAt !== null)}
+                            onClick={() => scenario(i)}
+                          >
+                            <Icon />
+                            <span>
+                              {label}
+                              <small>{detail}</small>
+                            </span>
+                          </button>
+                        ))}
+                        <hr />
+                        <button type="button" onClick={() => open('Offline mode')}>
+                          <WifiOff />
+                          Offline mode
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 </div>
-                <EventList logs={r.logs.slice(0, 2)} />
-              </section>
-            </div>
-          </>
+              </div>
+            </aside>
+          </div>
         )}
         {page === 1 && (
           <section className="card log">

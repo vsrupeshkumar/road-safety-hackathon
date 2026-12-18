@@ -23,7 +23,10 @@ test('network disabled, offline reload mid-check, single sync on return', async 
   await begin(page)
   await context.setOffline(true)
   await page.reload()
-  await expect(page.locator('.riderCard img')).toHaveJSProperty('complete', true)
+  await expect(page.locator('.brand img')).toHaveJSProperty('complete', true)
+  await expect(page.locator('.instrument .dial svg')).toBeVisible()
+  await expect(page.locator('.instrument .stats')).toContainText('48 km/h')
+  await expect(page.locator('.advisory')).toContainText('Pothole ahead')
   await expect
     .poll(() => page.evaluate(() => document.querySelector('canvas')?.width))
     .toBeGreaterThan(1000)
@@ -105,4 +108,72 @@ test('map and forecast fit phones and desktops', async ({ page }) => {
     )
     await button(page, 'Close').click()
   }
+})
+
+test('map framing keeps both endpoints clear of controls and follows a drag without drifting', async ({
+  page,
+}) => {
+  await begin(page)
+  for (const [width, height] of [
+    [320, 680],
+    [390, 844],
+    [768, 1024],
+    [1024, 768],
+    [1280, 720],
+    [1440, 900],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await page.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+    )
+    const { start, end, player, tools } = await page.evaluate(() => {
+      const rect = (s: string) => {
+        const el = document.querySelector(s)
+        if (!el) throw Error(`Missing element ${s}`)
+        return el.getBoundingClientRect().toJSON()
+      }
+      return {
+        start: rect('.origin span'),
+        end: rect('.end span'),
+        player: rect('.player'),
+        tools: rect('.mapTools'),
+      }
+    })
+    expect(start.bottom).toBeLessThan(player.top)
+    expect(end.top).toBeGreaterThan(tools.bottom)
+    expect(player.x).toBeGreaterThanOrEqual(0)
+    expect(player.right).toBeLessThanOrEqual(width)
+  }
+  const dot = page.locator('.rider')
+  const first = await dot.boundingBox()
+  const map = await page.locator('canvas').boundingBox()
+  if (!map || !first) throw Error('Map unavailable')
+  const x = map.x + map.width * 0.3,
+    y = map.y + map.height * 0.43
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x + 53, y + 29, { steps: 9 })
+  await page.mouse.up()
+  const end = await dot.boundingBox()
+  expect(Math.abs((end?.x ?? 0) - first.x - 53)).toBeLessThan(2)
+  expect(Math.abs((end?.y ?? 0) - first.y - 29)).toBeLessThan(2)
+  await button(page, 'Fit route').click()
+  await expect(button(page, 'Hospitals')).toBeVisible()
+})
+test('mobile ride controls and GPS setup fit the first screen', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await begin(page)
+  const bottom = async (selector: string) =>
+    page.locator(selector).evaluate((e) => e.getBoundingClientRect().bottom)
+  const nav = await page.locator('nav').evaluate((e) => e.getBoundingClientRect().top)
+  expect(await bottom('.advisory')).toBeLessThan(nav)
+  expect(await bottom('.actions')).toBeLessThan(nav)
+  await button(page, 'Road ahead').click()
+  await button(page, 'Replay approach to Pothole').click()
+  await expect(page.locator('.advisory')).toContainText('Slow down')
+  await button(page, 'Live ride').click()
+  await expect(page.locator('.instrument')).toHaveCount(0)
+  expect(await bottom('.equal')).toBeLessThan(nav)
+  await button(page, 'Start GPS').click()
+  await expect(page.getByText(/Location blocked/)).toBeVisible()
 })

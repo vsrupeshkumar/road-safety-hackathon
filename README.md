@@ -6,7 +6,7 @@ A rider with no data can still get a pothole report to the group. Another rider 
 
 **Live ride** accepts optional phone GPS and reports from a private group. **Ride monitor**, **Hazard desk** and **Event log** run a separate simulation with fictional telemetry, hazards, response units and hospital capacity. Never operate the app while riding. No emergency service is connected. In India, call [112](https://112.gov.in/) in a real emergency.
 
-[One-page idea](docs/RoadRelay-Idea.pdf) · [8-slide pitch](docs/RoadRelay-Pitch.pptx) · [Captioned demo](docs/RoadRelay-Demo.mp4) · [Live ride](docs/screens/live.png) · [Mobile view](docs/screens/mobile.png) · [Offline handoff](docs/screens/offline.png)
+[One-page idea](docs/RoadRelay-Idea.pdf) · [8-slide pitch](docs/RoadRelay-Pitch.pptx) · [Captioned demo](docs/RoadRelay-Demo.mp4) · [Live ride](docs/screens/live.png) · [Night mode](docs/screens/night.png) · [Mobile view](docs/screens/mobile.png) · [Offline handoff](docs/screens/offline.png)
 
 ![RoadRelay desktop ride monitor on NH 16](docs/screens/desktop.png)
 
@@ -42,6 +42,10 @@ The packaged review ZIP includes a built copy in `dist/`. On a machine with Node
 - The city weather button shows [Open-Meteo](https://open-meteo.com/) model estimates ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The Node server requests a fixed Bhubaneswar grid point (20.29, 85.82), caches for ten minutes and never forwards phone coordinates. The last successful reading survives server restarts in SQLite. Stale or offline readings show **Saved**. **Refresh from Open-Meteo** contacts the provider directly from this browser using the same fixed city coordinates. If unavailable, the replay remains usable. Weather does not establish road grip.
 - **Hospitals** displays ten [OpenStreetMap points](docs/map.md) from a December 2026 extract. Distances are straight-line estimates. An external link opens the facility in OpenStreetMap. There is no bed, trauma capability, dispatch or live status feed.
 
+## Controls
+
+The map fills the available space beside the ride panel on a desktop. Phones put it above the warning and simulated instruments. **Recent events** shows the latest decisions. **Road ahead** lists upcoming hazards and lets you jump to an approach. Use the moon or sun to change the theme. The dial, lean and impact traces are replay signals. They never appear as phone sensor readings on the Live ride screen.
+
 ## Replay walkthrough
 
 1. Press **Play**. The replay starts 2.81 km into the ride with a pothole 520 m ahead. Switch to 4× or 8×, pause and inspect the route. Drag the timeline or jump to a hazard. Select **Fit route** to reset a zoomed map. In **Rider view**, switch the replay prompts and rider check between English, Hindi and Odia.
@@ -73,7 +77,7 @@ These assumptions are illustrative. Distances use one simplified carriageway. Th
 ## Implementation and verification
 
 - [Decision engine](src/engine.ts) runs synchronously on local inputs. [Route geometry](src/route.ts) drives both the [map](src/Map.tsx) and the coordinates in the [handoff](src/Panels.tsx).
-- [Browser state](src/useRide.ts) stores a single active replay, deadline, local reports, recent log and pending handoffs in localStorage. The [build](scripts/offline.mjs) fingerprints the compiled shell, local fonts, illustration and [map extract](docs/map.md). The [service worker](scripts/worker.js) caches those files and excludes the API.
+- [Browser state](src/useRide.ts) stores a single active replay, deadline, local reports, recent log and pending handoffs in localStorage. The [build](scripts/offline.mjs) fingerprints the compiled shell, local fonts and [map extract](docs/map.md). The [service worker](scripts/worker.js) caches those files and excludes the API.
 - [Node server](server.mjs) serves the build and accepts only small, validated synthetic packets at `POST /api/drills`. SQLite uses a primary key per drill. First insert returns 201, identical retry 200, conflicting payload 409. The browser retries pending uploads while open. The server exposes no list of incidents. Set `DATA_DIR`, `PORT` or `HOST` to override the defaults of `.data`, 3000 and loopback.
 - Use one tab. A suspended or closed browser cannot execute the check until reopened. Browser storage can be evicted. Reset restores sample data, keeps pending records and retains the most recent 20 acknowledged drills. To wipe a private test, clear site data and remove your local SQLite test database after stopping the server. Never enter real incident data.
 - `npm run dev` starts only Vite for UI iteration. Use the production build for offline and server tests.
@@ -96,4 +100,4 @@ The supplied Road Safety Hackathon 2027 brief reports that two-wheeler occupants
 
 This independent implementation combines ideas from Configure 2026 projects [Golden Hour](https://github.com/condense-io/golden-hour) (rider checks), [HazardMesh](https://github.com/condense-io/hazard-mesh) (multi-rider corroboration) and [TripGuard](https://github.com/condense-io/trip-guard) (route-aware forecasting). It adds a local braking comparison, offline evidence exchange and a scannable handoff. Their source code, deployments and benchmark results are not part of RoadRelay.
 
-Map data © OpenStreetMap contributors via OpenFreeMap and OpenMapTiles, ODbL 1.0. See [map provenance](docs/map.md) and [dependency and font licences](public/third-party.txt). The replay illustrations were generated for this project. The screenshots and video are captures of the running app.
+Map data © OpenStreetMap contributors via OpenFreeMap and OpenMapTiles, ODbL 1.0. See [map provenance](docs/map.md) and [dependency and font licences](public/third-party.txt). The screenshots and video are captures of the running app.
