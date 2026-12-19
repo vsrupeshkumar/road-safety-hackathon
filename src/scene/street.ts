@@ -1,3 +1,4 @@
+import { MeshBasicMaterial } from 'three'
 import { Model, seeded } from './model.ts'
 
 const tar = '#505255',
@@ -74,6 +75,7 @@ function palm(b: Model, x: number, z: number, height: number, random: () => numb
 
 export function avenue() {
   const rand = seeded(16)
+  const windows = new Model()
   const b = new Model()
   for (const s of [-1, 1]) {
     for (let i = 0; i < 9; i++) {
@@ -92,6 +94,15 @@ export function avenue() {
           const glass = rand() < 0.42 ? '#414e56' : '#6f8891'
           b.box(glass, x - s * 5, y + 1.63, z + k, 0.11, 1.59, 1.91)
           b.box(glass, x + k, y + 1.63, z + 5, 1.79, 1.56, 0.09)
+          if (glass === '#414e56' && floor > 0) {
+            const warm = (floor + i) % 3 ? '#ffcf88' : '#ffe8bb'
+            windows.box(warm, x + k, y + 1.63, z + 5.055, 1.72, 1.48, 0.025)
+            windows.box(warm, x - s * 5.065, y + 1.63, z + k, 0.026, 1.48, 1.84)
+          }
+          for (const dx of [-0.9, 0, 0.9])
+            b.box('#343e4a', x + k + dx, y + 1.63, z + 5.079, 0.066, 1.58, 0.05)
+          b.box('#eee4d0', x + k, y + 2.46, z + 5.145, 2.07, 0.112, 0.45)
+          b.box('#eee4d0', x + k, y + 0.838, z + 5.086, 1.97, 0.122, 0.28)
         }
         if (i % 2) {
           b.box('#f0ddbb', x - s * 5.49, y + 0.55, z, 0.19, 1.1, 10.4)
@@ -140,7 +151,14 @@ export function avenue() {
   }
   for (let z = -47; z < 48; z += 1.35)
     b.leaf(z % 2 < 1 ? '#5c873e' : '#8ca443', 6.29, 0.43, z, 0.58, 0.44 + rand() * 0.47, 0.99)
-  return b.build()
+  const facade = b.build()
+  const lit = windows.build(false)
+  lit.name = 'window-light'
+  for (const mesh of lit.children) {
+    if ('material' in mesh) mesh.material = new MeshBasicMaterial()
+  }
+  facade.add(lit)
+  return facade
 }
 
 export function skyline() {
@@ -201,6 +219,10 @@ export function traffic(kind: 'auto' | 'car' | 'bus') {
       }
       b.box('#829899', 0, 1.437, l / 2 + 0.043, 0.91, 0.39, 0.045)
       b.box(amber, 0, 0.96, l / 2, w, 0.105, 0.079)
+      for (let i = 0; i < 4; i++)
+        b.box('#234539', 0, 0.66 + i * 0.042, l / 2 + 0.024, 0.4, 0.017, 0.033)
+      b.box('#adae9f', 0, 0.402, l / 2 + 0.008, w + 0.04, 0.085, 0.098)
+      b.box('#ffce4e', 0, 0.51, l / 2 + 0.06, 0.382, 0.122, 0.05)
     } else {
       b.box(color, 0, 2.48, 0, w, 0.96, l)
       for (let i = -3; i < 4; i++) b.box('#344855', 0, 2.11, i, w + 0.03, 1.23, 0.96)

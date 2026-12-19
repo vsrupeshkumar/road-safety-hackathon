@@ -10,6 +10,18 @@ A rider with no data can still get a pothole report to the group. Another rider 
 
 ![RoadRelay desktop ride monitor on NH 16](docs/screens/desktop.png)
 
+## Practise at a crossing
+
+**Brake practice** opens a separate exercise while the main ride stays paused. Use it while stationary. Choose 30, 40 or 48 km/h and either dry or wet pavement. Select **Start practice**, then tap **Brake** or press **Space** when **Brake now** appears. The cue comes after a variable delay. A premature tap and an unanswered cue have separate retry screens.
+
+The crossing is 42 m away at the cue. The browser measures the interval to input. The model adds the distance travelled during that time to the braking distance at constant deceleration. An overhead camera places both stops on the same road. The second bike uses the same reaction time and surface. The exercise never submits a report or contacts emergency services.
+
+[View the 12 screenshots](docs/screens/index.html) · [Helmet camera](docs/screens/helmet.png) · [Phone setup](docs/screens/phonePractice.png) · [Phone result](docs/screens/phoneResult.png)
+
+![Practice result comparing travel at 48 km/h and 30 km/h after the same cue](docs/screens/result.png)
+
+With WebGL unavailable, select **Simulate event → Practise at a crossing** from the map to use text mode. Reduced motion holds the approach still and skips the moving stop. Backgrounding the tab during an attempt returns it to setup. Device timing and rendering delays affect the measured interval. Use the model for education only.
+
 ## Try the brake test
 
 1. With the sample ride paused, select **Trip forecast** and choose **Wet road**. Both motorcycles are approaching the same point. The upper lane shows the current speed. Set a lower comparison speed with the slider.
@@ -57,7 +69,7 @@ The dock stays at the bottom. **Ride** opens the simulation, **Hazards** shows t
 
 **Play film** opens a 16-second introduction. Drag the timeline to inspect a frame or use Escape to return to the dock. Opening the film pauses a running simulation and leaves the distance unchanged. Reduced-motion mode starts the film paused. The app renders it locally without audio, including offline. The downloadable MP4 includes music.
 
-**3D ride** opens a motorcycle replay. Use the camera button for three angles. The adjacent sun or rain control switches the simulated surface, independently of weather reports. The small map on wider screens opens the full route. Only confirmed warnings ahead appear on the small map. Within 150 m of a confirmed hazard, the orange line on the road marks the modelled point where stopping distance equals the remaining gap. Select the warning to inspect its evidence. Change the surface in **Trip forecast** to see the line move. A negative margin means the model predicts a shortfall. The illustration uses repeating scenery and simulated vehicles. The buildings, lane markings and direction board do not reproduce a surveyed road.
+**3D ride** opens a motorcycle replay. Use the camera button to cycle through the helmet view and three external angles. The adjacent sun or rain control switches the simulated surface, independently of weather reports. The small map on wider screens opens the full route. Only confirmed warnings ahead appear on the small map. Within 150 m of a confirmed hazard, the orange line on the road marks the modelled point where stopping distance equals the remaining gap. Select the warning to inspect its evidence. Change the surface in **Trip forecast** to see the line move. A negative margin means the model predicts a shortfall. The illustration uses repeating scenery and simulated vehicles. The buildings, lane markings and direction board do not reproduce a surveyed road.
 
 **Route** switches to the [local NH 16 map](docs/map.md) at the same replay position. Use **Hospitals** to see the ten mapped sites. Switch back with **3D ride**. If WebGL 2 is unavailable the replay continues on the map. **Live ride** uses the map throughout. **Recent events** shows the latest decisions. **Road ahead** lists upcoming hazards and lets you jump to an approach. Use the moon or sun to change the theme. The dial, lean and impact traces are replay signals. They never appear as phone sensor readings on the Live ride screen.
 

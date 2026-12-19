@@ -15,6 +15,7 @@ import {
   Motorbike,
   Activity,
   TriangleAlert,
+  Timer,
   ArrowRight,
   ChevronRight,
   Play,
@@ -47,6 +48,7 @@ import { Instrument } from './Instrument.tsx'
 import './map.css'
 import { Dock, pages } from './Dock.tsx'
 import { RideStory } from './RideStory.tsx'
+import { Practice } from './Practice.tsx'
 import './studio.css'
 import './review.css'
 const invite = invitation(location.hash)
@@ -129,7 +131,7 @@ function App() {
   }
   const open = (v: string) => {
     // The forecast is a controlled comparison. Keep its starting distance fixed.
-    if (v === 'Trip forecast' && r.playing) send({ type: 'play' })
+    if ((v === 'Trip forecast' || v === 'Brake practice') && r.playing) send({ type: 'play' })
     show(false)
     set(v)
   }
@@ -361,6 +363,7 @@ function App() {
           <div className="workspace replay" data-playing={r.playing}>
             <section className="mapStage" aria-label="Ride map">
               <RoadStage
+                practice={() => open('Brake practice')}
                 surface={() => send({ type: 'surface' })}
                 dark={dark}
                 ride={r}
@@ -634,6 +637,9 @@ function App() {
                           </button>
                         ))}
                         <hr />
+                        <button type="button" onClick={() => open('Brake practice')}>
+                          <Timer /> Practise at a crossing
+                        </button>
                         <button type="button" onClick={() => open('Offline mode')}>
                           <WifiOff />
                           Offline mode
@@ -711,6 +717,8 @@ function App() {
       </main>
       {r.check ? (
         <CheckIn lang={lang} ride={r} now={now} send={send} />
+      ) : panel === 'Brake practice' ? (
+        <Practice dark={dark} initialWet={r.wet} close={close} />
       ) : panel === 'Ride film' ? (
         <RideStory close={close} />
       ) : active && currentCase ? (

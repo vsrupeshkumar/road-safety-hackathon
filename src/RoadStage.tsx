@@ -1,6 +1,6 @@
 import { hazardDistance } from './route.ts'
 import { useEffect, useRef, useState } from 'react'
-import { Box, Camera, Hospital, Route, TriangleAlert, Sun, CloudRain } from 'lucide-react'
+import { Timer, Box, Camera, Hospital, Route, TriangleAlert, Sun, CloudRain } from 'lucide-react'
 import { RouteInset } from './RouteInset.tsx'
 import { MapView } from './Map.tsx'
 import { brakingAt, type Hazard, type Ride } from './engine.ts'
@@ -11,12 +11,14 @@ function Street({
   dark,
   next,
   angle,
+  helmet,
   onFail,
 }: {
   ride: Ride
   dark: boolean
   next?: Hazard
   angle: number
+  helmet: boolean
   onFail: () => void
 }) {
   const ref = useRef<HTMLCanvasElement>(null)
@@ -28,6 +30,7 @@ function Street({
     speed: ride.speed,
     playing: ride.playing,
     angle,
+    helmet,
     next,
   })
   const [loaded, ready] = useState(false)
@@ -67,10 +70,12 @@ function Street({
       speed: ride.speed,
       playing: ride.playing,
       angle,
+      helmet,
       next,
     }
     if (
       !current ||
+      from.helmet !== helmet ||
       matchMedia('(prefers-reduced-motion: reduce)').matches ||
       (!ride.playing && from.angle === angle) ||
       Math.abs(to.m - from.m) > 40
@@ -95,7 +100,7 @@ function Street({
     }
     id = requestAnimationFrame(animate)
     return () => cancelAnimationFrame(id)
-  }, [ride.m, ride.wet, ride.speed, ride.playing, angle, dark, next?.m, next?.kind])
+  }, [ride.m, ride.wet, ride.speed, ride.playing, angle, helmet, dark, next?.m, next?.kind])
   return (
     <>
       <canvas aria-label="Illustrative NH 16 motorcycle replay" className="street" ref={ref} />
@@ -108,16 +113,18 @@ function Street({
   )
 }
 
-const angles = [9, -18, 0]
+const angles = [9, 0, -18, 0]
 export function RoadStage({
   ride,
   dark,
   spots,
   surface,
+  practice,
   select,
 }: {
   ride: Ride
   dark: boolean
+  practice: () => void
   surface: () => void
   spots: Hazard[]
   select: (h: Hazard) => void
@@ -148,7 +155,14 @@ export function RoadStage({
     )
   return (
     <div className="roadScene" data-wet={ride.wet}>
-      <Street ride={ride} dark={dark} angle={angles[camera]} next={next} onFail={fail.current} />
+      <Street
+        ride={ride}
+        dark={dark}
+        angle={angles[camera]}
+        helmet={camera === 1}
+        next={next}
+        onFail={fail.current}
+      />
       {next && gap <= 150 && ride.speed > 0 && (
         <button
           type="button"
@@ -183,6 +197,10 @@ export function RoadStage({
       </div>
       <RouteInset m={ride.m} spots={spots} open={() => setMode('route')} />
       <div className="mapTools">
+        <button type="button" className="practiceOpen" onClick={practice}>
+          <Timer />
+          Brake practice
+        </button>
         <button
           type="button"
           className="surfaceToggle"

@@ -2,7 +2,7 @@
 
 ## A. Outcome
 
-A reviewer can now ride the 6.5 km NH 16 simulation from three camera angles, inspect hazards on the route map, see where braking would need to start in the model and test the same scenario offline. A separate phone screen runs the opt-in GPS and group relay. The replay, map, screenshots and captioned walkthrough use the same app.
+A reviewer can now ride the 6.5 km NH 16 simulation from the helmet or three exterior cameras, inspect hazards on the route map, see where braking would need to start in the model and test the same scenario offline. A separate phone screen runs the opt-in GPS and group relay. The replay, map, screenshots and captioned walkthrough use the same app.
 
 ## B. Root cause and findings
 
@@ -11,6 +11,9 @@ The original revision, `21af05a`, passed its 21 Node tests and 11 browser tests.
 The map and phone reviews found overlapping facility links, unchecked GPS failures, an SMS draft that changed with subsequent fixes and an invitation that could reappear after dismissal. The safety model repeatedly rounded the projected tyre distance and could change its conclusion near the end of the route. A partial server receipt could clear a local vote. The new cache initially missed the Live ride fragment during offline reload. The three-browser test caught this, and a second test now exercises a URL with both a query and a fragment.
 
 ## C. Implementation
+
+- [Brake practice](../src/Practice.tsx) uses a separate clock, a variable cue and a 42 m crossing. Each [stop](../src/practice.ts) uses input time, initial speed and the deceleration from the forecast. The interactive exercise replaces the forecast’s default 1.5-second reaction interval. The [overhead view](../src/scene/review.ts) keeps the two stops in world metres. The numerical difference uses the displayed distances to avoid tenths-of-a-metre rounding discrepancies.
+- [Helmet camera](../src/scene/cockpit.ts) shares one small rear view between the two mirrors. Reduced motion holds the road still during practice. If the approach cannot sustain a smooth frame rate the road holds at the cue, leaving the input control responsive.
 
 - [Hazard review](../src/HazardDesk.tsx) uses the same filtered observations for its map pins and report list. Offset markers retain a leader back to their source. The replay shortcut computes the warning position using the current speed and road surface.
 - [Stopping comparison](../src/BrakeTest.tsx) runs both bikes on one timeline. Opening the forecast pauses the ride. Changing the target only previews it until the user applies it. Both lanes use constant speed during the 1.5-second reaction followed by constant deceleration until each vehicle stops. The display rounds stopping distances up to whole metres.
@@ -32,13 +35,13 @@ Local Linux checks used Node 24.22.3 and Chromium 156.0.8078.79. The production 
 | Clean installation | Passed | `npm ci --no-audit --no-fund` installed 44 packages in a separate copy. |
 | Build | Passed | `npm run check` compiled the production site and generated the service worker. Two nonfatal Lucide client directive notices remain. |
 | Type checking | Passed | `tsc --noEmit` checked the app, Playwright tests and build configurations. |
-| Linting | Passed | `npm run lint` checked 54 files with Biome. |
-| Unit tests | Passed | `npm test` passed 46 total Node checks. These include 13 engine tests, 3 braking tests, 10 additional safety cases, 3 recovery tests and 6 relay and data checks. |
+| Linting | Passed | `npm run lint` checked 62 files with Biome. |
+| Unit tests | Passed | `npm test` passed 49 total Node checks. These include 13 engine tests, 3 braking tests, 3 practice tests, 10 additional safety cases, 3 recovery tests and 6 relay and data checks. |
 | Integration tests | Passed | The other 11 Node tests include SQLite restart, concurrent duplicates, a busy writer, provider outages, validation of UTF-8 requests and graceful CLI shutdown. |
-| End-to-end tests | Passed 37 of 37 | `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e` covered film playback without data, keyboard focus, dock spacing, offline camera changes, two-tab upgrades, storage damage, rejected and mismatched receipts, inspection and repair, GPS errors, three-phone delivery, expiry and responsive layouts. |
+| End-to-end tests | Passed 39 of 39 | `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e` covered offline keyboard braking, early and missed taps, graphics fallback, film playback without data, keyboard focus, dock spacing, offline camera changes, two-tab upgrades, storage damage, rejected and mismatched receipts, inspection and repair, GPS errors, three-phone delivery, expiry and responsive layouts. |
 | Runtime verification | Passed | At the same 106 m hazard gap and 48 km/h, the scene displayed 66 m to the modelled braking point on dry pavement and 51 m on wet pavement. The browser test also disabled connectivity, reloaded and moved between 3D and map views at the same distance. |
-| Dependency and size checks | Completed | `npm audit --omit=dev` reported zero known production dependency issues. The build is about 1.84 MB before submission materials. The shared Three.js, street, profile and rider bundles total about 145 kB with gzip. No physical-device performance benchmark was run. |
-| Submission media | Passed | `ffprobe` measured a 16-second film and a 105.04-second captioned walkthrough in H.264. Eight updated slides passed package and layout validation. The screenshots are captures of the running app. |
+| Dependency and size checks | Completed | `npm audit --omit=dev` reported zero known production dependency issues. The build is about 1.87 MB before submission materials. The shared Three.js, street, profile and rider bundles total about 148 kB with gzip. No physical-device performance benchmark was run. |
+| Submission media | Passed | `ffprobe` measured a 16-second film and a 105.04-second captioned walkthrough in H.264. Eight updated slides passed package and layout validation. The 12-image [gallery](screens/index.html) uses production Chromium captures. Desktop images measure 1440 × 900. Phone captures use a 390 × 844 CSS viewport at 2× pixel density. A scripted input triggered the recorded results. The captioned video and pitch cover the earlier replay and group relay workflows. |
 
 ## E. Remaining risks
 

@@ -15,6 +15,9 @@ import {
   SRGBColorSpace,
   WebGLRenderer,
 } from 'three'
+import { comparison, type Comparison } from './review.ts'
+import { crossing } from './crossing.ts'
+import { cockpit } from './cockpit.ts'
 import { wetRoad } from './wetRoad.ts'
 import { buildRider } from './rider.ts'
 import { seeded } from './model.ts'
@@ -126,6 +129,9 @@ export type Frame = {
   angle: number
   next?: Hazard
   tracking?: number
+  helmet?: boolean
+  practiceGap?: number
+  review?: Comparison
 }
 export function createScene(canvas: HTMLCanvasElement) {
   const renderer = new WebGLRenderer({
@@ -190,6 +196,21 @@ export function createScene(canvas: HTMLCanvasElement) {
   logo.position.set(0, 1.211, 0.23)
   logo.rotation.x = -0.23
   rider.add(logo)
+  const crossingMark = crossing()
+  scene.add(crossingMark, camera)
+  let dash: ReturnType<typeof cockpit> | undefined
+  const busRoute = sign(
+    1.76,
+    0.38,
+    texture(576, 126, (ctx) => {
+      ctx.fillStyle = '#14171b'
+      ctx.fillRect(0, 0, 576, 126)
+      ctx.fillStyle = '#ffd278'
+      ctx.font = 'bold 66px Inter,sans-serif'
+      ctx.fillText('16   VANI VIHAR', 25, 88)
+    }),
+  )
+  busRoute.position.set(0, 2.48, 4.05)
   const ground = street()
   const trees = avenue()
   const asphalt = texture(384, 384, (ctx) => {
@@ -212,6 +233,7 @@ export function createScene(canvas: HTMLCanvasElement) {
   ground.add(pavement, trees)
   const streetB = ground.clone()
   scene.add(ground, streetB, rider, board)
+  const windows = [ground, streetB].map((part) => part.getObjectByName('window-light'))
   const contact = texture(96, 96, (ctx) => {
     const g = ctx.createRadialGradient(48, 48, 0, 48, 48, 48)
     g.addColorStop(0, '#090a0def')
@@ -232,6 +254,7 @@ export function createScene(canvas: HTMLCanvasElement) {
     car.add(shadow(3.6, 6.1))
     scene.add(car)
   }
+  vehicles[2].add(busRoute)
   const lights: MeshBasicMaterial[] = []
   function glow(color: string) {
     return texture(96, 96, (ctx) => {
@@ -302,34 +325,47 @@ export function createScene(canvas: HTMLCanvasElement) {
   hazard.rotation.x = -Math.PI / 2
   hazard.position.y = 0.024
   scene.add(hazard)
-  const stripes = Array.from({ length: 8 }, (_, i) => {
-    const stripe = new Mesh(
-      new PlaneGeometry(0.84, 2.9),
-      new MeshBasicMaterial({ color: 0xf4f3ec }),
-    )
-    stripe.rotation.x = -Math.PI / 2
-    stripe.position.x = (i - 3.5) * 1.32
-    scene.add(stripe)
-    return stripe
-  })
+  let overview: ReturnType<typeof comparison> | undefined
   let reflection: ReturnType<typeof wetRoad> | undefined
   let width = 0,
     height = 0
-  let moving = false
-  function draw({ m, dark, wet, speed, playing, angle, next, tracking }: Frame) {
+  let moving = false,
+    firstPerson = false
+  function draw({
+    m,
+    dark,
+    wet,
+    speed,
+    playing,
+    angle,
+    next,
+    tracking,
+    helmet = false,
+    practiceGap,
+    review,
+  }: Frame) {
     const w = canvas.clientWidth,
       h = canvas.clientHeight
     if (!w || !h) return
-    if (w !== width || h !== height || moving !== playing) {
+    if (w !== width || h !== height || moving !== playing || firstPerson !== helmet) {
+      firstPerson = helmet
       moving = playing
       width = w
       height = h
       renderer.setPixelRatio(
-        Math.min(window.devicePixelRatio, 1.75, Math.sqrt((playing ? 630000 : 1950000) / (w * h))),
+        Math.min(
+          window.devicePixelRatio,
+          1.75,
+          Math.sqrt((playing ? (practiceGap === undefined ? 630000 : 370000) : 1950000) / (w * h)),
+        ),
       )
       renderer.setSize(w, h, false)
       camera.aspect = w / h
-      camera.fov = Math.max(47, Math.min(64, 48 / camera.aspect))
+      camera.fov = helmet
+        ? camera.aspect < 1.1
+          ? 64
+          : 54
+        : Math.max(47, Math.min(64, 48 / camera.aspect))
       camera.updateProjectionMatrix()
     }
     if (wet && !reflection) {
@@ -337,9 +373,10 @@ export function createScene(canvas: HTMLCanvasElement) {
       scene.add(reflection.mirror)
     }
     if (reflection) {
-      reflection.mirror.visible = wet
+      reflection.mirror.visible = wet && !review
       if (wet) reflection.update(m)
     }
+    for (const facade of windows) if (facade) facade.visible = dark
     for (const item of lights) item.visible = dark || wet
     rear.material.opacity = dark || wet ? 0.98 : 0.34
     scene.background = dark ? night : day
@@ -347,29 +384,67 @@ export function createScene(canvas: HTMLCanvasElement) {
     sun.color.set(dark ? 0xbed8ff : wet ? 0xd1e0ef : 0xffdfaf)
     ambient.color.set(dark ? 0x99b3ea : 0xe8edff)
     ambient.intensity = dark ? 0.97 : 1.65
-    sun.intensity = dark ? 1.16 : wet ? 1.91 : 2.56
+    sun.intensity = dark ? 1.34 : wet ? 1.91 : 2.56
     surface.color.set(wet ? '#778193' : '#ffffff')
     const offset = m - startM
-    const phase = ((((offset + 30) % period) + period) % period) - 30
+    const phase = ((((offset + 24) % period) + period) % period) - 24
     ground.position.z = phase
     streetB.position.z = phase - period
+    board.visible = !review
     board.position.z = ((((offset + 96) % 320) + 320) % 320) - 122
     vehicles[0].position.set(-3.77, 0, -12 + 4 * Math.cos(offset / 61))
     vehicles[1].position.set(3.48, 0, -14 + 5 * Math.sin(offset / 71))
     vehicles[2].position.set(-0.66, 0, -44 + 10 * Math.sin(offset / 97))
-    const gap = next ? next.m - m : Infinity
+    const gap = practiceGap ?? (next ? next.m - m : Infinity)
+    const drill = practiceGap !== undefined
+    // Keep traffic clear of the crossing in the practice lane.
+    vehicles[0].visible = !drill
+    vehicles[1].visible = !drill
+    vehicles[2].visible = !drill
+    rider.visible = !helmet && !review
+    if (helmet && !dash) {
+      dash = cockpit()
+      camera.add(dash.body)
+    }
+    if (dash) dash.body.visible = helmet
     const brakingPoint = gap - stopping(speed, wet)
-    brakeLine.visible = gap <= 150 && brakingPoint >= 0 && speed > 0
+    brakeLine.visible = !drill && gap <= 150 && brakingPoint >= 0 && speed > 0
     if (brakeLine.visible) brakeLine.position.set(0, 0.027, -brakingPoint)
-    hazard.visible = gap < 75 && next?.kind !== 'Blind crossing'
+    hazard.visible = !drill && gap < 75 && next?.kind !== 'Blind crossing'
     if (hazard.visible) hazard.position.z = -gap
-    for (const stripe of stripes) {
-      stripe.visible = gap < 75 && next?.kind === 'Blind crossing'
-      if (stripe.visible) stripe.position.setY(0.025).setZ(-gap)
+    crossingMark.visible = drill || (gap < 100 && next?.kind === 'Blind crossing')
+    if (crossingMark.visible) crossingMark.position.z = -gap
+    if (overview) overview.body.visible = !!review
+    if (review) {
+      if (!overview) {
+        overview = comparison(rider)
+        scene.add(overview.body)
+      }
+      const view = overview.frame(review, wet, w, h)
+      renderer.render(scene, view)
+      return
     }
     const small = w < 600 || h < 490
     const a = (angle * Math.PI) / 180
-    if (tracking !== undefined) {
+    if (helmet) {
+      camera.position.set(0, 1.55, 0.2)
+      camera.lookAt(0, drill ? 0.48 : 1.44, -9)
+      const inset = !drill && w > 880 ? Math.min(390, Math.max(316, w * 0.26)) : 0
+      camera.setViewOffset(w, h, -inset * 0.49, drill ? 0 : h * (small ? 0.145 : 0.064), w, h)
+      dash?.update(
+        speed,
+        dark,
+        wet,
+        m,
+        renderer,
+        scene,
+        camera.aspect,
+        camera.fov,
+        drill,
+        inset / w,
+        reflection?.mirror,
+      )
+    } else if (tracking !== undefined) {
       const radius = 3.55 + tracking * 2.6
       camera.position.set(Math.sin(a) * radius, 1.27 + tracking * 0.8, Math.cos(a) * radius)
       camera.lookAt(0, 1.13, -0.3)
@@ -399,6 +474,7 @@ export function createScene(canvas: HTMLCanvasElement) {
           item.material.dispose()
         }
       })
+      dash?.dispose()
       day.dispose()
       night.dispose()
       sun.shadow.dispose()

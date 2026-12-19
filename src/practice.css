@@ -1,0 +1,552 @@
+.roadScene .mapTools .practiceOpen {
+  gap: 7px;
+  color: #171a1f;
+  background: #fff;
+  border-radius: 25px;
+  width: auto;
+  height: 44px;
+  padding: 0 16px;
+  font-size: 13px;
+  font-weight: 670;
+  box-shadow: 0 3px 14px #15172244;
+}
+.roadScene .mapTools .practiceOpen svg {
+  color: #e3470e;
+}
+@media (max-width: 880px) {
+  .roadScene .mapTools .practiceOpen {
+    position: absolute;
+    top: calc(100% + 9px);
+    right: 0;
+    font-size: 11px;
+    border-radius: 11px;
+    height: 34px;
+    white-space: nowrap;
+    padding: 0 9px;
+    gap: 4px;
+  }
+  .roadScene .mapTools .practiceOpen svg {
+    width: 15px;
+  }
+  .roadScene:has(.streetWarning) .practiceOpen {
+    top: calc(100% + 80px);
+  }
+}
+dialog.practice[open] {
+  width: 100dvw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  display: block;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  overflow: hidden;
+  border-radius: 0;
+  color: white;
+  animation: none;
+  background: #10141b;
+  --inset: clamp(28px, 5.5vw, 128px);
+  --orange: #ff6b31;
+}
+.practice::backdrop {
+  background: #10141b;
+}
+.practiceRoad,
+.practiceRoad canvas,
+.practiceRoad:after,
+.ridingTest {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.practiceRoad {
+  left: auto;
+  width: 72%;
+  background: linear-gradient(#32425c, #1b283b 50%, #10141b 50%);
+}
+.practiceRoad:after {
+  content: "";
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, #10141b 1%, #10141bd1 12%, transparent 34%),
+    linear-gradient(#1a253477, transparent 20%, transparent 74%, #0c101725);
+}
+.practice[data-live="true"] .practiceRoad {
+  width: 100%;
+}
+.practice[data-live="true"] .practiceRoad:after {
+  background: linear-gradient(#10141ba8, transparent 26%, transparent 89%, #070b12aa);
+}
+.practiceStatic {
+  position: absolute;
+  bottom: 20%;
+  width: 100%;
+  text-align: center;
+  color: #dde2ea;
+}
+.practiceTitle,
+.leavePractice {
+  position: absolute;
+  top: max(28px, env(safe-area-inset-top));
+  height: 44px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+}
+.practiceTitle {
+  left: var(--inset);
+  font:
+    800 24px Manrope,
+    sans-serif;
+  letter-spacing: -0.055em;
+  gap: 9px;
+  text-shadow: 0 2px 15px #0004;
+}
+.practiceTitle img {
+  width: 32px;
+}
+.practiceTitle span {
+  font:
+    540 14px Inter,
+    sans-serif;
+  letter-spacing: -0.015em;
+  margin-left: 9px;
+  padding-left: 18px;
+  border-left: 1px solid #ffffff68;
+}
+.leavePractice {
+  right: 36px;
+  width: 44px;
+  height: 44px;
+  background: #11161bd9;
+  box-shadow: inset 0 0 0 1px #fff3;
+  border-radius: 50%;
+}
+.leavePractice svg {
+  width: 21px;
+  height: 21px;
+}
+.leavePractice:hover {
+  background: #313946;
+}
+.practiceSheet {
+  position: absolute;
+  top: 92px;
+  left: 0;
+  bottom: 0;
+  width: 46%;
+  padding: 24px 0 48px var(--inset);
+  display: flex;
+  align-items: safe center;
+  overflow: auto;
+}
+.practiceText {
+  width: min(30vw, 430px);
+  text-wrap: pretty;
+}
+.practiceTag {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  line-height: 20px;
+  font-size: 13px;
+  font-weight: 610;
+  color: #ffc7a9;
+}
+.practiceTag svg {
+  color: var(--orange);
+}
+.practiceTag i {
+  border-radius: 100%;
+  background: currentColor;
+  width: 3px;
+  height: 3px;
+  opacity: 0.75;
+}
+.practice h2 {
+  color: white;
+  font:
+    740 clamp(38px, 4.13vw, 76px) / 1.07 Manrope,
+    sans-serif;
+  letter-spacing: -0.059em;
+  margin: 23px 0;
+}
+.practice h2 span {
+  color: var(--orange);
+  font-style: normal;
+}
+.practice p {
+  font:
+    435 clamp(15px, 1.11vw, 19px) / 1.6 Inter,
+    sans-serif;
+  letter-spacing: -0.018em;
+  color: #c5cdd8;
+  margin: 0 0 27px;
+}
+.practice p strong,
+.practice p b {
+  color: white;
+}
+.practiceChoices,
+.practiceActions {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 6px;
+}
+.practiceChoices {
+  padding: 5px;
+  border-radius: 15px;
+  margin: 10px 0 0;
+  min-inline-size: 0;
+  background: #242931;
+  border: 1px solid #fff1;
+}
+.practiceChoices button {
+  flex: 1 1 0;
+  height: 42px;
+  border-radius: 10px;
+  color: #dce1e8;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.practiceChoices button[aria-pressed="true"] {
+  background: #faf9f5;
+  color: #17191c;
+  box-shadow: 0 2px 6px #0003;
+  font-weight: 720;
+}
+.practiceChoices button[aria-pressed="false"]:hover,
+.practiceActions .settings:hover {
+  background: #ffffff17;
+}
+.practiceActions {
+  margin-top: 24px;
+  gap: 10px;
+}
+.practiceActions button {
+  height: 55px;
+  flex: 1 1 0;
+  border-radius: 15px;
+  font-size: 15px;
+  font-weight: 680;
+}
+.practiceActions .beginRun {
+  background: var(--orange);
+  color: #111319;
+  gap: 15px;
+}
+.practiceActions .beginRun:hover {
+  background: #ff8b58;
+}
+.practiceActions .settings {
+  background: #262c37;
+}
+.practice small {
+  margin-top: 17px;
+  color: #a5afbf;
+  line-height: 1.5;
+  font-size: 13px;
+}
+.practiceSheet[data-result="true"] h2 {
+  font-size: clamp(35px, 3.5vw, 68px);
+}
+.practiceSheet[data-result="true"] p {
+  font-size: 15px;
+  margin-bottom: 15px;
+}
+.runPlot {
+  position: relative;
+  font-variant-numeric: tabular-nums;
+  margin: 24px 0 0;
+  padding: 20px 0 0;
+  border-top: 1px solid #ffffff21;
+}
+.runPlot > span {
+  position: absolute;
+  top: 11px;
+  translate: -50% 0;
+  color: #dce3ee;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.runPlot > div {
+  margin-top: 18px;
+  font-size: 13px;
+}
+.runPlot strong {
+  float: right;
+}
+.runTrack {
+  display: flex;
+  position: relative;
+  background: #fff2;
+  height: 13px;
+  border-radius: 4px;
+  margin-top: 9px;
+}
+.runTrack i:first-child {
+  background: #ffae69;
+  border-radius: 4px 0 0 4px;
+}
+.runTrack i:nth-child(2) {
+  background: #8dbbfc;
+  border-radius: 0 4px 4px 0;
+}
+.runTrack i:last-child {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  background: white;
+}
+.runKey {
+  display: flex;
+  gap: 18px;
+  font-size: 12px;
+  color: #c8d2e0;
+  margin: 20px 0 23px;
+}
+.runKey span:before {
+  content: "";
+  display: inline-block;
+  vertical-align: 1px;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  margin-right: 7px;
+  background: #ffae69;
+}
+.runKey span + span:before {
+  background: #8dbbfc;
+}
+.cue,
+.brakePad {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  box-shadow:
+    0 6px 32px #13162133,
+    0 0 0 1px #ffffff38;
+}
+.cue {
+  top: 13%;
+  background: #161a22ed;
+  backdrop-filter: blur(12px);
+  padding: 19px 26px;
+  gap: 16px;
+  border-radius: 22px;
+  white-space: nowrap;
+}
+.cue svg {
+  width: 32px;
+  height: 32px;
+}
+.cue strong,
+.cue span {
+  display: block;
+}
+.cue strong {
+  font:
+    800 26px / 1.1 Manrope,
+    sans-serif;
+  letter-spacing: -0.047em;
+}
+.cue span {
+  font-size: 14px;
+  font-weight: 530;
+  margin-top: 6px;
+}
+.ridingTest[data-phase="cue"] .cue,
+.ridingTest[data-phase="cue"] .brakePad {
+  background: #bd291c;
+  color: white;
+}
+.brakePad {
+  bottom: calc(30px + env(safe-area-inset-bottom));
+  background: #fafaf5;
+  height: 72px;
+  min-width: 238px;
+  color: #14171d;
+  border-radius: 40px;
+  font:
+    780 24px Manrope,
+    sans-serif;
+  gap: 18px;
+  touch-action: manipulation;
+  user-select: none;
+}
+.brakePad:disabled {
+  opacity: 1;
+}
+.brakePad kbd {
+  border: 1px solid currentColor;
+  border-bottom-width: 3px;
+  padding: 4px 8px;
+  font:
+    600 13px Inter,
+    sans-serif;
+  border-radius: 6px;
+}
+@media (min-width: 881px) and (max-height: 770px) {
+  .practiceTitle,
+  .leavePractice {
+    top: 15px;
+  }
+  .practiceSheet {
+    top: 64px;
+    padding-block: 10px 28px;
+  }
+  .practice h2 {
+    margin: 14px 0;
+    font-size: clamp(33px, 3.45vw, 52px);
+  }
+  .practiceActions {
+    margin-top: 17px;
+  }
+  .practice p {
+    margin-bottom: 16px;
+  }
+}
+@media (max-width: 1070px) and (min-width: 881px) {
+  .practiceText {
+    width: 35vw;
+  }
+  .practiceRoad {
+    width: 65%;
+  }
+}
+@media (max-width: 880px) {
+  dialog.practice[open] {
+    --inset: 22px;
+    overflow-y: auto;
+  }
+  .practiceTitle {
+    font-size: 20px;
+  }
+  .practiceTitle img {
+    width: 26px;
+  }
+  .practiceTitle span {
+    font-size: 12px;
+    margin-left: 3px;
+    padding-left: 12px;
+  }
+  .practiceTitle,
+  .leavePractice {
+    top: max(10px, env(safe-area-inset-top));
+    height: 40px;
+  }
+  .leavePractice {
+    width: 40px;
+    right: 16px;
+  }
+  .practiceRoad {
+    position: relative;
+    width: 100%;
+    height: clamp(222px, 41dvh, 490px);
+  }
+  .practice[data-live="true"] .practiceRoad {
+    height: 100%;
+  }
+  .practiceRoad:after {
+    background: linear-gradient(#0c0e18d1, transparent 35%, transparent 82%, #10141b);
+  }
+  .practiceSheet {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    overflow: visible;
+    padding: 12px var(--inset) calc(22px + env(safe-area-inset-bottom));
+  }
+  .practiceText {
+    margin: auto;
+    width: min(100%, 480px);
+  }
+  .practice h2,
+  .practiceSheet[data-result="true"] h2 {
+    font-size: clamp(27px, 7.3vw, 39px);
+    margin: 13px 0;
+  }
+  .practice h2 br {
+    display: none;
+  }
+  .practice p,
+  .practiceSheet[data-result="true"] p {
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 17px;
+  }
+  .practiceChoices button {
+    height: 39px;
+    font-size: 13px;
+  }
+  .practiceActions {
+    margin-top: 18px;
+  }
+  .practiceActions button {
+    height: 48px;
+    font-size: 14px;
+  }
+  .practice small {
+    font-size: 12px;
+    margin-top: 12px;
+  }
+  .practice:has(.practiceSheet[data-result="true"]) .practiceRoad {
+    height: clamp(138px, 26dvh, 268px);
+  }
+  .runPlot {
+    margin-top: 14px;
+    padding-top: 15px;
+  }
+  .runKey {
+    margin: 13px 0 17px;
+  }
+  .cue {
+    top: max(63px, 14%);
+    padding: 13px 20px;
+    gap: 12px;
+    border-radius: 17px;
+  }
+  .cue strong {
+    font-size: 21px;
+  }
+  .cue span {
+    font-size: 13px;
+  }
+  .cue svg {
+    width: 25px;
+  }
+  .brakePad {
+    font-size: 20px;
+    height: 65px;
+    min-width: 210px;
+  }
+}
+@media (max-height: 720px) and (max-width: 880px) {
+  .practiceRoad {
+    height: 34dvh;
+  }
+  .practiceSheet {
+    padding-top: 7px;
+  }
+  .practiceChoices {
+    margin-top: 6px;
+    padding: 3px;
+  }
+  .practice h2 {
+    margin: 9px 0;
+  }
+  .practiceActions {
+    margin-top: 10px;
+  }
+}
+@media (pointer: coarse) {
+  .brakePad kbd {
+    display: none;
+  }
+}
