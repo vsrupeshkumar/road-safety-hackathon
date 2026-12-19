@@ -194,13 +194,13 @@
       "live": {
         "n": 24000,
         "positive": 10000,
-        "issued": 9772,
-        "correct": 9726,
-        "emptyCorrect": 13976,
-        "precision": 99.53,
-        "recall": 97.26,
-        "f1": 98.38,
-        "accuracy": 98.76
+        "issued": 9835,
+        "correct": 9800,
+        "emptyCorrect": 13979,
+        "precision": 99.64,
+        "recall": 98,
+        "f1": 98.82,
+        "accuracy": 99.08
       }
     },
     "noisy": {
@@ -295,13 +295,13 @@
       "live": {
         "n": 4000,
         "positive": 2000,
-        "issued": 1848,
-        "correct": 1834,
-        "emptyCorrect": 1994,
-        "precision": 99.24,
-        "recall": 91.7,
-        "f1": 95.32,
-        "accuracy": 95.7
+        "issued": 1908,
+        "correct": 1908,
+        "emptyCorrect": 2000,
+        "precision": 100,
+        "recall": 95.4,
+        "f1": 97.65,
+        "accuracy": 97.7
       }
     },
     "spike": {
@@ -598,13 +598,13 @@
       "live": {
         "n": 4000,
         "positive": 0,
-        "issued": 2,
+        "issued": 5,
         "correct": 0,
-        "emptyCorrect": 3998,
+        "emptyCorrect": 3995,
         "precision": 0,
         "recall": null,
         "f1": 0,
-        "accuracy": 99.95
+        "accuracy": 99.88
       }
     },
     "turn": {
@@ -912,9 +912,9 @@
         },
         "live": {
           "n": 7531,
-          "forward": 5157,
-          "reverse": 1,
-          "unknown": 2373
+          "forward": 5264,
+          "reverse": 4,
+          "unknown": 2263
         }
       },
       "moving": {
@@ -950,17 +950,17 @@
         },
         "live": {
           "n": 4650,
-          "forward": 4601,
-          "reverse": 0,
-          "unknown": 49
+          "forward": 4611,
+          "reverse": 2,
+          "unknown": 37
         }
       }
     }
   ],
   "timing": {
     "n": 24000,
-    "sum": 11221,
-    "medianUs": 3.2850000000053114,
-    "p95Us": 6.980999999996129
+    "sum": 11284,
+    "medianUs": 3.525999999965279,
+    "p95Us": 12.126999999964028
   }
 }

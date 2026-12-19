@@ -192,13 +192,13 @@
     "live": {
       "n": 144000,
       "positive": 60000,
-      "correct": 58307,
-      "issued": 58558,
-      "emptyCorrect": 83873,
-      "precision": 99.57,
-      "recall": 97.18,
-      "f1": 98.36,
-      "accuracy": 98.74
+      "correct": 58832,
+      "issued": 59013,
+      "emptyCorrect": 83889,
+      "precision": 99.69,
+      "recall": 98.05,
+      "f1": 98.87,
+      "accuracy": 99.11
     }
   },
   "noisy": {
@@ -293,13 +293,13 @@
     "live": {
       "n": 24000,
       "positive": 12000,
-      "correct": 10981,
-      "issued": 11079,
-      "emptyCorrect": 11956,
-      "precision": 99.12,
-      "recall": 91.51,
-      "f1": 95.16,
-      "accuracy": 95.57
+      "correct": 11505,
+      "issued": 11505,
+      "emptyCorrect": 12000,
+      "precision": 100.0,
+      "recall": 95.88,
+      "f1": 97.89,
+      "accuracy": 97.94
     }
   },
   "spike": {
@@ -597,12 +597,12 @@
       "n": 24000,
       "positive": 0,
       "correct": 0,
-      "issued": 12,
-      "emptyCorrect": 23988,
+      "issued": 40,
+      "emptyCorrect": 23960,
       "precision": 0.0,
       "recall": null,
       "f1": 0.0,
-      "accuracy": 99.95
+      "accuracy": 99.83
     }
   },
   "turn": {
@@ -697,12 +697,12 @@
     "live": {
       "n": 24000,
       "positive": 12000,
-      "correct": 11458,
-      "issued": 11592,
+      "correct": 11459,
+      "issued": 11593,
       "emptyCorrect": 11934,
       "precision": 98.84,
-      "recall": 95.48,
-      "f1": 97.13,
+      "recall": 95.49,
+      "f1": 97.14,
       "accuracy": 97.47
     }
   }

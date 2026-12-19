@@ -1,0 +1,56 @@
+[
+  {
+    "seed": 993847,
+    "accuracy": 10,
+    "trialsPerCondition": 5000,
+    "falseMotion": 68,
+    "correctMotion": 4967,
+    "falseMotionAfterGap": 4,
+    "correctMotionAfterGap": 5000
+  },
+  {
+    "seed": 993847,
+    "accuracy": 25,
+    "trialsPerCondition": 5000,
+    "falseMotion": 237,
+    "correctMotion": 4961,
+    "falseMotionAfterGap": 35,
+    "correctMotionAfterGap": 4919
+  },
+  {
+    "seed": 993847,
+    "accuracy": 32,
+    "trialsPerCondition": 5000,
+    "falseMotion": 241,
+    "correctMotion": 4821,
+    "falseMotionAfterGap": 31,
+    "correctMotionAfterGap": 4834
+  },
+  {
+    "seed": 20270109,
+    "accuracy": 10,
+    "trialsPerCondition": 5000,
+    "falseMotion": 70,
+    "correctMotion": 4961,
+    "falseMotionAfterGap": 2,
+    "correctMotionAfterGap": 4999
+  },
+  {
+    "seed": 20270109,
+    "accuracy": 25,
+    "trialsPerCondition": 5000,
+    "falseMotion": 214,
+    "correctMotion": 4951,
+    "falseMotionAfterGap": 19,
+    "correctMotionAfterGap": 4946
+  },
+  {
+    "seed": 20270109,
+    "accuracy": 32,
+    "trialsPerCondition": 5000,
+    "falseMotion": 233,
+    "correctMotion": 4818,
+    "falseMotionAfterGap": 23,
+    "correctMotionAfterGap": 4827
+  }
+]

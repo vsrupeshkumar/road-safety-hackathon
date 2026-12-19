@@ -1,4 +1,4 @@
-import { approach, heading, record, gapMs, recoveryMs, type Reading } from './approach.ts'
+import { prioritize, record, gapMs, recoveryMs, type Reading } from './approach.ts'
 import { packVote, readVote, voteFresh, type Vote } from './transfer.ts'
 import { useEffect, useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
@@ -328,10 +328,10 @@ export function Live({
             : !onRoad
               ? 'Outside the NH 16 pilot corridor. Group reports are disabled.'
               : `${sector(onRoad.m)} · ${range(onRoad.m)} from Baramunda`)
-  const dir = heading(track, Date.now())
   const warning =
-    !interrupted && onRoad && coords && approach(spots, onRoad.m, coords.accuracy, dir)
-  const closest = warning && (warning.ahead ?? warning.nearby)
+    !interrupted && onRoad && coords ? prioritize(spots, track, Date.now()) : undefined
+  const dir = warning?.dir
+  const closest = warning?.ahead ?? warning?.nearby
   const close = () => {
     show('')
     select(undefined)
@@ -388,8 +388,8 @@ export function Live({
                   <b>
                     {closest.kind} ·{' '}
                     {warning.ahead
-                      ? `About ${Math.round(Math.abs(closest.m - onRoad.m) / 10) * 10} m ahead`
-                      : Math.abs(closest.m - onRoad.m) <= warning.margin
+                      ? `About ${Math.round(Math.abs(closest.m - warning.m) / 10) * 10} m ahead`
+                      : Math.abs(closest.m - warning.m) <= warning.margin
                         ? 'In your area'
                         : 'Within 500 m'}
                   </b>

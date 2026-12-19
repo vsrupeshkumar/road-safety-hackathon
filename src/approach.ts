@@ -84,21 +84,118 @@ function turn(track: Reading[]): Direction | undefined {
   if (departure > error * 0.4 && (pivot.m - end.m) * sign > 0) return 0
 }
 
-// A returning fix must independently support motion. No prediction during
-// the gap. Contradictory or small displacements require more observations.
+// Evaluate the gap only once a fresh point arrives. Under steady motion,
+// use the measured scatter of the last few fixes to refine the old anchor.
+// A return close to the old position after a fast approach may be a stop.
 function recover(before: Reading[], after: Reading[]): Direction {
   const last = before[before.length - 1]
   const p = after[after.length - 1]
   if (before.length < 2 || after[0].t - last.t > recoveryMs) return 0
+  const elapsed = (p.t - last.t) / 1000
   const d = p.m - last.m
-  const distance = Math.max(15, p.accuracy + last.accuracy, (p.t - last.t) * 0.002)
-  if (Math.abs(d) < distance) return 0
   const sign = d > 0 ? 1 : -1
   const start = before[0]
-  if ((last.m - start.m) * sign < -Math.max(6, start.accuracy)) return 0
-  if ((p.m - after[0].m) * sign < -p.accuracy) return 0
+  if (
+    (last.m - start.m) * sign < -Math.max(6, start.accuracy) ||
+    (p.m - after[0].m) * sign < -p.accuracy
+  )
+    return 0
+  if (before.length < 4 || last.t - start.t < 3000) {
+    return Math.abs(d) >= Math.max(15, p.accuracy + last.accuracy, elapsed * 2) ? sign : 0
+  }
+  const speed = medianSlope(before)
+  const estimates = before.map((q) => q.m + (speed * (last.t - q.t)) / 1000).sort((a, b) => a - b)
+  const anchor = estimates[Math.floor(estimates.length / 2)]
+  const residuals = estimates.map((x) => Math.abs(x - anchor)).sort((a, b) => a - b)
+  const scatter = 1.4826 * residuals[Math.floor(estimates.length / 2)]
+  const travel = (p.m - anchor) * sign
+  const prior = speed * sign
+  // Stable relative positions can be more precise than absolute location.
+  // Never discount a drop in reported quality on the new point.
+  const reported = Math.max(p.accuracy, last.accuracy)
+  const radius =
+    p.accuracy > last.accuracy || reported > 30 || scatter > reported / 4
+      ? reported
+      : Math.min(reported, Math.max(10, reported * 0.5, 3 * scatter))
+  // Even slow travel can be unambiguous on a low-scatter trace. A single
+  // conflicting fix after an outage cannot establish a reversal.
+  const inboundDistance = (prior * (last.t - start.t)) / 1000
+  if (prior < -1.5 || inboundDistance < -Math.max(4, 3 * scatter)) return 0
+  // A noisy last point can obscure travel during an outage. Test the
+  // slope across both sides of the gap, with a higher confidence threshold.
+  // Require agreement with the inbound slope and displacement from both
+  // the last observed position and its fitted anchor. An explicit stop clears history in record().
+  const distance = before.reduce(
+    (total, q, i) => (i ? total + Math.abs(q.m - before[i - 1].m) : 0),
+    0,
+  )
+  const excess = distance - Math.abs(last.m - start.m)
+  if (reported <= 40 && (scatter > 3 || excess > reported) && before.length >= 6) {
+    const fitted = fitMotion([...before, ...after])
+    if (fitted.speed * sign < Math.max(2, 2.8 * fitted.se) || prior < 1) return 0
+    return Math.abs(d) >= elapsed && travel > Math.max(0.35 * reported, 0.3 * prior * elapsed)
+      ? sign
+      : 0
+  }
+  // A scattered, nearly stationary anchor gives little support to a single
+  // apparent leap. Its coordinates alone cannot confirm a restart.
+  if (scatter > 5 && prior * elapsed < reported && Math.abs(d) < 2 * reported) return 0
+  // A large displacement must clear both the last fix and the fitted anchor.
+  if (
+    Math.abs(d) >= Math.max(20, radius, elapsed * 2) &&
+    travel > Math.max(radius * 0.65, scatter * 1.8)
+  )
+    return sign
+  const stable = Math.max(...before.map((q) => q.m)) - Math.min(...before.map((q) => q.m)) <= 2
+  const floor = stable
+    ? Math.max(5, 0.6 * radius, elapsed * 0.85)
+    : Math.max(8, elapsed * 1.2, 0.85 * radius, scatter * 2.5)
+  if (Math.abs(d) < floor || travel < floor || travel < prior * elapsed * 0.55) return 0
   return sign
 }
+
+// Call only with several seconds of strictly increasing observations.
+function fitMotion(track: Reading[]) {
+  const n = track.length
+  const end = track[n - 1]
+  const span = end.t - track[0].t
+  const meanT = track.reduce((sum, q) => sum + (q.t - end.t) / 1000, 0) / n
+  const meanM = track.reduce((sum, q) => sum + q.m, 0) / n
+  const times = track.map((q) => (q.t - end.t) / 1000 - meanT)
+  const xx = times.reduce((sum, x) => sum + x * x, 0)
+  const speed = times.reduce((sum, x, i) => sum + x * (track[i].m - meanM), 0) / xx
+  const sumSquares = track.reduce((sum, q, i) => sum + (q.m - meanM - speed * times[i]) ** 2, 0)
+  const radius = Math.max(...track.map((q) => q.accuracy))
+  const measured = Math.sqrt(sumSquares / (n - 2))
+  const sigma = Math.hypot(radius / 2, measured) / Math.SQRT2
+  const se = (sigma / Math.sqrt(xx)) * Math.sqrt(Math.max(1, n / (1 + span / 1000)))
+  return { speed, se, meanM, meanT, radius, measured }
+}
+
+// When fixes are noisy, a short baseline can point the wrong way.
+// Fit all available positions and test the estimated velocity against
+// both residual noise and the receiver's reported uncertainty.
+function trend(track: Reading[]): { dir: Direction; m: number } | undefined {
+  const end = track[track.length - 1]
+  const span = end.t - track[0].t
+  const uncertain = { dir: 0 as const, m: end.m }
+  const n = track.length
+  if (n < 7 || span < 6000 || end.accuracy <= 20 || end.accuracy > 40) return
+  const { speed, se, meanM, meanT, radius, measured } = fitMotion(track)
+  if (measured < radius * 0.22) return
+  if (Math.abs(speed) < Math.max(1.8, 2.05 * se)) return uncertain
+  const sign = speed > 0 ? 1 : -1
+  const recent = track.filter((q) => end.t - q.t <= 3000)
+  const range = recent.map((q) => q.m)
+  if (Math.max(...range) - Math.min(...range) < 3) return uncertain
+  if ((end.m - recent[0].m) * sign < -radius) return uncertain
+  // Anchor the fitted endpoint to the latest fix. A correction cannot
+  // exceed half the reported radius. This affects local ranking only.
+  const correction = 0.75 * (meanM - speed * meanT - end.m)
+  const bound = end.accuracy / 2
+  return { dir: sign, m: end.m + Math.min(bound, Math.max(-bound, correction)) }
+}
+
 // Pick up a departure from a stop without waiting for the old plateau
 // to leave the slope window. Require successive consistent increments.
 function departure(track: Reading[]): Direction {
@@ -113,8 +210,8 @@ function departure(track: Reading[]): Direction {
     const baseline = track.filter((q) => q.t <= start.t && start.t - q.t <= 3000).map((q) => q.m)
     const steady = baseline.length >= 3 && Math.max(...baseline) - Math.min(...baseline) < 1.5
     const minTravel = steady
-      ? Math.max(2.5, end.accuracy * 0.25, dt * 0.0012)
-      : Math.max(4, end.accuracy * 0.4, dt * 0.0017)
+      ? Math.max(2.5, Math.min(3, end.accuracy * 0.25), dt * 0.0012)
+      : Math.max(4, Math.min(6, end.accuracy * 0.4), dt * 0.0017)
     if (dt < 2000 || Math.abs(dx) < minTravel) continue
     const mean = Math.abs(dx) / dt
     const consistent = tail.slice(i + 1).every((q, k) => {
@@ -131,17 +228,77 @@ function departure(track: Reading[]): Direction {
   }
   return 0
 }
-export function heading(track: Reading[], now: number): Direction {
+// A slow or interrupted approach may not support a fitted turn. Once
+// movement is visible on the other side of an extremum, require several
+// independent steps away from it. A lone spike is not a new direction.
+function exitTrend(track: Reading[]): Direction {
+  const last = track[track.length - 1]
+  if (last.accuracy > 20 || track.length < 5) return 0
+  const recent = track.filter((p) => last.t - p.t <= 5000)
+  if (recent.length < 3) return 0
+  for (const sign of [1, -1] as const) {
+    let at = 0
+    for (let j = 1; j < recent.length; j++) {
+      if ((recent[j].m - recent[at].m) * sign < 0) at = j
+    }
+    const pivot = recent[at]
+    const span = (last.t - pivot.t) / 1000
+    const travel = (last.m - pivot.m) * sign
+    const scale = Math.max(8, last.accuracy, pivot.accuracy)
+    if (span < 1.8 || travel < Math.max(scale, span * 2.4)) continue
+    const index = track.indexOf(pivot)
+    if (index < 3 || pivot.t - track[0].t < 2500) continue
+    const entry = Math.max(...track.slice(0, index).map((q) => (q.m - pivot.m) * sign))
+    // A single excursion within the receiver's uncertainty can look like
+    // a round trip. Require sustained motion on both sides of the apex.
+    if (entry < scale || entry + travel < 2.5 * scale) continue
+    let jitter = 0,
+      inboundSteps = 0
+    for (let j = 1; j <= index; j++) {
+      const step = (track[j].m - track[j - 1].m) * sign
+      if (step < -1) inboundSteps++
+      jitter += Math.max(0, step)
+    }
+    if (inboundSteps < 2 || jitter > 0.35 * entry) continue
+    let progress = 0,
+      back = 0,
+      largest = 0
+    for (let j = at + 1; j < recent.length; j++) {
+      const step = (recent[j].m - recent[j - 1].m) * sign
+      if (step > 1) progress++
+      if (step < 0) back -= step
+      largest = Math.max(largest, step)
+    }
+    const against = (last.m - recent[recent.length - 2].m) * sign
+    if (progress >= 2 && travel - largest > 1.8 && back <= travel * 0.15 && against > 0.5)
+      return sign
+  }
+  return 0
+}
+
+function fresh(end: Reading | undefined, now: number) {
+  return !!end && Number.isFinite(now) && now - end.t <= gapMs && end.t - now <= 3000
+}
+export function estimate(track: Reading[], now: number): { dir: Direction; m: number } {
   const end = track.at(-1)
-  if (!end || !Number.isFinite(now) || now - end.t > gapMs || end.t - now > 3000 || stationary(end))
-    return 0
+  const m = end?.m ?? 0
+  if (!end || !fresh(end, now) || stationary(end)) return { dir: 0, m }
   const breakAt = track.findLastIndex((q, i) => i > 0 && q.t - track[i - 1].t > gapMs)
   if (breakAt > 0) {
     const after = track.slice(breakAt)
     if (after.length < 3 || end.t - after[0].t < 2000)
-      return recover(track.slice(0, breakAt), after)
+      return { dir: recover(track.slice(0, breakAt), after), m }
     track = after
   }
+  return trend(track) ?? { dir: motion(track), m }
+}
+
+export function heading(track: Reading[], now: number): Direction {
+  return estimate(track, now).dir
+}
+
+function motion(track: Reading[]): Direction {
+  const end = track[track.length - 1]
   const span = end.t - track[0].t
   if (track.length < 3 || span < 2000) return 0
   // When speed is unavailable, two nearly flat, slowing intervals
@@ -159,6 +316,8 @@ export function heading(track: Reading[], now: number): Direction {
   if (reversed !== undefined) return reversed
   const leaving = departure(track)
   if (leaving) return leaving
+  const exit = exitTrend(track)
+  if (exit) return exit
   const rate = medianSlope(track)
   if (!Number.isFinite(rate) || Math.abs(rate) < 1.5) return 0
   const sign = rate > 0 ? 1 : -1
@@ -222,4 +381,12 @@ export function approach<T extends Report>(
     }
   }
   return { ahead, nearby, margin }
+}
+
+// Only the estimate sees the GPS history. Report geometry and margins
+// stay the same for the replay and the phone.
+export function prioritize<T extends Report>(spots: T[], track: Reading[], now: number) {
+  const end = track.at(-1)
+  const { dir, m } = estimate(track, now)
+  return { ...approach(fresh(end, now) ? spots : [], m, end?.accuracy ?? 0, dir), dir, m }
 }

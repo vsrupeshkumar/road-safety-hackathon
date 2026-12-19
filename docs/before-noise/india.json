@@ -1,0 +1,2333 @@
+{
+  "initial": {
+    "timed": 50000,
+    "inside": 14298,
+    "duplicates": 113,
+    "segments": 143,
+    "samples": 14185,
+    "assumptions": [
+      {
+        "previous": {
+          "accuracy": 5,
+          "skip": {
+            "future": 2371,
+            "ambiguous": 1212
+          },
+          "all": {
+            "n": 10602,
+            "positive": 7800,
+            "correct": 7455,
+            "issued": 7570,
+            "emptyCorrect": 2694,
+            "wrongWay": 11,
+            "precision": 98.48,
+            "recall": 95.58,
+            "f1": 97.01,
+            "accuracy": 95.73
+          },
+          "forward": {
+            "n": 2696,
+            "positive": 2631,
+            "correct": 2484,
+            "issued": 2484,
+            "emptyCorrect": 65,
+            "wrongWay": 2,
+            "precision": 100,
+            "recall": 94.41,
+            "f1": 97.13,
+            "accuracy": 94.55
+          },
+          "reverse": {
+            "n": 5314,
+            "positive": 5169,
+            "correct": 4971,
+            "issued": 4980,
+            "emptyCorrect": 143,
+            "wrongWay": 9,
+            "precision": 99.82,
+            "recall": 96.17,
+            "f1": 97.96,
+            "accuracy": 96.24
+          },
+          "stationary": {
+            "n": 2592,
+            "positive": 0,
+            "correct": 0,
+            "issued": 106,
+            "emptyCorrect": 2486,
+            "wrongWay": 0,
+            "precision": 0,
+            "recall": null,
+            "f1": 0,
+            "accuracy": 95.91
+          },
+          "masked": {
+            "n": 8560,
+            "positive": 6172,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 2388,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 27.9
+          },
+          "natural": {
+            "n": 10,
+            "positive": 6,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 4,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 40
+          },
+          "cold": {
+            "n": 100,
+            "positive": 73,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 27,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 27
+          },
+          "reversal": {
+            "n": 6,
+            "positive": 6,
+            "correct": 0,
+            "issued": 5,
+            "emptyCorrect": 0,
+            "wrongWay": 5,
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 0
+          },
+          "cruising": {
+            "n": 6558,
+            "positive": 6404,
+            "correct": 6381,
+            "issued": 6382,
+            "emptyCorrect": 153,
+            "wrongWay": 1,
+            "precision": 99.98,
+            "recall": 99.64,
+            "f1": 99.81,
+            "accuracy": 99.63
+          },
+          "postChange": {
+            "n": 1,
+            "positive": 1,
+            "correct": 0,
+            "issued": 1,
+            "emptyCorrect": 0,
+            "wrongWay": 1,
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 0
+          }
+        },
+        "live": {
+          "accuracy": 5,
+          "skip": {
+            "future": 2371,
+            "ambiguous": 1212
+          },
+          "all": {
+            "n": 10602,
+            "positive": 7800,
+            "correct": 7510,
+            "issued": 7574,
+            "emptyCorrect": 2749,
+            "wrongWay": 15,
+            "precision": 99.16,
+            "recall": 96.28,
+            "f1": 97.7,
+            "accuracy": 96.76
+          },
+          "forward": {
+            "n": 2696,
+            "positive": 2631,
+            "correct": 2508,
+            "issued": 2511,
+            "emptyCorrect": 65,
+            "wrongWay": 4,
+            "precision": 99.88,
+            "recall": 95.32,
+            "f1": 97.55,
+            "accuracy": 95.44
+          },
+          "reverse": {
+            "n": 5314,
+            "positive": 5169,
+            "correct": 5002,
+            "issued": 5013,
+            "emptyCorrect": 142,
+            "wrongWay": 11,
+            "precision": 99.78,
+            "recall": 96.77,
+            "f1": 98.25,
+            "accuracy": 96.8
+          },
+          "stationary": {
+            "n": 2592,
+            "positive": 0,
+            "correct": 0,
+            "issued": 50,
+            "emptyCorrect": 2542,
+            "wrongWay": 0,
+            "precision": 0,
+            "recall": null,
+            "f1": 0,
+            "accuracy": 98.07
+          },
+          "masked": {
+            "n": 8560,
+            "positive": 6172,
+            "correct": 5975,
+            "issued": 6059,
+            "emptyCorrect": 2309,
+            "wrongWay": 5,
+            "precision": 98.61,
+            "recall": 96.81,
+            "f1": 97.7,
+            "accuracy": 96.78
+          },
+          "natural": {
+            "n": 10,
+            "positive": 6,
+            "correct": 5,
+            "issued": 5,
+            "emptyCorrect": 4,
+            "wrongWay": 0,
+            "precision": 100,
+            "recall": 83.33,
+            "f1": 90.91,
+            "accuracy": 90
+          },
+          "cold": {
+            "n": 100,
+            "positive": 73,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 27,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 27
+          },
+          "reversal": {
+            "n": 6,
+            "positive": 6,
+            "correct": 0,
+            "issued": 5,
+            "emptyCorrect": 0,
+            "wrongWay": 5,
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 0
+          },
+          "cruising": {
+            "n": 6558,
+            "positive": 6404,
+            "correct": 6374,
+            "issued": 6375,
+            "emptyCorrect": 153,
+            "wrongWay": 1,
+            "precision": 99.98,
+            "recall": 99.53,
+            "f1": 99.76,
+            "accuracy": 99.53
+          },
+          "postChange": {
+            "n": 1,
+            "positive": 1,
+            "correct": 0,
+            "issued": 1,
+            "emptyCorrect": 0,
+            "wrongWay": 1,
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 0
+          }
+        }
+      },
+      {
+        "previous": {
+          "accuracy": 10,
+          "skip": {
+            "future": 2371,
+            "ambiguous": 1212
+          },
+          "all": {
+            "n": 10602,
+            "positive": 7800,
+            "correct": 7325,
+            "issued": 7383,
+            "emptyCorrect": 2749,
+            "wrongWay": 5,
+            "precision": 99.21,
+            "recall": 93.91,
+            "f1": 96.49,
+            "accuracy": 95.02
+          },
+          "forward": {
+            "n": 2696,
+            "positive": 2631,
+            "correct": 2439,
+            "issued": 2439,
+            "emptyCorrect": 65,
+            "wrongWay": 0,
+            "precision": 100,
+            "recall": 92.7,
+            "f1": 96.21,
+            "accuracy": 92.88
+          },
+          "reverse": {
+            "n": 5314,
+            "positive": 5169,
+            "correct": 4886,
+            "issued": 4891,
+            "emptyCorrect": 145,
+            "wrongWay": 5,
+            "precision": 99.9,
+            "recall": 94.53,
+            "f1": 97.14,
+            "accuracy": 94.67
+          },
+          "stationary": {
+            "n": 2592,
+            "positive": 0,
+            "correct": 0,
+            "issued": 53,
+            "emptyCorrect": 2539,
+            "wrongWay": 0,
+            "precision": 0,
+            "recall": null,
+            "f1": 0,
+            "accuracy": 97.96
+          },
+          "masked": {
+            "n": 8560,
+            "positive": 6172,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 2388,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 27.9
+          },
+          "natural": {
+            "n": 10,
+            "positive": 6,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 4,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 40
+          },
+          "cold": {
+            "n": 100,
+            "positive": 73,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 27,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 27
+          },
+          "reversal": {
+            "n": 6,
+            "positive": 6,
+            "correct": 0,
+            "issued": 5,
+            "emptyCorrect": 0,
+            "wrongWay": 5,
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 0
+          },
+          "cruising": {
+            "n": 6558,
+            "positive": 6404,
+            "correct": 6341,
+            "issued": 6341,
+            "emptyCorrect": 154,
+            "wrongWay": 0,
+            "precision": 100,
+            "recall": 99.02,
+            "f1": 99.51,
+            "accuracy": 99.04
+          },
+          "postChange": {
+            "n": 1,
+            "positive": 1,
+            "correct": 0,
+            "issued": 1,
+            "emptyCorrect": 0,
+            "wrongWay": 1,
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 0
+          }
+        },
+        "live": {
+          "accuracy": 10,
+          "skip": {
+            "future": 2371,
+            "ambiguous": 1212
+          },
+          "all": {
+            "n": 10602,
+            "positive": 7800,
+            "correct": 7511,
+            "issued": 7567,
+            "emptyCorrect": 2758,
+            "wrongWay": 15,
+            "precision": 99.26,
+            "recall": 96.29,
+            "f1": 97.75,
+            "accuracy": 96.86
+          },
+          "forward": {
+            "n": 2696,
+            "positive": 2631,
+            "correct": 2508,
+            "issued": 2511,
+            "emptyCorrect": 65,
+            "wrongWay": 4,
+            "precision": 99.88,
+            "recall": 95.32,
+            "f1": 97.55,
+            "accuracy": 95.44
+          },
+          "reverse": {
+            "n": 5314,
+            "positive": 5169,
+            "correct": 5003,
+            "issued": 5014,
+            "emptyCorrect": 143,
+            "wrongWay": 11,
+            "precision": 99.78,
+            "recall": 96.79,
+            "f1": 98.26,
+            "accuracy": 96.84
+          },
+          "stationary": {
+            "n": 2592,
+            "positive": 0,
+            "correct": 0,
+            "issued": 42,
+            "emptyCorrect": 2550,
+            "wrongWay": 0,
+            "precision": 0,
+            "recall": null,
+            "f1": 0,
+            "accuracy": 98.38
+          },
+          "masked": {
+            "n": 8560,
+            "positive": 6172,
+            "correct": 5899,
+            "issued": 5955,
+            "emptyCorrect": 2337,
+            "wrongWay": 5,
+            "precision": 99.06,
+            "recall": 95.58,
+            "f1": 97.29,
+            "accuracy": 96.21
+          },
+          "natural": {
+            "n": 10,
+            "positive": 6,
+            "correct": 5,
+            "issued": 5,
+            "emptyCorrect": 4,
+            "wrongWay": 0,
+            "precision": 100,
+            "recall": 83.33,
+            "f1": 90.91,
+            "accuracy": 90
+          },
+          "cold": {
+            "n": 100,
+            "positive": 73,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 27,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 27
+          },
+          "reversal": {
+            "n": 6,
+            "positive": 6,
+            "correct": 0,
+            "issued": 5,
+            "emptyCorrect": 0,
+            "wrongWay": 5,
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 0
+          },
+          "cruising": {
+            "n": 6558,
+            "positive": 6404,
+            "correct": 6377,
+            "issued": 6380,
+            "emptyCorrect": 152,
+            "wrongWay": 3,
+            "precision": 99.95,
+            "recall": 99.58,
+            "f1": 99.77,
+            "accuracy": 99.56
+          },
+          "postChange": {
+            "n": 1,
+            "positive": 1,
+            "correct": 0,
+            "issued": 1,
+            "emptyCorrect": 0,
+            "wrongWay": 1,
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 0
+          }
+        }
+      },
+      {
+        "previous": {
+          "accuracy": 25,
+          "skip": {
+            "future": 2371,
+            "ambiguous": 1212
+          },
+          "all": {
+            "n": 10602,
+            "positive": 7800,
+            "correct": 5076,
+            "issued": 5080,
+            "emptyCorrect": 2799,
+            "wrongWay": 1,
+            "precision": 99.92,
+            "recall": 65.08,
+            "f1": 78.82,
+            "accuracy": 74.28
+          },
+          "forward": {
+            "n": 2696,
+            "positive": 2631,
+            "correct": 1338,
+            "issued": 1338,
+            "emptyCorrect": 65,
+            "wrongWay": 0,
+            "precision": 100,
+            "recall": 50.86,
+            "f1": 67.42,
+            "accuracy": 52.04
+          },
+          "reverse": {
+            "n": 5314,
+            "positive": 5169,
+            "correct": 3738,
+            "issued": 3739,
+            "emptyCorrect": 145,
+            "wrongWay": 1,
+            "precision": 99.97,
+            "recall": 72.32,
+            "f1": 83.92,
+            "accuracy": 73.07
+          },
+          "stationary": {
+            "n": 2592,
+            "positive": 0,
+            "correct": 0,
+            "issued": 3,
+            "emptyCorrect": 2589,
+            "wrongWay": 0,
+            "precision": 0,
+            "recall": null,
+            "f1": 0,
+            "accuracy": 99.88
+          },
+          "masked": {
+            "n": 8560,
+            "positive": 6172,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 2388,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 27.9
+          },
+          "natural": {
+            "n": 10,
+            "positive": 6,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 4,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 40
+          },
+          "cold": {
+            "n": 100,
+            "positive": 73,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 27,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 27
+          },
+          "reversal": {
+            "n": 6,
+            "positive": 6,
+            "correct": 0,
+            "issued": 1,
+            "emptyCorrect": 0,
+            "wrongWay": 1,
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 0
+          },
+          "cruising": {
+            "n": 6558,
+            "positive": 6404,
+            "correct": 4644,
+            "issued": 4644,
+            "emptyCorrect": 154,
+            "wrongWay": 0,
+            "precision": 100,
+            "recall": 72.52,
+            "f1": 84.07,
+            "accuracy": 73.16
+          },
+          "postChange": {
+            "n": 1,
+            "positive": 1,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 0,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 0
+          }
+        },
+        "live": {
+          "accuracy": 25,
+          "skip": {
+            "future": 2371,
+            "ambiguous": 1212
+          },
+          "all": {
+            "n": 10602,
+            "positive": 7800,
+            "correct": 7413,
+            "issued": 7443,
+            "emptyCorrect": 2778,
+            "wrongWay": 7,
+            "precision": 99.6,
+            "recall": 95.04,
+            "f1": 97.26,
+            "accuracy": 96.12
+          },
+          "forward": {
+            "n": 2696,
+            "positive": 2631,
+            "correct": 2474,
+            "issued": 2474,
+            "emptyCorrect": 65,
+            "wrongWay": 0,
+            "precision": 100,
+            "recall": 94.03,
+            "f1": 96.92,
+            "accuracy": 94.18
+          },
+          "reverse": {
+            "n": 5314,
+            "positive": 5169,
+            "correct": 4939,
+            "issued": 4946,
+            "emptyCorrect": 144,
+            "wrongWay": 7,
+            "precision": 99.86,
+            "recall": 95.55,
+            "f1": 97.66,
+            "accuracy": 95.65
+          },
+          "stationary": {
+            "n": 2592,
+            "positive": 0,
+            "correct": 0,
+            "issued": 23,
+            "emptyCorrect": 2569,
+            "wrongWay": 0,
+            "precision": 0,
+            "recall": null,
+            "f1": 0,
+            "accuracy": 99.11
+          },
+          "masked": {
+            "n": 8560,
+            "positive": 6172,
+            "correct": 3872,
+            "issued": 3872,
+            "emptyCorrect": 2388,
+            "wrongWay": 0,
+            "precision": 100,
+            "recall": 62.73,
+            "f1": 77.1,
+            "accuracy": 73.13
+          },
+          "natural": {
+            "n": 10,
+            "positive": 6,
+            "correct": 4,
+            "issued": 4,
+            "emptyCorrect": 4,
+            "wrongWay": 0,
+            "precision": 100,
+            "recall": 66.67,
+            "f1": 80,
+            "accuracy": 80
+          },
+          "cold": {
+            "n": 100,
+            "positive": 73,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 27,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 27
+          },
+          "reversal": {
+            "n": 6,
+            "positive": 6,
+            "correct": 0,
+            "issued": 5,
+            "emptyCorrect": 0,
+            "wrongWay": 5,
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 0
+          },
+          "cruising": {
+            "n": 6558,
+            "positive": 6404,
+            "correct": 6373,
+            "issued": 6374,
+            "emptyCorrect": 153,
+            "wrongWay": 1,
+            "precision": 99.98,
+            "recall": 99.52,
+            "f1": 99.75,
+            "accuracy": 99.51
+          },
+          "postChange": {
+            "n": 1,
+            "positive": 1,
+            "correct": 0,
+            "issued": 1,
+            "emptyCorrect": 0,
+            "wrongWay": 1,
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 0
+          }
+        }
+      }
+    ]
+  },
+  "development": {
+    "timed": 25000,
+    "inside": 5587,
+    "duplicates": 3,
+    "segments": 13,
+    "samples": 5584,
+    "assumptions": [
+      {
+        "previous": {
+          "accuracy": 5,
+          "skip": {
+            "future": 506,
+            "ambiguous": 1155
+          },
+          "all": {
+            "n": 3923,
+            "positive": 2756,
+            "correct": 2543,
+            "issued": 2674,
+            "emptyCorrect": 1037,
+            "wrongWay": 1,
+            "precision": 95.1,
+            "recall": 92.27,
+            "f1": 93.66,
+            "accuracy": 91.26
+          },
+          "forward": {
+            "n": 1795,
+            "positive": 1773,
+            "correct": 1641,
+            "issued": 1642,
+            "emptyCorrect": 22,
+            "wrongWay": 1,
+            "precision": 99.94,
+            "recall": 92.55,
+            "f1": 96.11,
+            "accuracy": 92.65
+          },
+          "reverse": {
+            "n": 1044,
+            "positive": 983,
+            "correct": 902,
+            "issued": 902,
+            "emptyCorrect": 61,
+            "wrongWay": 0,
+            "precision": 100,
+            "recall": 91.76,
+            "f1": 95.7,
+            "accuracy": 92.24
+          },
+          "stationary": {
+            "n": 1084,
+            "positive": 0,
+            "correct": 0,
+            "issued": 130,
+            "emptyCorrect": 954,
+            "wrongWay": 0,
+            "precision": 0,
+            "recall": null,
+            "f1": 0,
+            "accuracy": 88.01
+          },
+          "masked": {
+            "n": 3487,
+            "positive": 2460,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 1027,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 29.45
+          },
+          "natural": {
+            "n": 0,
+            "positive": 0,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 0,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "accuracy": null
+          },
+          "cold": {
+            "n": 19,
+            "positive": 9,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 10,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 52.63
+          },
+          "reversal": {
+            "n": 1,
+            "positive": 1,
+            "correct": 0,
+            "issued": 1,
+            "emptyCorrect": 0,
+            "wrongWay": 1,
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 0
+          },
+          "cruising": {
+            "n": 2327,
+            "positive": 2264,
+            "correct": 2256,
+            "issued": 2256,
+            "emptyCorrect": 63,
+            "wrongWay": 0,
+            "precision": 100,
+            "recall": 99.65,
+            "f1": 99.82,
+            "accuracy": 99.66
+          },
+          "postChange": {
+            "n": 0,
+            "positive": 0,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 0,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "accuracy": null
+          }
+        },
+        "live": {
+          "accuracy": 5,
+          "skip": {
+            "future": 506,
+            "ambiguous": 1155
+          },
+          "all": {
+            "n": 3923,
+            "positive": 2756,
+            "correct": 2605,
+            "issued": 2654,
+            "emptyCorrect": 1119,
+            "wrongWay": 1,
+            "precision": 98.15,
+            "recall": 94.52,
+            "f1": 96.3,
+            "accuracy": 94.93
+          },
+          "forward": {
+            "n": 1795,
+            "positive": 1773,
+            "correct": 1684,
+            "issued": 1685,
+            "emptyCorrect": 22,
+            "wrongWay": 1,
+            "precision": 99.94,
+            "recall": 94.98,
+            "f1": 97.4,
+            "accuracy": 95.04
+          },
+          "reverse": {
+            "n": 1044,
+            "positive": 983,
+            "correct": 921,
+            "issued": 921,
+            "emptyCorrect": 61,
+            "wrongWay": 0,
+            "precision": 100,
+            "recall": 93.69,
+            "f1": 96.74,
+            "accuracy": 94.06
+          },
+          "stationary": {
+            "n": 1084,
+            "positive": 0,
+            "correct": 0,
+            "issued": 48,
+            "emptyCorrect": 1036,
+            "wrongWay": 0,
+            "precision": 0,
+            "recall": null,
+            "f1": 0,
+            "accuracy": 95.57
+          },
+          "masked": {
+            "n": 3487,
+            "positive": 2460,
+            "correct": 2258,
+            "issued": 2357,
+            "emptyCorrect": 929,
+            "wrongWay": 1,
+            "precision": 95.8,
+            "recall": 91.79,
+            "f1": 93.75,
+            "accuracy": 91.4
+          },
+          "natural": {
+            "n": 0,
+            "positive": 0,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 0,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "accuracy": null
+          },
+          "cold": {
+            "n": 19,
+            "positive": 9,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 10,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 52.63
+          },
+          "reversal": {
+            "n": 1,
+            "positive": 1,
+            "correct": 0,
+            "issued": 1,
+            "emptyCorrect": 0,
+            "wrongWay": 1,
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 0
+          },
+          "cruising": {
+            "n": 2327,
+            "positive": 2264,
+            "correct": 2256,
+            "issued": 2256,
+            "emptyCorrect": 63,
+            "wrongWay": 0,
+            "precision": 100,
+            "recall": 99.65,
+            "f1": 99.82,
+            "accuracy": 99.66
+          },
+          "postChange": {
+            "n": 0,
+            "positive": 0,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 0,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "accuracy": null
+          }
+        }
+      },
+      {
+        "previous": {
+          "accuracy": 10,
+          "skip": {
+            "future": 506,
+            "ambiguous": 1155
+          },
+          "all": {
+            "n": 3923,
+            "positive": 2756,
+            "correct": 2430,
+            "issued": 2504,
+            "emptyCorrect": 1094,
+            "wrongWay": 1,
+            "precision": 97.04,
+            "recall": 88.17,
+            "f1": 92.4,
+            "accuracy": 89.83
+          },
+          "forward": {
+            "n": 1795,
+            "positive": 1773,
+            "correct": 1571,
+            "issued": 1572,
+            "emptyCorrect": 22,
+            "wrongWay": 1,
+            "precision": 99.94,
+            "recall": 88.61,
+            "f1": 93.93,
+            "accuracy": 88.75
+          },
+          "reverse": {
+            "n": 1044,
+            "positive": 983,
+            "correct": 859,
+            "issued": 859,
+            "emptyCorrect": 61,
+            "wrongWay": 0,
+            "precision": 100,
+            "recall": 87.39,
+            "f1": 93.27,
+            "accuracy": 88.12
+          },
+          "stationary": {
+            "n": 1084,
+            "positive": 0,
+            "correct": 0,
+            "issued": 73,
+            "emptyCorrect": 1011,
+            "wrongWay": 0,
+            "precision": 0,
+            "recall": null,
+            "f1": 0,
+            "accuracy": 93.27
+          },
+          "masked": {
+            "n": 3487,
+            "positive": 2460,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 1027,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 29.45
+          },
+          "natural": {
+            "n": 0,
+            "positive": 0,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 0,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "accuracy": null
+          },
+          "cold": {
+            "n": 19,
+            "positive": 9,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 10,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 52.63
+          },
+          "reversal": {
+            "n": 1,
+            "positive": 1,
+            "correct": 0,
+            "issued": 1,
+            "emptyCorrect": 0,
+            "wrongWay": 1,
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 0
+          },
+          "cruising": {
+            "n": 2327,
+            "positive": 2264,
+            "correct": 2224,
+            "issued": 2224,
+            "emptyCorrect": 63,
+            "wrongWay": 0,
+            "precision": 100,
+            "recall": 98.23,
+            "f1": 99.11,
+            "accuracy": 98.28
+          },
+          "postChange": {
+            "n": 0,
+            "positive": 0,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 0,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "accuracy": null
+          }
+        },
+        "live": {
+          "accuracy": 10,
+          "skip": {
+            "future": 506,
+            "ambiguous": 1155
+          },
+          "all": {
+            "n": 3923,
+            "positive": 2756,
+            "correct": 2605,
+            "issued": 2649,
+            "emptyCorrect": 1124,
+            "wrongWay": 1,
+            "precision": 98.34,
+            "recall": 94.52,
+            "f1": 96.39,
+            "accuracy": 95.05
+          },
+          "forward": {
+            "n": 1795,
+            "positive": 1773,
+            "correct": 1684,
+            "issued": 1685,
+            "emptyCorrect": 22,
+            "wrongWay": 1,
+            "precision": 99.94,
+            "recall": 94.98,
+            "f1": 97.4,
+            "accuracy": 95.04
+          },
+          "reverse": {
+            "n": 1044,
+            "positive": 983,
+            "correct": 921,
+            "issued": 921,
+            "emptyCorrect": 61,
+            "wrongWay": 0,
+            "precision": 100,
+            "recall": 93.69,
+            "f1": 96.74,
+            "accuracy": 94.06
+          },
+          "stationary": {
+            "n": 1084,
+            "positive": 0,
+            "correct": 0,
+            "issued": 43,
+            "emptyCorrect": 1041,
+            "wrongWay": 0,
+            "precision": 0,
+            "recall": null,
+            "f1": 0,
+            "accuracy": 96.03
+          },
+          "masked": {
+            "n": 3487,
+            "positive": 2460,
+            "correct": 2171,
+            "issued": 2236,
+            "emptyCorrect": 963,
+            "wrongWay": 1,
+            "precision": 97.09,
+            "recall": 88.25,
+            "f1": 92.46,
+            "accuracy": 89.88
+          },
+          "natural": {
+            "n": 0,
+            "positive": 0,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 0,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "accuracy": null
+          },
+          "cold": {
+            "n": 19,
+            "positive": 9,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 10,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 52.63
+          },
+          "reversal": {
+            "n": 1,
+            "positive": 1,
+            "correct": 0,
+            "issued": 1,
+            "emptyCorrect": 0,
+            "wrongWay": 1,
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 0
+          },
+          "cruising": {
+            "n": 2327,
+            "positive": 2264,
+            "correct": 2256,
+            "issued": 2256,
+            "emptyCorrect": 63,
+            "wrongWay": 0,
+            "precision": 100,
+            "recall": 99.65,
+            "f1": 99.82,
+            "accuracy": 99.66
+          },
+          "postChange": {
+            "n": 0,
+            "positive": 0,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 0,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "accuracy": null
+          }
+        }
+      },
+      {
+        "previous": {
+          "accuracy": 25,
+          "skip": {
+            "future": 506,
+            "ambiguous": 1155
+          },
+          "all": {
+            "n": 3923,
+            "positive": 2756,
+            "correct": 1918,
+            "issued": 1928,
+            "emptyCorrect": 1158,
+            "wrongWay": 1,
+            "precision": 99.48,
+            "recall": 69.59,
+            "f1": 81.9,
+            "accuracy": 78.41
+          },
+          "forward": {
+            "n": 1795,
+            "positive": 1773,
+            "correct": 1262,
+            "issued": 1263,
+            "emptyCorrect": 22,
+            "wrongWay": 1,
+            "precision": 99.92,
+            "recall": 71.18,
+            "f1": 83.14,
+            "accuracy": 71.53
+          },
+          "reverse": {
+            "n": 1044,
+            "positive": 983,
+            "correct": 656,
+            "issued": 656,
+            "emptyCorrect": 61,
+            "wrongWay": 0,
+            "precision": 100,
+            "recall": 66.73,
+            "f1": 80.05,
+            "accuracy": 68.68
+          },
+          "stationary": {
+            "n": 1084,
+            "positive": 0,
+            "correct": 0,
+            "issued": 9,
+            "emptyCorrect": 1075,
+            "wrongWay": 0,
+            "precision": 0,
+            "recall": null,
+            "f1": 0,
+            "accuracy": 99.17
+          },
+          "masked": {
+            "n": 3487,
+            "positive": 2460,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 1027,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 29.45
+          },
+          "natural": {
+            "n": 0,
+            "positive": 0,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 0,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "accuracy": null
+          },
+          "cold": {
+            "n": 19,
+            "positive": 9,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 10,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 52.63
+          },
+          "reversal": {
+            "n": 1,
+            "positive": 1,
+            "correct": 0,
+            "issued": 1,
+            "emptyCorrect": 0,
+            "wrongWay": 1,
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 0
+          },
+          "cruising": {
+            "n": 2327,
+            "positive": 2264,
+            "correct": 1803,
+            "issued": 1803,
+            "emptyCorrect": 63,
+            "wrongWay": 0,
+            "precision": 100,
+            "recall": 79.64,
+            "f1": 88.66,
+            "accuracy": 80.19
+          },
+          "postChange": {
+            "n": 0,
+            "positive": 0,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 0,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "accuracy": null
+          }
+        },
+        "live": {
+          "accuracy": 25,
+          "skip": {
+            "future": 506,
+            "ambiguous": 1155
+          },
+          "all": {
+            "n": 3923,
+            "positive": 2756,
+            "correct": 2539,
+            "issued": 2569,
+            "emptyCorrect": 1138,
+            "wrongWay": 1,
+            "precision": 98.83,
+            "recall": 92.13,
+            "f1": 95.36,
+            "accuracy": 93.73
+          },
+          "forward": {
+            "n": 1795,
+            "positive": 1773,
+            "correct": 1644,
+            "issued": 1645,
+            "emptyCorrect": 22,
+            "wrongWay": 1,
+            "precision": 99.94,
+            "recall": 92.72,
+            "f1": 96.2,
+            "accuracy": 92.81
+          },
+          "reverse": {
+            "n": 1044,
+            "positive": 983,
+            "correct": 895,
+            "issued": 895,
+            "emptyCorrect": 61,
+            "wrongWay": 0,
+            "precision": 100,
+            "recall": 91.05,
+            "f1": 95.31,
+            "accuracy": 91.57
+          },
+          "stationary": {
+            "n": 1084,
+            "positive": 0,
+            "correct": 0,
+            "issued": 29,
+            "emptyCorrect": 1055,
+            "wrongWay": 0,
+            "precision": 0,
+            "recall": null,
+            "f1": 0,
+            "accuracy": 97.32
+          },
+          "masked": {
+            "n": 3487,
+            "positive": 2460,
+            "correct": 1603,
+            "issued": 1606,
+            "emptyCorrect": 1024,
+            "wrongWay": 0,
+            "precision": 99.81,
+            "recall": 65.16,
+            "f1": 78.85,
+            "accuracy": 75.34
+          },
+          "natural": {
+            "n": 0,
+            "positive": 0,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 0,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "accuracy": null
+          },
+          "cold": {
+            "n": 19,
+            "positive": 9,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 10,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 52.63
+          },
+          "reversal": {
+            "n": 1,
+            "positive": 1,
+            "correct": 0,
+            "issued": 1,
+            "emptyCorrect": 0,
+            "wrongWay": 1,
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 0
+          },
+          "cruising": {
+            "n": 2327,
+            "positive": 2264,
+            "correct": 2253,
+            "issued": 2253,
+            "emptyCorrect": 63,
+            "wrongWay": 0,
+            "precision": 100,
+            "recall": 99.51,
+            "f1": 99.76,
+            "accuracy": 99.53
+          },
+          "postChange": {
+            "n": 0,
+            "positive": 0,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 0,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "accuracy": null
+          }
+        }
+      }
+    ]
+  },
+  "heldOut": {
+    "timed": 25000,
+    "inside": 9209,
+    "duplicates": 994,
+    "segments": 27,
+    "samples": 8215,
+    "assumptions": [
+      {
+        "previous": {
+          "accuracy": 5,
+          "skip": {
+            "future": 1760,
+            "ambiguous": 812
+          },
+          "all": {
+            "n": 5643,
+            "positive": 4035,
+            "correct": 3849,
+            "issued": 3936,
+            "emptyCorrect": 1522,
+            "wrongWay": 1,
+            "precision": 97.79,
+            "recall": 95.39,
+            "f1": 96.58,
+            "accuracy": 95.18
+          },
+          "forward": {
+            "n": 1420,
+            "positive": 1390,
+            "correct": 1320,
+            "issued": 1321,
+            "emptyCorrect": 30,
+            "wrongWay": 1,
+            "precision": 99.92,
+            "recall": 94.96,
+            "f1": 97.38,
+            "accuracy": 95.07
+          },
+          "reverse": {
+            "n": 2742,
+            "positive": 2645,
+            "correct": 2529,
+            "issued": 2529,
+            "emptyCorrect": 97,
+            "wrongWay": 0,
+            "precision": 100,
+            "recall": 95.61,
+            "f1": 97.76,
+            "accuracy": 95.77
+          },
+          "stationary": {
+            "n": 1481,
+            "positive": 0,
+            "correct": 0,
+            "issued": 86,
+            "emptyCorrect": 1395,
+            "wrongWay": 0,
+            "precision": 0,
+            "recall": null,
+            "f1": 0,
+            "accuracy": 94.19
+          },
+          "masked": {
+            "n": 4454,
+            "positive": 3140,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 1314,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 29.5
+          },
+          "natural": {
+            "n": 1,
+            "positive": 1,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 0,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 0
+          },
+          "cold": {
+            "n": 36,
+            "positive": 21,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 15,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 41.67
+          },
+          "reversal": {
+            "n": 0,
+            "positive": 0,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 0,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "accuracy": null
+          },
+          "cruising": {
+            "n": 3236,
+            "positive": 3140,
+            "correct": 3136,
+            "issued": 3136,
+            "emptyCorrect": 96,
+            "wrongWay": 0,
+            "precision": 100,
+            "recall": 99.87,
+            "f1": 99.94,
+            "accuracy": 99.88
+          },
+          "postChange": {
+            "n": 0,
+            "positive": 0,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 0,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "accuracy": null
+          }
+        },
+        "live": {
+          "accuracy": 5,
+          "skip": {
+            "future": 1760,
+            "ambiguous": 812
+          },
+          "all": {
+            "n": 5643,
+            "positive": 4035,
+            "correct": 3901,
+            "issued": 3935,
+            "emptyCorrect": 1574,
+            "wrongWay": 0,
+            "precision": 99.14,
+            "recall": 96.68,
+            "f1": 97.89,
+            "accuracy": 97.02
+          },
+          "forward": {
+            "n": 1420,
+            "positive": 1390,
+            "correct": 1329,
+            "issued": 1329,
+            "emptyCorrect": 30,
+            "wrongWay": 0,
+            "precision": 100,
+            "recall": 95.61,
+            "f1": 97.76,
+            "accuracy": 95.7
+          },
+          "reverse": {
+            "n": 2742,
+            "positive": 2645,
+            "correct": 2572,
+            "issued": 2572,
+            "emptyCorrect": 97,
+            "wrongWay": 0,
+            "precision": 100,
+            "recall": 97.24,
+            "f1": 98.6,
+            "accuracy": 97.34
+          },
+          "stationary": {
+            "n": 1481,
+            "positive": 0,
+            "correct": 0,
+            "issued": 34,
+            "emptyCorrect": 1447,
+            "wrongWay": 0,
+            "precision": 0,
+            "recall": null,
+            "f1": 0,
+            "accuracy": 97.7
+          },
+          "masked": {
+            "n": 4454,
+            "positive": 3140,
+            "correct": 2982,
+            "issued": 3056,
+            "emptyCorrect": 1240,
+            "wrongWay": 0,
+            "precision": 97.58,
+            "recall": 94.97,
+            "f1": 96.26,
+            "accuracy": 94.79
+          },
+          "natural": {
+            "n": 1,
+            "positive": 1,
+            "correct": 1,
+            "issued": 1,
+            "emptyCorrect": 0,
+            "wrongWay": 0,
+            "precision": 100,
+            "recall": 100,
+            "f1": 100,
+            "accuracy": 100
+          },
+          "cold": {
+            "n": 36,
+            "positive": 21,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 15,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 41.67
+          },
+          "reversal": {
+            "n": 0,
+            "positive": 0,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 0,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "accuracy": null
+          },
+          "cruising": {
+            "n": 3236,
+            "positive": 3140,
+            "correct": 3131,
+            "issued": 3131,
+            "emptyCorrect": 96,
+            "wrongWay": 0,
+            "precision": 100,
+            "recall": 99.71,
+            "f1": 99.86,
+            "accuracy": 99.72
+          },
+          "postChange": {
+            "n": 0,
+            "positive": 0,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 0,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "accuracy": null
+          }
+        }
+      },
+      {
+        "previous": {
+          "accuracy": 10,
+          "skip": {
+            "future": 1760,
+            "ambiguous": 812
+          },
+          "all": {
+            "n": 5643,
+            "positive": 4035,
+            "correct": 3722,
+            "issued": 3781,
+            "emptyCorrect": 1549,
+            "wrongWay": 0,
+            "precision": 98.44,
+            "recall": 92.24,
+            "f1": 95.24,
+            "accuracy": 93.41
+          },
+          "forward": {
+            "n": 1420,
+            "positive": 1390,
+            "correct": 1278,
+            "issued": 1278,
+            "emptyCorrect": 30,
+            "wrongWay": 0,
+            "precision": 100,
+            "recall": 91.94,
+            "f1": 95.8,
+            "accuracy": 92.11
+          },
+          "reverse": {
+            "n": 2742,
+            "positive": 2645,
+            "correct": 2444,
+            "issued": 2444,
+            "emptyCorrect": 97,
+            "wrongWay": 0,
+            "precision": 100,
+            "recall": 92.4,
+            "f1": 96.05,
+            "accuracy": 92.67
+          },
+          "stationary": {
+            "n": 1481,
+            "positive": 0,
+            "correct": 0,
+            "issued": 59,
+            "emptyCorrect": 1422,
+            "wrongWay": 0,
+            "precision": 0,
+            "recall": null,
+            "f1": 0,
+            "accuracy": 96.02
+          },
+          "masked": {
+            "n": 4454,
+            "positive": 3140,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 1314,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 29.5
+          },
+          "natural": {
+            "n": 1,
+            "positive": 1,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 0,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 0
+          },
+          "cold": {
+            "n": 36,
+            "positive": 21,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 15,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 41.67
+          },
+          "reversal": {
+            "n": 0,
+            "positive": 0,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 0,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "accuracy": null
+          },
+          "cruising": {
+            "n": 3236,
+            "positive": 3140,
+            "correct": 3108,
+            "issued": 3108,
+            "emptyCorrect": 96,
+            "wrongWay": 0,
+            "precision": 100,
+            "recall": 98.98,
+            "f1": 99.49,
+            "accuracy": 99.01
+          },
+          "postChange": {
+            "n": 0,
+            "positive": 0,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 0,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "accuracy": null
+          }
+        },
+        "live": {
+          "accuracy": 10,
+          "skip": {
+            "future": 1760,
+            "ambiguous": 812
+          },
+          "all": {
+            "n": 5643,
+            "positive": 4035,
+            "correct": 3899,
+            "issued": 3931,
+            "emptyCorrect": 1576,
+            "wrongWay": 0,
+            "precision": 99.19,
+            "recall": 96.63,
+            "f1": 97.89,
+            "accuracy": 97.02
+          },
+          "forward": {
+            "n": 1420,
+            "positive": 1390,
+            "correct": 1327,
+            "issued": 1327,
+            "emptyCorrect": 30,
+            "wrongWay": 0,
+            "precision": 100,
+            "recall": 95.47,
+            "f1": 97.68,
+            "accuracy": 95.56
+          },
+          "reverse": {
+            "n": 2742,
+            "positive": 2645,
+            "correct": 2572,
+            "issued": 2572,
+            "emptyCorrect": 97,
+            "wrongWay": 0,
+            "precision": 100,
+            "recall": 97.24,
+            "f1": 98.6,
+            "accuracy": 97.34
+          },
+          "stationary": {
+            "n": 1481,
+            "positive": 0,
+            "correct": 0,
+            "issued": 32,
+            "emptyCorrect": 1449,
+            "wrongWay": 0,
+            "precision": 0,
+            "recall": null,
+            "f1": 0,
+            "accuracy": 97.84
+          },
+          "masked": {
+            "n": 4454,
+            "positive": 3140,
+            "correct": 2914,
+            "issued": 2970,
+            "emptyCorrect": 1258,
+            "wrongWay": 0,
+            "precision": 98.11,
+            "recall": 92.8,
+            "f1": 95.38,
+            "accuracy": 93.67
+          },
+          "natural": {
+            "n": 1,
+            "positive": 1,
+            "correct": 1,
+            "issued": 1,
+            "emptyCorrect": 0,
+            "wrongWay": 0,
+            "precision": 100,
+            "recall": 100,
+            "f1": 100,
+            "accuracy": 100
+          },
+          "cold": {
+            "n": 36,
+            "positive": 21,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 15,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 41.67
+          },
+          "reversal": {
+            "n": 0,
+            "positive": 0,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 0,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "accuracy": null
+          },
+          "cruising": {
+            "n": 3236,
+            "positive": 3140,
+            "correct": 3131,
+            "issued": 3131,
+            "emptyCorrect": 96,
+            "wrongWay": 0,
+            "precision": 100,
+            "recall": 99.71,
+            "f1": 99.86,
+            "accuracy": 99.72
+          },
+          "postChange": {
+            "n": 0,
+            "positive": 0,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 0,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "accuracy": null
+          }
+        }
+      },
+      {
+        "previous": {
+          "accuracy": 25,
+          "skip": {
+            "future": 1760,
+            "ambiguous": 812
+          },
+          "all": {
+            "n": 5643,
+            "positive": 4035,
+            "correct": 2986,
+            "issued": 2998,
+            "emptyCorrect": 1596,
+            "wrongWay": 0,
+            "precision": 99.6,
+            "recall": 74,
+            "f1": 84.91,
+            "accuracy": 81.2
+          },
+          "forward": {
+            "n": 1420,
+            "positive": 1390,
+            "correct": 1077,
+            "issued": 1077,
+            "emptyCorrect": 30,
+            "wrongWay": 0,
+            "precision": 100,
+            "recall": 77.48,
+            "f1": 87.31,
+            "accuracy": 77.96
+          },
+          "reverse": {
+            "n": 2742,
+            "positive": 2645,
+            "correct": 1909,
+            "issued": 1909,
+            "emptyCorrect": 97,
+            "wrongWay": 0,
+            "precision": 100,
+            "recall": 72.17,
+            "f1": 83.84,
+            "accuracy": 73.16
+          },
+          "stationary": {
+            "n": 1481,
+            "positive": 0,
+            "correct": 0,
+            "issued": 12,
+            "emptyCorrect": 1469,
+            "wrongWay": 0,
+            "precision": 0,
+            "recall": null,
+            "f1": 0,
+            "accuracy": 99.19
+          },
+          "masked": {
+            "n": 4454,
+            "positive": 3140,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 1314,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 29.5
+          },
+          "natural": {
+            "n": 1,
+            "positive": 1,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 0,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 0
+          },
+          "cold": {
+            "n": 36,
+            "positive": 21,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 15,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 41.67
+          },
+          "reversal": {
+            "n": 0,
+            "positive": 0,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 0,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "accuracy": null
+          },
+          "cruising": {
+            "n": 3236,
+            "positive": 3140,
+            "correct": 2534,
+            "issued": 2534,
+            "emptyCorrect": 96,
+            "wrongWay": 0,
+            "precision": 100,
+            "recall": 80.7,
+            "f1": 89.32,
+            "accuracy": 81.27
+          },
+          "postChange": {
+            "n": 0,
+            "positive": 0,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 0,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "accuracy": null
+          }
+        },
+        "live": {
+          "accuracy": 25,
+          "skip": {
+            "future": 1760,
+            "ambiguous": 812
+          },
+          "all": {
+            "n": 5643,
+            "positive": 4035,
+            "correct": 3818,
+            "issued": 3843,
+            "emptyCorrect": 1583,
+            "wrongWay": 0,
+            "precision": 99.35,
+            "recall": 94.62,
+            "f1": 96.93,
+            "accuracy": 95.71
+          },
+          "forward": {
+            "n": 1420,
+            "positive": 1390,
+            "correct": 1295,
+            "issued": 1295,
+            "emptyCorrect": 30,
+            "wrongWay": 0,
+            "precision": 100,
+            "recall": 93.17,
+            "f1": 96.46,
+            "accuracy": 93.31
+          },
+          "reverse": {
+            "n": 2742,
+            "positive": 2645,
+            "correct": 2523,
+            "issued": 2523,
+            "emptyCorrect": 97,
+            "wrongWay": 0,
+            "precision": 100,
+            "recall": 95.39,
+            "f1": 97.64,
+            "accuracy": 95.55
+          },
+          "stationary": {
+            "n": 1481,
+            "positive": 0,
+            "correct": 0,
+            "issued": 25,
+            "emptyCorrect": 1456,
+            "wrongWay": 0,
+            "precision": 0,
+            "recall": null,
+            "f1": 0,
+            "accuracy": 98.31
+          },
+          "masked": {
+            "n": 4454,
+            "positive": 3140,
+            "correct": 2153,
+            "issued": 2157,
+            "emptyCorrect": 1310,
+            "wrongWay": 0,
+            "precision": 99.81,
+            "recall": 68.57,
+            "f1": 81.29,
+            "accuracy": 77.75
+          },
+          "natural": {
+            "n": 1,
+            "positive": 1,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 0,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 0
+          },
+          "cold": {
+            "n": 36,
+            "positive": 21,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 15,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": 0,
+            "f1": 0,
+            "accuracy": 41.67
+          },
+          "reversal": {
+            "n": 0,
+            "positive": 0,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 0,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "accuracy": null
+          },
+          "cruising": {
+            "n": 3236,
+            "positive": 3140,
+            "correct": 3128,
+            "issued": 3128,
+            "emptyCorrect": 96,
+            "wrongWay": 0,
+            "precision": 100,
+            "recall": 99.62,
+            "f1": 99.81,
+            "accuracy": 99.63
+          },
+          "postChange": {
+            "n": 0,
+            "positive": 0,
+            "correct": 0,
+            "issued": 0,
+            "emptyCorrect": 0,
+            "wrongWay": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "accuracy": null
+          }
+        }
+      }
+    ]
+  }
+}

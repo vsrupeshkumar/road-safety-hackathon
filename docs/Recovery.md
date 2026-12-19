@@ -1,3 +1,5 @@
+> Archived results for revision `8ff483b`. See the [current GPS benchmarks](Validation.md).
+
 # Does the next warning survive a U-turn or a GPS gap?
 
 **RoadRelay · NH 16, Bhubaneswar · 19 December 2026**
@@ -108,4 +110,4 @@ npm run test:e2e
 
 The script writes results under `.data/results`. A mismatch in a historical control fails the run. For the original simulation use seed 20261219. The six-run pool uses 20261219 through 20261224.
 
-[All simulation rows](benchmark.csv) · [Pooled metrics](pooled.json) · [Indian results](india.csv) · [India details](india.json) · [Original seed and Seattle](benchmark.json)
+[All simulation rows](before-noise/benchmark.csv) · [Pooled metrics](before-noise/pooled.json) · [Indian results](before-noise/india.csv) · [India details](before-noise/india.json) · [Original seed and Seattle](before-noise/benchmark.json)

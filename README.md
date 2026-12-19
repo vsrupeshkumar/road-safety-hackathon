@@ -14,11 +14,13 @@ A rider with no data can still get a pothole report to the group. Another rider 
 
 Open **Hazard desk → Compare warnings** while parked. Try **U-turn**, **GPS lost** and **GPS back**. The offline exercise uses the same direction estimator as Live ride. Directional priorities pause after five seconds without a fresh fix. Up to ten seconds after the last fix, a clear displacement consistent with earlier motion can restore a warning immediately. Contradictory fixes require new evidence. No continuous location history is sent to the group.
 
-[Current results and limitations](docs/Recovery.md) · [NH 16 replay](docs/india.csv) · [Six simulated runs](docs/benchmark.csv) · [2026 competition research](docs/Competition.md)
+[Current results and limitations](docs/Validation.md) · [NH 16 replay](docs/india.csv) · [Six simulated runs](docs/benchmark.csv) · [2026 competition research](docs/Competition.md)
 
-Run `python3 scripts/rerun.py` with Python 3.10+ and Node 22.14+ to repeat the six original seeds, their controls and the Indian GPS replays offline. Results go to `.data/results`. For the optional Seattle comparison pass the Microsoft data directory described in the [research report](docs/Competition.md).
+Run `python3 scripts/rerun.py` with Python 3.10+ and Node 22.14+ to repeat the six original seeds, their controls, all four Indian GPS batches, the seven reversal delays and the combined noise and outage test offline. Results go to `.data/results`. For the optional Seattle comparison pass the Microsoft data directory described in the [research report](docs/Competition.md).
 
-Across 144,000 simulated decisions, accuracy was 98.74% and recall was 97.18%. A separate Bhubaneswar replay with public GPS data, simulated hazards and a 10 m accuracy assumption scored 96.55% and 96.05%. Inserted seven-second gaps in those Indian tracks reduced recall to 93.31%. No physical U-turn, crash or road-injury outcome is labeled by these data.
+Across 144,000 simulated decisions, accuracy reached 99.11% and recall reached 98.05%. With simulated noisy GPS, recall rose from 91.51% to 95.88%. On public Bhubaneswar GPS tracks with simulated hazards and an assumed 10 m accuracy, the first reading after an inserted seven-second gap scored 95.92% accuracy and 96.59% recall. The original unmodified tracks scored 96.53% and 96.05%. The additional batch scored 94.06% and 94.03%.
+
+All seven reversal windows still pointed the wrong way at the exact boundary. Each showed two consecutive correct directions within five seconds. These labels depend on future GPS movement. They cannot verify physical U-turns or crashes. See [per-window timings](docs/reversals.json) and [limitations](docs/Validation.md#the-seven-reversals).
 
 ## Practise at a crossing
 

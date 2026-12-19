@@ -51,8 +51,9 @@ function run(model, accuracy) {
         .filter((s) => s.m >= 0 && s.m <= lengthM)
       const target = spots.find((s) => (s.m - p.m) * truth > 0)
       function score(key, history) {
-        const dir = model.heading(history, p.t)
-        const chosen = model.approach(spots, p.m, accuracy, dir).ahead
+        const decision = model.prioritize?.(spots, history, p.t)
+        const dir = decision?.dir ?? model.heading(history, p.t)
+        const chosen = decision ? decision.ahead : model.approach(spots, p.m, accuracy, dir).ahead
         const r = groups[key]
         r.n++
         if (target) r.positive++

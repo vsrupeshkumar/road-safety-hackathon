@@ -130,7 +130,7 @@ for (const scenario of scenarios) {
     for (const [method, dir] of Object.entries(directions(track, p.t))) {
       choices[method] = approach(spots, p.m, p.accuracy, dir).ahead
     }
-    choices.live = live.approach(spots, p.m, p.accuracy, live.heading(current, p.t)).ahead
+    choices.live = live.prioritize(spots, current, p.t).ahead
     for (const [method, choice] of Object.entries(choices)) {
       score(scenario, method, choice, expected)
       score('combined', method, choice, expected)
@@ -177,7 +177,7 @@ function timing() {
   for (let i = -3000; i < cases.length; i++) {
     const { track, p, spots } = cases[(i + cases.length) % cases.length]
     const t = performance.now()
-    const r = live.approach(spots, p.m, p.accuracy, live.heading(track, p.t))
+    const r = live.prioritize(spots, track, p.t)
     if (i >= 0) durations.push((performance.now() - t) * 1000)
     if (r.ahead) sum++
   }

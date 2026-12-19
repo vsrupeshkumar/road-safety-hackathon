@@ -1,0 +1,709 @@
+{
+  "ordinary": {
+    "nearest": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 8973,
+      "issued": 18000,
+      "emptyCorrect": 6000,
+      "precision": 49.85,
+      "recall": 74.78,
+      "f1": 59.82,
+      "accuracy": 62.39
+    },
+    "cone": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 9253,
+      "issued": 9495,
+      "emptyCorrect": 11885,
+      "precision": 97.45,
+      "recall": 77.11,
+      "f1": 86.09,
+      "accuracy": 88.08
+    },
+    "idealCourseCone": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 12000,
+      "issued": 12000,
+      "emptyCorrect": 12000,
+      "precision": 100.0,
+      "recall": 100.0,
+      "f1": 100.0,
+      "accuracy": 100.0
+    },
+    "pair": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 11231,
+      "issued": 11965,
+      "emptyCorrect": 11643,
+      "precision": 93.87,
+      "recall": 93.59,
+      "f1": 93.73,
+      "accuracy": 95.31
+    },
+    "window": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 12000,
+      "issued": 12000,
+      "emptyCorrect": 12000,
+      "precision": 100.0,
+      "recall": 100.0,
+      "f1": 100.0,
+      "accuracy": 100.0
+    },
+    "ols": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 12000,
+      "issued": 12000,
+      "emptyCorrect": 12000,
+      "precision": 100.0,
+      "recall": 100.0,
+      "f1": 100.0,
+      "accuracy": 100.0
+    },
+    "guardedOLS": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 11955,
+      "issued": 11955,
+      "emptyCorrect": 12000,
+      "precision": 100.0,
+      "recall": 99.62,
+      "f1": 99.81,
+      "accuracy": 99.81
+    },
+    "previous": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 11955,
+      "issued": 11955,
+      "emptyCorrect": 12000,
+      "precision": 100.0,
+      "recall": 99.62,
+      "f1": 99.81,
+      "accuracy": 99.81
+    },
+    "live": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 11928,
+      "issued": 11935,
+      "emptyCorrect": 11995,
+      "precision": 99.94,
+      "recall": 99.4,
+      "f1": 99.67,
+      "accuracy": 99.68
+    }
+  },
+  "combined": {
+    "nearest": {
+      "n": 144000,
+      "positive": 60000,
+      "correct": 45105,
+      "issued": 108000,
+      "emptyCorrect": 36000,
+      "precision": 41.76,
+      "recall": 75.17,
+      "f1": 53.7,
+      "accuracy": 56.32
+    },
+    "cone": {
+      "n": 144000,
+      "positive": 60000,
+      "correct": 23420,
+      "issued": 38397,
+      "emptyCorrect": 75810,
+      "precision": 60.99,
+      "recall": 39.03,
+      "f1": 47.6,
+      "accuracy": 68.91
+    },
+    "idealCourseCone": {
+      "n": 144000,
+      "positive": 60000,
+      "correct": 59997,
+      "issued": 59997,
+      "emptyCorrect": 84000,
+      "precision": 100.0,
+      "recall": 100.0,
+      "f1": 100.0,
+      "accuracy": 100.0
+    },
+    "pair": {
+      "n": 144000,
+      "positive": 60000,
+      "correct": 30864,
+      "issued": 50612,
+      "emptyCorrect": 72659,
+      "precision": 60.98,
+      "recall": 51.44,
+      "f1": 55.81,
+      "accuracy": 71.89
+    },
+    "window": {
+      "n": 144000,
+      "positive": 60000,
+      "correct": 35723,
+      "issued": 50717,
+      "emptyCorrect": 75030,
+      "precision": 70.44,
+      "recall": 59.54,
+      "f1": 64.53,
+      "accuracy": 76.91
+    },
+    "ols": {
+      "n": 144000,
+      "positive": 60000,
+      "correct": 35751,
+      "issued": 50752,
+      "emptyCorrect": 75016,
+      "precision": 70.44,
+      "recall": 59.59,
+      "f1": 64.56,
+      "accuracy": 76.92
+    },
+    "guardedOLS": {
+      "n": 144000,
+      "positive": 60000,
+      "correct": 38709,
+      "issued": 38891,
+      "emptyCorrect": 83906,
+      "precision": 99.53,
+      "recall": 64.52,
+      "f1": 78.29,
+      "accuracy": 85.15
+    },
+    "previous": {
+      "n": 144000,
+      "positive": 60000,
+      "correct": 38684,
+      "issued": 38865,
+      "emptyCorrect": 83907,
+      "precision": 99.53,
+      "recall": 64.47,
+      "f1": 78.26,
+      "accuracy": 85.13
+    },
+    "live": {
+      "n": 144000,
+      "positive": 60000,
+      "correct": 58307,
+      "issued": 58558,
+      "emptyCorrect": 83873,
+      "precision": 99.57,
+      "recall": 97.18,
+      "f1": 98.36,
+      "accuracy": 98.74
+    }
+  },
+  "noisy": {
+    "nearest": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 8998,
+      "issued": 18000,
+      "emptyCorrect": 6000,
+      "precision": 49.99,
+      "recall": 74.98,
+      "f1": 59.99,
+      "accuracy": 62.49
+    },
+    "cone": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 4898,
+      "issued": 6263,
+      "emptyCorrect": 11347,
+      "precision": 78.21,
+      "recall": 40.82,
+      "f1": 53.64,
+      "accuracy": 67.69
+    },
+    "idealCourseCone": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 11997,
+      "issued": 11997,
+      "emptyCorrect": 12000,
+      "precision": 100.0,
+      "recall": 99.97,
+      "f1": 99.99,
+      "accuracy": 99.99
+    },
+    "pair": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 8366,
+      "issued": 11669,
+      "emptyCorrect": 10365,
+      "precision": 71.69,
+      "recall": 69.72,
+      "f1": 70.69,
+      "accuracy": 78.05
+    },
+    "window": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 11751,
+      "issued": 11771,
+      "emptyCorrect": 11989,
+      "precision": 99.83,
+      "recall": 97.92,
+      "f1": 98.87,
+      "accuracy": 98.92
+    },
+    "ols": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 11779,
+      "issued": 11784,
+      "emptyCorrect": 11997,
+      "precision": 99.96,
+      "recall": 98.16,
+      "f1": 99.05,
+      "accuracy": 99.07
+    },
+    "guardedOLS": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 8511,
+      "issued": 8511,
+      "emptyCorrect": 12000,
+      "precision": 100.0,
+      "recall": 70.92,
+      "f1": 82.99,
+      "accuracy": 85.46
+    },
+    "previous": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 8486,
+      "issued": 8486,
+      "emptyCorrect": 12000,
+      "precision": 100.0,
+      "recall": 70.72,
+      "f1": 82.85,
+      "accuracy": 85.36
+    },
+    "live": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 10981,
+      "issued": 11079,
+      "emptyCorrect": 11956,
+      "precision": 99.12,
+      "recall": 91.51,
+      "f1": 95.16,
+      "accuracy": 95.57
+    }
+  },
+  "spike": {
+    "nearest": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 8977,
+      "issued": 18000,
+      "emptyCorrect": 6000,
+      "precision": 49.87,
+      "recall": 74.81,
+      "f1": 59.85,
+      "accuracy": 62.4
+    },
+    "cone": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 2,
+      "issued": 11637,
+      "emptyCorrect": 6183,
+      "precision": 0.02,
+      "recall": 0.02,
+      "f1": 0.02,
+      "accuracy": 25.77
+    },
+    "idealCourseCone": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 12000,
+      "issued": 12000,
+      "emptyCorrect": 12000,
+      "precision": 100.0,
+      "recall": 100.0,
+      "f1": 100.0,
+      "accuracy": 100.0
+    },
+    "pair": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 15,
+      "issued": 11999,
+      "emptyCorrect": 6008,
+      "precision": 0.13,
+      "recall": 0.12,
+      "f1": 0.13,
+      "accuracy": 25.1
+    },
+    "window": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 11972,
+      "issued": 11997,
+      "emptyCorrect": 11990,
+      "precision": 99.79,
+      "recall": 99.77,
+      "f1": 99.78,
+      "accuracy": 99.84
+    },
+    "ols": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 11972,
+      "issued": 11997,
+      "emptyCorrect": 11990,
+      "precision": 99.79,
+      "recall": 99.77,
+      "f1": 99.78,
+      "accuracy": 99.84
+    },
+    "guardedOLS": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 11930,
+      "issued": 11930,
+      "emptyCorrect": 12000,
+      "precision": 100.0,
+      "recall": 99.42,
+      "f1": 99.71,
+      "accuracy": 99.71
+    },
+    "previous": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 11930,
+      "issued": 11930,
+      "emptyCorrect": 12000,
+      "precision": 100.0,
+      "recall": 99.42,
+      "f1": 99.71,
+      "accuracy": 99.71
+    },
+    "live": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 11968,
+      "issued": 11968,
+      "emptyCorrect": 12000,
+      "precision": 100.0,
+      "recall": 99.73,
+      "f1": 99.87,
+      "accuracy": 99.87
+    }
+  },
+  "gap": {
+    "nearest": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 9028,
+      "issued": 18000,
+      "emptyCorrect": 6000,
+      "precision": 50.16,
+      "recall": 75.23,
+      "f1": 60.19,
+      "accuracy": 62.62
+    },
+    "cone": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 0,
+      "issued": 0,
+      "emptyCorrect": 12000,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "accuracy": 50.0
+    },
+    "idealCourseCone": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 12000,
+      "issued": 12000,
+      "emptyCorrect": 12000,
+      "precision": 100.0,
+      "recall": 100.0,
+      "f1": 100.0,
+      "accuracy": 100.0
+    },
+    "pair": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 0,
+      "issued": 0,
+      "emptyCorrect": 12000,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "accuracy": 50.0
+    },
+    "window": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 0,
+      "issued": 0,
+      "emptyCorrect": 12000,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "accuracy": 50.0
+    },
+    "ols": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 0,
+      "issued": 0,
+      "emptyCorrect": 12000,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "accuracy": 50.0
+    },
+    "guardedOLS": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 0,
+      "issued": 0,
+      "emptyCorrect": 12000,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "accuracy": 50.0
+    },
+    "previous": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 0,
+      "issued": 0,
+      "emptyCorrect": 12000,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "accuracy": 50.0
+    },
+    "live": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 11972,
+      "issued": 11972,
+      "emptyCorrect": 12000,
+      "precision": 100.0,
+      "recall": 99.77,
+      "f1": 99.88,
+      "accuracy": 99.88
+    }
+  },
+  "stop": {
+    "nearest": {
+      "n": 24000,
+      "positive": 0,
+      "correct": 0,
+      "issued": 18000,
+      "emptyCorrect": 6000,
+      "precision": 0.0,
+      "recall": null,
+      "f1": 0.0,
+      "accuracy": 25.0
+    },
+    "cone": {
+      "n": 24000,
+      "positive": 0,
+      "correct": 0,
+      "issued": 1471,
+      "emptyCorrect": 22529,
+      "precision": 0.0,
+      "recall": null,
+      "f1": 0.0,
+      "accuracy": 93.87
+    },
+    "idealCourseCone": {
+      "n": 24000,
+      "positive": 0,
+      "correct": 0,
+      "issued": 0,
+      "emptyCorrect": 24000,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "accuracy": 100.0
+    },
+    "pair": {
+      "n": 24000,
+      "positive": 0,
+      "correct": 0,
+      "issued": 2995,
+      "emptyCorrect": 21005,
+      "precision": 0.0,
+      "recall": null,
+      "f1": 0.0,
+      "accuracy": 87.52
+    },
+    "window": {
+      "n": 24000,
+      "positive": 0,
+      "correct": 0,
+      "issued": 2950,
+      "emptyCorrect": 21050,
+      "precision": 0.0,
+      "recall": null,
+      "f1": 0.0,
+      "accuracy": 87.71
+    },
+    "ols": {
+      "n": 24000,
+      "positive": 0,
+      "correct": 0,
+      "issued": 2971,
+      "emptyCorrect": 21029,
+      "precision": 0.0,
+      "recall": null,
+      "f1": 0.0,
+      "accuracy": 87.62
+    },
+    "guardedOLS": {
+      "n": 24000,
+      "positive": 0,
+      "correct": 0,
+      "issued": 1,
+      "emptyCorrect": 23999,
+      "precision": 0.0,
+      "recall": null,
+      "f1": 0.0,
+      "accuracy": 100.0
+    },
+    "previous": {
+      "n": 24000,
+      "positive": 0,
+      "correct": 0,
+      "issued": 0,
+      "emptyCorrect": 24000,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "accuracy": 100.0
+    },
+    "live": {
+      "n": 24000,
+      "positive": 0,
+      "correct": 0,
+      "issued": 12,
+      "emptyCorrect": 23988,
+      "precision": 0.0,
+      "recall": null,
+      "f1": 0.0,
+      "accuracy": 99.95
+    }
+  },
+  "turn": {
+    "nearest": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 9129,
+      "issued": 18000,
+      "emptyCorrect": 6000,
+      "precision": 50.72,
+      "recall": 76.08,
+      "f1": 60.86,
+      "accuracy": 63.04
+    },
+    "cone": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 9267,
+      "issued": 9531,
+      "emptyCorrect": 11866,
+      "precision": 97.23,
+      "recall": 77.22,
+      "f1": 86.08,
+      "accuracy": 88.05
+    },
+    "idealCourseCone": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 12000,
+      "issued": 12000,
+      "emptyCorrect": 12000,
+      "precision": 100.0,
+      "recall": 100.0,
+      "f1": 100.0,
+      "accuracy": 100.0
+    },
+    "pair": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 11252,
+      "issued": 11984,
+      "emptyCorrect": 11638,
+      "precision": 93.89,
+      "recall": 93.77,
+      "f1": 93.83,
+      "accuracy": 95.38
+    },
+    "window": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 0,
+      "issued": 11999,
+      "emptyCorrect": 6001,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "accuracy": 25.0
+    },
+    "ols": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 0,
+      "issued": 12000,
+      "emptyCorrect": 6000,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "accuracy": 25.0
+    },
+    "guardedOLS": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 6313,
+      "issued": 6494,
+      "emptyCorrect": 11907,
+      "precision": 97.21,
+      "recall": 52.61,
+      "f1": 68.27,
+      "accuracy": 75.92
+    },
+    "previous": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 6313,
+      "issued": 6494,
+      "emptyCorrect": 11907,
+      "precision": 97.21,
+      "recall": 52.61,
+      "f1": 68.27,
+      "accuracy": 75.92
+    },
+    "live": {
+      "n": 24000,
+      "positive": 12000,
+      "correct": 11458,
+      "issued": 11592,
+      "emptyCorrect": 11934,
+      "precision": 98.84,
+      "recall": 95.48,
+      "f1": 97.13,
+      "accuracy": 97.47
+    }
+  }
+}

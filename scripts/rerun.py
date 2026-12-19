@@ -94,6 +94,10 @@ for index, radius in enumerate([5,10,25]):
             india_rows.append(dict(part='pooled', radius=radius, group=group, method=method, **aggregate(series)))
 save('india.json',india)
 save_rows('india.csv',india_rows)
+# These supplementary checks do not change the original replay denominators.
+save('additional.json', js('india', root/'data/nh16-additional.json'))
+save('reversals.json', js('reversals'))
+save('stress.json', js('stress'))
 print('Reproduced historical benchmark rows',verified)
 print('Pooled synthetic decisions',pooled['combined']['live'])
 print('Results saved under',target)

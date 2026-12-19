@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ArrowLeftRight } from 'lucide-react'
-import { approach, record, heading, type Reading } from './approach.ts'
+import { prioritize, record, type Reading } from './approach.ts'
 import { Modal } from './Panels.tsx'
 
 const reports = [
@@ -27,9 +27,11 @@ export function WarningLab() {
     accuracy,
   }))
   const track = readings.reduce<Reading[]>(record, [])
-  const m = track[track.length - 1].m
-  const dir = heading(track, track[track.length - 1].t + (lost ? 7000 : 0))
-  const { ahead, nearby } = approach(reports, m, accuracy, dir)
+  const { dir, m, ahead, nearby } = prioritize(
+    reports,
+    track,
+    track[track.length - 1].t + (lost ? 7000 : 0),
+  )
   const next = lost ? undefined : (ahead ?? nearby)
   const x = (position: number) => 60 + (position - 2825) * 1.12
   return (
