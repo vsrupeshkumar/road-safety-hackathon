@@ -79,7 +79,7 @@
         "f1": 99.92,
         "accuracy": 99.92
       },
-      "live": {
+      "previous": {
         "n": 4000,
         "positive": 2000,
         "issued": 1997,
@@ -89,6 +89,17 @@
         "recall": 99.85,
         "f1": 99.92,
         "accuracy": 99.92
+      },
+      "live": {
+        "n": 4000,
+        "positive": 2000,
+        "issued": 1988,
+        "correct": 1987,
+        "emptyCorrect": 1999,
+        "precision": 99.95,
+        "recall": 99.35,
+        "f1": 99.65,
+        "accuracy": 99.65
       }
     },
     "combined": {
@@ -169,7 +180,7 @@
         "f1": 78.37,
         "accuracy": 85.19
       },
-      "live": {
+      "previous": {
         "n": 24000,
         "positive": 10000,
         "issued": 6498,
@@ -179,6 +190,17 @@
         "recall": 64.64,
         "f1": 78.36,
         "accuracy": 85.19
+      },
+      "live": {
+        "n": 24000,
+        "positive": 10000,
+        "issued": 9772,
+        "correct": 9726,
+        "emptyCorrect": 13976,
+        "precision": 99.53,
+        "recall": 97.26,
+        "f1": 98.38,
+        "accuracy": 98.76
       }
     },
     "noisy": {
@@ -259,7 +281,7 @@
         "f1": 83.28,
         "accuracy": 85.67
       },
-      "live": {
+      "previous": {
         "n": 4000,
         "positive": 2000,
         "issued": 1425,
@@ -269,6 +291,17 @@
         "recall": 71.25,
         "f1": 83.21,
         "accuracy": 85.63
+      },
+      "live": {
+        "n": 4000,
+        "positive": 2000,
+        "issued": 1848,
+        "correct": 1834,
+        "emptyCorrect": 1994,
+        "precision": 99.24,
+        "recall": 91.7,
+        "f1": 95.32,
+        "accuracy": 95.7
       }
     },
     "spike": {
@@ -349,7 +382,7 @@
         "f1": 99.77,
         "accuracy": 99.78
       },
-      "live": {
+      "previous": {
         "n": 4000,
         "positive": 2000,
         "issued": 1991,
@@ -359,6 +392,17 @@
         "recall": 99.55,
         "f1": 99.77,
         "accuracy": 99.78
+      },
+      "live": {
+        "n": 4000,
+        "positive": 2000,
+        "issued": 1996,
+        "correct": 1996,
+        "emptyCorrect": 2000,
+        "precision": 100,
+        "recall": 99.8,
+        "f1": 99.9,
+        "accuracy": 99.9
       }
     },
     "gap": {
@@ -439,7 +483,7 @@
         "f1": 0,
         "accuracy": 50
       },
-      "live": {
+      "previous": {
         "n": 4000,
         "positive": 2000,
         "issued": 0,
@@ -449,6 +493,17 @@
         "recall": 0,
         "f1": 0,
         "accuracy": 50
+      },
+      "live": {
+        "n": 4000,
+        "positive": 2000,
+        "issued": 1995,
+        "correct": 1995,
+        "emptyCorrect": 2000,
+        "precision": 100,
+        "recall": 99.75,
+        "f1": 99.87,
+        "accuracy": 99.88
       }
     },
     "stop": {
@@ -529,7 +584,7 @@
         "f1": 0,
         "accuracy": 99.97
       },
-      "live": {
+      "previous": {
         "n": 4000,
         "positive": 0,
         "issued": 0,
@@ -539,6 +594,17 @@
         "recall": null,
         "f1": null,
         "accuracy": 100
+      },
+      "live": {
+        "n": 4000,
+        "positive": 0,
+        "issued": 2,
+        "correct": 0,
+        "emptyCorrect": 3998,
+        "precision": 0,
+        "recall": null,
+        "f1": 0,
+        "accuracy": 99.95
       }
     },
     "turn": {
@@ -619,7 +685,7 @@
         "f1": 68.14,
         "accuracy": 75.8
       },
-      "live": {
+      "previous": {
         "n": 4000,
         "positive": 2000,
         "issued": 1085,
@@ -629,6 +695,17 @@
         "recall": 52.55,
         "f1": 68.14,
         "accuracy": 75.8
+      },
+      "live": {
+        "n": 4000,
+        "positive": 2000,
+        "issued": 1943,
+        "correct": 1914,
+        "emptyCorrect": 1985,
+        "precision": 98.51,
+        "recall": 95.7,
+        "f1": 97.08,
+        "accuracy": 97.47
       }
     }
   },
@@ -663,11 +740,17 @@
           "reverse": 0,
           "unknown": 2030
         },
-        "live": {
+        "previous": {
           "n": 7531,
           "forward": 5477,
           "reverse": 0,
           "unknown": 2054
+        },
+        "live": {
+          "n": 7531,
+          "forward": 5284,
+          "reverse": 9,
+          "unknown": 2238
         }
       },
       "moving": {
@@ -695,11 +778,17 @@
           "reverse": 0,
           "unknown": 22
         },
-        "live": {
+        "previous": {
           "n": 4650,
           "forward": 4628,
           "reverse": 0,
           "unknown": 22
+        },
+        "live": {
+          "n": 4650,
+          "forward": 4598,
+          "reverse": 1,
+          "unknown": 51
         }
       }
     },
@@ -733,11 +822,17 @@
           "reverse": 0,
           "unknown": 2344
         },
-        "live": {
+        "previous": {
           "n": 7531,
           "forward": 5160,
           "reverse": 0,
           "unknown": 2371
+        },
+        "live": {
+          "n": 7531,
+          "forward": 5284,
+          "reverse": 3,
+          "unknown": 2244
         }
       },
       "moving": {
@@ -765,11 +860,17 @@
           "reverse": 0,
           "unknown": 22
         },
-        "live": {
+        "previous": {
           "n": 4650,
           "forward": 4626,
           "reverse": 0,
           "unknown": 24
+        },
+        "live": {
+          "n": 4650,
+          "forward": 4599,
+          "reverse": 1,
+          "unknown": 50
         }
       }
     },
@@ -803,11 +904,17 @@
           "reverse": 2,
           "unknown": 3212
         },
-        "live": {
+        "previous": {
           "n": 7531,
           "forward": 4322,
           "reverse": 1,
           "unknown": 3208
+        },
+        "live": {
+          "n": 7531,
+          "forward": 5157,
+          "reverse": 1,
+          "unknown": 2373
         }
       },
       "moving": {
@@ -835,19 +942,25 @@
           "reverse": 1,
           "unknown": 351
         },
-        "live": {
+        "previous": {
           "n": 4650,
           "forward": 4302,
           "reverse": 0,
           "unknown": 348
+        },
+        "live": {
+          "n": 4650,
+          "forward": 4601,
+          "reverse": 0,
+          "unknown": 49
         }
       }
     }
   ],
   "timing": {
     "n": 24000,
-    "sum": 7320,
-    "medianUs": 3.244999999878928,
-    "p95Us": 4.637000000002445
+    "sum": 11221,
+    "medianUs": 3.2850000000053114,
+    "p95Us": 6.980999999996129
   }
 }

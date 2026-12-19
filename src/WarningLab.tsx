@@ -7,22 +7,30 @@ const reports = [
   { m: 2825, kind: 'Pothole', confirmed: true },
   { m: 3075, kind: 'Blind crossing', confirmed: true },
 ]
-const modes = ['Outbound', 'Return', 'Weak GPS'] as const
+const modes = ['Outbound', 'Return', 'Weak GPS', 'U-turn', 'GPS lost', 'GPS back'] as const
 
 export function WarningLab() {
   const [mode, choose] = useState<(typeof modes)[number]>()
   const back = mode === 'Return'
   const accuracy = mode === 'Weak GPS' ? 45 : 8
-  const readings = [2828, 2840, 2850, 2862, 2878, 2884, 2904, 2900].map((value, i) => ({
-    t: i * 1000,
+  const lost = mode === 'GPS lost'
+  const restored = mode === 'GPS back'
+  const turning = mode === 'U-turn'
+  const path = turning
+    ? [2852, 2864, 2876, 2888, 2900, 2912, 2924, 2912, 2900]
+    : restored
+      ? [2804, 2816, 2900]
+      : [2828, 2840, 2850, 2862, 2878, 2884, 2904, 2900]
+  const readings = path.map((value, i) => ({
+    t: restored && i === 2 ? 8000 : i * 1000,
     m: back ? 5800 - value : value,
     accuracy,
   }))
   const track = readings.reduce<Reading[]>(record, [])
   const m = track[track.length - 1].m
-  const dir = heading(track, 7000)
+  const dir = heading(track, track[track.length - 1].t + (lost ? 7000 : 0))
   const { ahead, nearby } = approach(reports, m, accuracy, dir)
-  const next = ahead ?? nearby
+  const next = lost ? undefined : (ahead ?? nearby)
   const x = (position: number) => 60 + (position - 2825) * 1.12
   return (
     <>
@@ -87,31 +95,41 @@ export function WarningLab() {
                 {dir ? (
                   <path
                     d="M-8 -9L11 0L-8 9L-4 0Z"
-                    transform={back ? 'rotate(180)' : ''}
+                    transform={dir < 0 ? 'rotate(180)' : ''}
                     fill="#202526"
                   />
                 ) : (
                   <circle r="7" fill="#202526" />
                 )}
-                <text y="55">You</text>
+                <text y="55">{lost ? 'Last fix' : 'You'}</text>
               </g>
             </svg>
             <div className="labResult">
-              <span>Nearest report</span>
+              <span>{lost ? 'Last report' : 'Nearest report'}</span>
               <b>Pothole · 75 m</b>
             </div>
             <div className="labResult activeResult">
               <span>Live ride</span>
               <b>
-                {ahead ? `${ahead.kind} · ${Math.abs(ahead.m - m)} m ahead` : 'Direction uncertain'}
+                {lost
+                  ? 'Warnings paused'
+                  : ahead
+                    ? `${ahead.kind} · ${Math.abs(ahead.m - m)} m ahead`
+                    : 'Direction uncertain'}
               </b>
             </div>
             <p>
-              {!dir
-                ? 'The fixes are accurate to only ±45 m. You still see the nearest report, with no claim that it’s ahead.'
-                : back
-                  ? 'You’re heading back toward Baramunda. The pothole is now in front of you. Both methods agree.'
-                  : 'You’ve passed the pothole. The last GPS reading drifted back 4 m, but the eight readings together show you’re still heading toward Vani Vihar.'}
+              {lost
+                ? 'No fix for seven seconds. The marker shows your last position. Switch to GPS back to see what happens on the first fresh reading.'
+                : restored
+                  ? 'The new fix is 84 m beyond the last one. It agrees with your earlier movement, so the crossing comes back into view immediately.'
+                  : turning
+                    ? 'Two readings show you coming back toward Baramunda. The pothole is now ahead, even though most of the earlier readings point the other way.'
+                    : !dir
+                      ? 'The fixes are accurate to only ±45 m. You still see the nearest report, with no claim that it’s ahead.'
+                      : back
+                        ? 'You’re heading back toward Baramunda. The pothole is now in front of you. Both methods agree.'
+                        : 'You’ve passed the pothole. The last GPS reading drifted back 4 m, but the eight readings together show you’re still heading toward Vani Vihar.'}
             </p>
           </div>
         </Modal>

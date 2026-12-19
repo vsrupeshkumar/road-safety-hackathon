@@ -1,4 +1,4 @@
-import { approach, heading, record, type Reading } from './approach.ts'
+import { approach, heading, record, gapMs, recoveryMs, type Reading } from './approach.ts'
 import { packVote, readVote, voteFresh, type Vote } from './transfer.ts'
 import { useEffect, useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
@@ -129,6 +129,8 @@ function useGPS() {
     setGps((prev) => {
       if (!p) return { track: [] }
       if (prev.fix && p.timestamp < prev.fix.timestamp) return prev
+      // An old cached fix must not end an outage.
+      if (!prev.fix && p.timestamp <= (prev.track.at(-1)?.t ?? -Infinity)) return prev
       const { latitude, longitude, accuracy, speed } = p.coords
       const { m, offset } = project(latitude, longitude)
       const history = prev.fix?.timestamp === p.timestamp ? [] : prev.track
@@ -138,6 +140,17 @@ function useGPS() {
       }
     })
   }
+  const lastReading = track.at(-1)?.t
+  useEffect(() => {
+    if (lastReading == null) return
+    const timer = setTimeout(
+      () => {
+        setGps((prev) => (prev.track.at(-1)?.t === lastReading ? { ...prev, track: [] } : prev))
+      },
+      Math.max(0, lastReading + recoveryMs + 1 - Date.now()),
+    )
+    return () => clearTimeout(timer)
+  }, [lastReading])
   const [error, fail] = useState('')
   useEffect(() => {
     if (!active) return
@@ -168,9 +181,12 @@ function useGPS() {
         },
         (e) => {
           if (!live) return
-          update(undefined)
           if (e.code === 1) denied()
-          else fail('Waiting for a GPS fix. Move to an open area when safe.')
+          else {
+            // Hide the fix immediately. Keep only time-limited corridor samples.
+            setGps((prev) => ({ track: prev.track }))
+            fail('Waiting for a GPS fix. Move to an open area when safe.')
+          }
         },
         { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 },
       )
@@ -259,12 +275,15 @@ export function Live({
   }, [clearInvite, invite])
   const net = useNetwork()
   const fresh = active && current(fix, Date.now()) ? fix : undefined
+  const interrupted = fresh && Date.now() - fresh.timestamp > gapMs
   const coords = fresh?.coords
   const speed = coords?.speed
   const match = coords && project(coords.latitude, coords.longitude)
   const onRoad = match && coords && coords.accuracy <= 50 && match.offset <= 80 ? match : undefined
   const stopped = typeof speed !== 'number' || speed <= 1
   const here = onRoad && Math.min(Math.ceil(lengthM / 50) - 1, Math.floor(onRoad.m / 50))
+  // The direction deadline is shorter than the existing 30 s parked
+  // reporting window. An explicit GPS error removes the fix entirely.
   const blocked = !stopped
     ? 'Stop safely before reporting.'
     : !onRoad
@@ -298,17 +317,20 @@ export function Live({
     error ||
     (fix && !fresh
       ? 'GPS reading expired. Waiting for a new fix.'
-      : !coords
-        ? active
-          ? 'Finding your position…'
-          : 'Start while parked. Your location stays on this phone.'
-        : coords.accuracy > 50
-          ? 'Low accuracy. Reports need a fix within ±50 m.'
-          : !onRoad
-            ? 'Outside the NH 16 pilot corridor. Group reports are disabled.'
-            : `${sector(onRoad.m)} · ${range(onRoad.m)} from Baramunda`)
+      : interrupted
+        ? 'GPS delayed. Warnings paused until the next fix.'
+        : !coords
+          ? active
+            ? 'Finding your position…'
+            : 'Start while parked. Your location stays on this phone.'
+          : coords.accuracy > 50
+            ? 'Low accuracy. Reports need a fix within ±50 m.'
+            : !onRoad
+              ? 'Outside the NH 16 pilot corridor. Group reports are disabled.'
+              : `${sector(onRoad.m)} · ${range(onRoad.m)} from Baramunda`)
   const dir = heading(track, Date.now())
-  const warning = onRoad && coords && approach(spots, onRoad.m, coords.accuracy, dir)
+  const warning =
+    !interrupted && onRoad && coords && approach(spots, onRoad.m, coords.accuracy, dir)
   const closest = warning && (warning.ahead ?? warning.nearby)
   const close = () => {
     show('')
@@ -396,9 +418,15 @@ export function Live({
                 <>
                   <div className="between">
                     <h2 className="row">My phone</h2>
-                    <span className={`status ${!fresh ? 'idle' : ''}`}>
+                    <span className={`status ${!fresh || interrupted ? 'idle' : ''}`}>
                       <i />
-                      {fresh ? 'GPS active' : active ? 'Searching' : 'GPS off'}
+                      {interrupted
+                        ? 'Last known position'
+                        : fresh
+                          ? 'GPS active'
+                          : active
+                            ? 'Searching'
+                            : 'GPS off'}
                     </span>
                   </div>
                   <div className="stats">
@@ -707,6 +735,12 @@ export function Live({
                 Only report while parked. Share the current 50 m segment, time, hazard and a random
                 browser ID with the group server. Reports retry for up to 15 minutes.
               </p>
+              {interrupted && !reportWarning && fresh && (
+                <p role="status">
+                  Last fix {Math.max(0, Math.floor((now - fresh.timestamp) / 1000))} s ago. Report
+                  only if you are still parked in this segment.
+                </p>
+              )}
               {reportWarning && <p role="alert">{reportWarning}</p>}
               {kinds.map((kind) => (
                 <button

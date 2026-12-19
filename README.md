@@ -12,11 +12,13 @@ A rider with no data can still get a pothole report to the group. Another rider 
 
 ## Check which warning comes first
 
-Open **Hazard desk → Compare warnings** while parked. Try **Outbound**, **Return** and **Weak GPS**. The offline simulation uses the same directional ranking as Live ride. A crossing 175 m ahead now takes priority over a pothole 75 m behind. Unknown direction leaves a proximity cue. No continuous location history is sent to the group.
+Open **Hazard desk → Compare warnings** while parked. Try **U-turn**, **GPS lost** and **GPS back**. The offline exercise uses the same direction estimator as Live ride. Directional priorities pause after five seconds without a fresh fix. Up to ten seconds after the last fix, a clear displacement consistent with earlier motion can restore a warning immediately. Contradictory fixes require new evidence. No continuous location history is sent to the group.
 
-[2026 competition research and results](docs/Competition.md) · [Six runs in CSV](docs/benchmark.csv) · [Seattle consistency check and synthetic results](docs/benchmark.json) · [Desktop comparison](docs/screens/direction.png) · [Phone view](docs/screens/weak.png)
+[Current results and limitations](docs/Recovery.md) · [NH 16 replay](docs/india.csv) · [Six simulated runs](docs/benchmark.csv) · [2026 competition research](docs/Competition.md)
 
-Run `node --experimental-strip-types scripts/benchmark.mjs` to reproduce the simulated comparison without any GPS files. On 24,000 simulated decisions the new rule matched the expected result 85.19% of the time against 56.62% for the former nearest-report rule. Precision was 99.48% and recall was 64.64%. These are priority decisions on supplied reports. They cannot establish field performance or lives saved.
+Run `python3 scripts/rerun.py` with Python 3.10+ and Node 22.14+ to repeat the six original seeds, their controls and the Indian GPS replays offline. Results go to `.data/results`. For the optional Seattle comparison pass the Microsoft data directory described in the [research report](docs/Competition.md).
+
+Across 144,000 simulated decisions, accuracy was 98.74% and recall was 97.18%. A separate Bhubaneswar replay with public GPS data, simulated hazards and a 10 m accuracy assumption scored 96.55% and 96.05%. Inserted seven-second gaps in those Indian tracks reduced recall to 93.31%. No physical U-turn, crash or road-injury outcome is labeled by these data.
 
 ## Practise at a crossing
 

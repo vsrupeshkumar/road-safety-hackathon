@@ -47,9 +47,11 @@ test('stops, gaps, bad accuracy, implausible jumps and stale fixes cannot claim 
   assert.equal(record(a, { ...p, t: 1500 }), a)
 })
 
-test('a U-turn suppresses the old direction and eventually recovers', () => {
+test('a U-turn neutralizes the first conflicting fix and switches on the second', () => {
   const u = [0, 10, 20, 30, 40, 50, 40, 30]
-  assert.equal(heading(series(u), 7000), 0)
+  assert.equal(heading(series(u.slice(0, -1)), 6000), 0)
+  assert.equal(heading(series(u), 7000), -1)
+  assert.equal(heading(series(u.map((x) => 500 - x)), 7000), 1)
   assert.equal(heading(series([...u, 20, 10, 0, -10]), 11000), -1)
 })
 
@@ -65,10 +67,51 @@ test('strong sustained reversal can switch promptly without waiting for the whol
   assert.equal(heading(series([0, 18, 36, 54, 72, 90, 108, 126, 95]), 8000), 0)
 })
 
-test('the first confident post-gap fix needs a new baseline', () => {
+test('clear displacement restores direction on the first fix and remains stable', () => {
   let t = series([0, 10, 20, 30])
   for (const i of [10, 11, 12]) {
     t = record(t, { m: i * 10, t: i * 1000, accuracy: 8 })
-    assert.equal(heading(t, i * 1000), i === 12 ? 1 : 0)
+    assert.equal(heading(t, i * 1000), 1)
   }
+})
+
+test('a short gap is not a license to extrapolate, contradict a trend, or revive a stale fix', () => {
+  for (const sign of [1, -1]) {
+    const prior = series([0, 12, 25].map((x) => sign * x))
+    const next = (m, t = 9000, speed = null) =>
+      heading(record(prior, { t, m: m * sign, accuracy: 10, speed }), t)
+    assert.equal(heading(prior, 8999), 0)
+    assert.equal(next(105), sign)
+    assert.equal(next(32), 0)
+    assert.equal(next(-40), 0)
+    assert.equal(next(105, 12001), 0)
+    assert.equal(next(105, 9000, 0), 0)
+    assert.equal(next(900), 0)
+  }
+})
+
+test('after a contradictory outage, new evidence can establish the reverse direction', () => {
+  let track = series([0, 12, 24, 36])
+  for (const [t, m, expected] of [
+    [10000, 0, 0],
+    [11000, -10, 0],
+    [12000, -20, -1],
+  ]) {
+    track = record(track, { t, m, accuracy: 8 })
+    assert.equal(heading(track, t), expected)
+  }
+})
+
+test('repeated fixes after stopping support departure, jitter does not', () => {
+  assert.equal(heading(series([0, 0, 0, 0, 0, 0, 0, 2, 6]), 8000), 1)
+  assert.equal(heading(series([0, 0, 1, -1, 0, -2, 1, 2, 1]), 8000), 0)
+  assert.equal(heading(series([0, 10, 20, 30, 40, 48, 52, 55, 56]), 8000), 0)
+})
+
+test('the approach ranking follows a reversal without exposing a stale behind warning', () => {
+  const path = [2852, 2864, 2876, 2888, 2900, 2912, 2924, 2912, 2900]
+  const track = series(path)
+  const dir = heading(track, 8000)
+  assert.equal(approach(reports, 2900, 8, dir).ahead, reports[0])
+  assert.equal(heading(track, 13001), 0)
 })

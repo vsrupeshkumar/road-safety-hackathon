@@ -1,6 +1,8 @@
 # Which warning should a rider see next?
 
-**RoadRelay · NH 16, Bhubaneswar · 19 December 2026**
+**Historical comparison at revision 4cc072b · NH 16, Bhubaneswar · 19 December 2026**
+
+The [recovery update](Recovery.md) supersedes the performance figures below. The competitor review and original benchmark remain available for comparison.
 
 A rider has just passed a pothole. It is 75 m behind them. A blind crossing lies 175 m ahead. The old app put the pothole first. The new app highlights the crossing. Turn around, and the pothole becomes useful again.
 
@@ -161,7 +163,7 @@ Before field deployment, use a closed course and consenting participants. Log gr
 
 ## Reproduce the numbers
 
-From the project root, use Node 22.14 or later and Python 3.10 or later. The simulation needs no downloaded trip. The optional Seattle replay reads three files from Microsoft. The repository contains aggregate results and code. It does not redistribute the raw drive.
+To repeat this historical report, use revision `4cc072b`. From the project root, use Node 22.14 or later and Python 3.10 or later. The simulation needs no downloaded trip. The optional Seattle replay reads three files from Microsoft. The repository contains aggregate results and code. It does not redistribute the raw drive.
 
 ~~~sh
 npm ci
@@ -183,4 +185,4 @@ do
 done
 ~~~
 
-The aggregate snapshot is in [benchmark.json](benchmark.json) and all six runs are in [benchmark.csv](benchmark.csv). Timing varies by machine. The CSV contains raw counts so each rate can be recalculated. Blank precision or recall means the denominator was zero.
+The aggregate snapshot is in [benchmark.json](baseline/benchmark.json) and all six runs are in [benchmark.csv](baseline/benchmark.csv). Timing varies by machine. The CSV contains raw counts so each rate can be recalculated. Blank precision or recall means the denominator was zero.
