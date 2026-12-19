@@ -1,0 +1,583 @@
+.wrap.records {
+  width: min(92%, 1210px);
+  padding-bottom: 116px;
+}
+.records .intro h1 {
+  font-size: clamp(1.75rem, 2.6vw, 2.65rem);
+  letter-spacing: -0.05em;
+}
+.records .intro p {
+  font-size: 14px;
+}
+.hazardWorkspace {
+  display: grid;
+  grid-template-columns: minmax(386px, 40%) 1fr;
+  gap: 22px;
+  align-items: start;
+}
+.evidence,
+.reportMap {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 21px;
+  box-shadow: 0 2px 3px #16191e06;
+  min-width: 0;
+}
+.evidence {
+  padding: 0 21px;
+}
+.reportTabs,
+.reportTitle {
+  display: flex;
+  align-items: center;
+  height: 66px;
+  gap: 19px;
+  border-bottom: 1px solid var(--line);
+}
+.reportTabs button {
+  font-size: 13px;
+  color: var(--muted);
+  height: 100%;
+  font-weight: 580;
+  gap: 6px;
+  position: relative;
+}
+.reportTabs button[aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: 710;
+}
+.reportTabs [aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  width: 100%;
+  height: 3px;
+  background: var(--signal);
+  border-radius: 2px;
+}
+.reportTabs b {
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding-inline: 4px;
+  font-size: 11px;
+  color: var(--muted);
+  background: var(--wash);
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.reportTabs [aria-pressed="true"] b {
+  color: var(--surface);
+  background: var(--ink);
+}
+.reportRow {
+  padding: 19px 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+}
+.reportRow + .reportRow {
+  border-top: 1px solid var(--line);
+}
+.reportRow:hover .reportType b {
+  color: var(--signal);
+}
+.reportRow > svg {
+  color: var(--muted);
+  width: 16px;
+}
+.reportIcon {
+  display: grid;
+  place-items: center;
+  align-self: start;
+  background: var(--lift);
+  color: var(--muted);
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  flex-shrink: 0;
+}
+.reportIcon.verified {
+  background: var(--warm);
+  color: var(--amber);
+}
+.reportIcon svg {
+  width: 21px;
+  height: 21px;
+}
+.reportInfo {
+  flex: 1;
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 510;
+}
+.reportInfo small {
+  font-size: 12px;
+}
+.reportType {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.reportType b {
+  font-size: 16px;
+  letter-spacing: -0.03em;
+}
+.reportType em {
+  font-size: 11px;
+  font-weight: 610;
+  padding: 4px 8px;
+  border-radius: 7px;
+  line-height: 1.15;
+}
+.reportTitle {
+  padding: 0 21px;
+  gap: 8px;
+  font-weight: 690;
+}
+.reportTitle svg {
+  color: var(--signal);
+}
+.reportTitle span {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 480;
+}
+.reportMap .mapStage {
+  height: clamp(440px, 54vh, 670px);
+  background: var(--lift);
+  border-radius: 0 0 20px 20px;
+}
+.reportMap .map:not(.full) {
+  border-radius: inherit;
+  --pad: 16px;
+}
+.ledgerTools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.ledgerTools .filters button {
+  background: none;
+  color: var(--muted);
+}
+.ledgerTools .filters [aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--surface);
+}
+.findEvent {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--lift);
+  padding: 0 12px;
+  border-radius: 10px;
+  color: var(--muted);
+  height: 38px;
+}
+.findEvent:focus-within {
+  outline: 2px solid var(--signal);
+}
+.findEvent input {
+  border: none;
+  background: none;
+  padding: 0;
+  width: 175px;
+  font: inherit;
+  outline: none;
+  color: var(--ink);
+}
+.noMatches {
+  padding-block: 36px;
+  text-align: center;
+  color: var(--muted);
+}
+.noMatches .link {
+  text-decoration: underline;
+  display: inline;
+}
+@media (max-width: 880px) {
+  .wrap.records {
+    width: calc(100% - 2 * var(--inset));
+    padding-bottom: 16px;
+  }
+  .hazardWorkspace {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .evidence,
+  .reportMap {
+    width: 100%;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+  .reportMap {
+    order: -1;
+  }
+  .reportMap .mapStage {
+    height: clamp(250px, 33dvh, 340px);
+    border-radius: 16px;
+  }
+  .reportTitle {
+    display: none;
+  }
+  .reportMap .map:not(.full) {
+    --pad: 10px;
+  }
+  .reportRow {
+    gap: 10px;
+    padding-block: 15px;
+  }
+  .reportType b {
+    font-size: 15px;
+  }
+  .reportInfo small {
+    font-size: 11px;
+  }
+  .reportIcon {
+    width: 33px;
+    height: 33px;
+    border-radius: 11px;
+  }
+  .reportTabs {
+    height: 45px;
+    gap: 14px;
+  }
+  .reportTabs button {
+    gap: 4px;
+  }
+  .ledgerTools {
+    flex-direction: column-reverse;
+    gap: 0;
+    align-items: stretch;
+  }
+  .ledgerTools .filters {
+    padding-block: 14px;
+    gap: 2px;
+  }
+  .ledgerTools .filters button {
+    padding-inline: 8px;
+  }
+  .findEvent input {
+    flex: 1;
+    min-width: 0;
+  }
+}
+@media (max-width: 380px) {
+  .reportTabs {
+    gap: 9px;
+  }
+  .reportTabs button {
+    font-size: 12px;
+  }
+  .ledgerTools .filters button {
+    font-size: 11px;
+    padding-inline: 5px;
+  }
+  .reportRow {
+    gap: 7px;
+  }
+  .reportType {
+    gap: 6px;
+  }
+  .reportInfo small {
+    font-size: 10.5px;
+  }
+}
+dialog:has(.forecastGrid) {
+  max-width: min(860px, 95vw);
+  border-radius: 24px;
+}
+.forecastGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  gap: 24px;
+}
+.forecastGrid .seg {
+  margin-bottom: 15px;
+}
+.forecastMain {
+  min-width: 0;
+}
+.forecastMain .compare {
+  font-weight: 610;
+  margin: 18px 0 14px;
+  gap: 18px;
+}
+.forecastMain .wide {
+  margin-top: 0;
+}
+.forecastMain .assumption {
+  font-size: 12px;
+  margin: 14px 0 0;
+}
+.forecastNotes {
+  padding: 20px;
+  background: var(--lift);
+  border-radius: 17px;
+}
+.forecastNotes .samples {
+  padding: 11px 0;
+  letter-spacing: -0.024em;
+  font-size: 13px;
+}
+.forecastNotes .wide {
+  font-size: 13px;
+  padding-inline: 8px;
+}
+.forecastNotes .forecastKind {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 16px 0 4px;
+  font-weight: 630;
+}
+.forecastKind svg {
+  color: var(--signal);
+}
+.forecastNotes h3:first-child {
+  margin-top: 0;
+}
+.marginStats {
+  display: flex;
+  flex-direction: column;
+  margin-top: 15px;
+  font-size: 12px;
+  color: var(--muted);
+  gap: 4px;
+}
+.marginStats b {
+  font-size: 30px;
+  font-weight: 690;
+  letter-spacing: -0.05em;
+  color: var(--ink);
+}
+.marginStats[data-short="true"] b {
+  color: var(--red);
+}
+.hold {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 14px;
+  font-size: 18px;
+  font-weight: 630;
+  height: 160px;
+  border-radius: 18px;
+  background: var(--lift);
+}
+.hold svg {
+  width: 40px;
+  height: 40px;
+  color: var(--signal);
+}
+.testTrack {
+  --coast: #a1adc3;
+  --brake: #ff773d;
+  padding: 18px;
+  background: linear-gradient(126deg, #21252a, #121418);
+  box-shadow: inset 0 1px 0 #ffffff31;
+  border-radius: 17px;
+  color: white;
+}
+.trackHead,
+.trackHead span,
+.laneSummary,
+.trackControl {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.trackHead {
+  font-size: 12px;
+  margin-bottom: 18px;
+}
+.trackHead b {
+  font-size: 15px;
+  margin-right: auto;
+  letter-spacing: -0.035em;
+}
+.trackHead span {
+  gap: 5px;
+  color: #d7dce2;
+  font-size: 11px;
+}
+.trackHead i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--coast);
+}
+.trackHead span:last-child i {
+  background: var(--brake);
+}
+.laneSummary {
+  font-size: 13px;
+  color: white;
+  margin-bottom: 6px;
+}
+.laneSummary span {
+  font-size: 11px;
+  color: #c6cbd4;
+  font-variant-numeric: tabular-nums;
+}
+.laneSummary strong {
+  margin-left: auto;
+  font-size: 16px;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.asphalt {
+  background:
+    radial-gradient(#ffffff0c 0.55px, transparent 0.8px) 0 0 / 3px 3px,
+    linear-gradient(0deg, #ffffff20 1.5px, transparent 1.5px calc(100% - 1.5px), #ffffff20 0),
+    linear-gradient(#22262a, #383d41 22%, #343a40 72%, #24272b);
+  border-radius: 7px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  position: relative;
+  margin-bottom: 14px;
+}
+.asphalt::before {
+  content: "";
+  position: absolute;
+  inset: 8px 0;
+  border-block: 1px solid #ffffff74;
+}
+.asphalt::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, #ffffff46 0 16px, transparent 16px 32px);
+}
+.run {
+  position: absolute;
+  inset: 9px 18px 9px 53px;
+  display: flex;
+  align-items: center;
+  border-left: 1px dashed #fff8;
+  z-index: 1;
+}
+.run i {
+  display: block;
+  position: absolute;
+  height: 5px;
+  background: var(--coast);
+  border-radius: 1px;
+}
+.run .brakingPath {
+  background: var(--brake);
+  box-shadow: 0 0 12px #ff71285e;
+}
+.run .stopLine {
+  height: 100%;
+  width: 2px;
+  background: #ff884f;
+}
+.testBike {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  translate: -98% 0;
+  width: 49px;
+  height: 44px;
+  filter: drop-shadow(-3px 4px 3px #0008);
+}
+.testBike img {
+  width: 100%;
+}
+.testBike svg {
+  width: 34px;
+  height: 34px;
+}
+.trackControl {
+  padding-top: 4px;
+  font-variant-numeric: tabular-nums;
+  gap: 15px;
+}
+.trackControl button {
+  font-size: 12px;
+  border-radius: 24px;
+  padding: 9px 14px;
+  background: #fff;
+  color: #17191b;
+  font-weight: 680;
+  min-width: 105px;
+}
+.trackControl button:hover {
+  background: #ebebec;
+}
+.trackControl button svg {
+  width: 14px;
+  height: 14px;
+}
+.trackControl input {
+  flex: 1;
+  min-width: 0;
+  accent-color: #ff723e;
+  cursor: pointer;
+}
+.trackControl span {
+  color: #e1e4e8;
+  font-size: 12px;
+}
+@media (max-width: 755px) {
+  dialog:has(.forecastGrid) {
+    max-width: min(94vw, 510px);
+  }
+  .forecastGrid {
+    grid-template-columns: 100%;
+    gap: 16px;
+  }
+  .forecastNotes {
+    padding: 15px;
+  }
+  .testTrack {
+    padding: 14px;
+  }
+  .testTrack .trackHead {
+    gap: 8px;
+  }
+  .trackHead b {
+    font-size: 13px;
+  }
+  .trackHead span {
+    font-size: 10px;
+  }
+  .trackControl {
+    gap: 8px;
+  }
+  .trackControl button {
+    padding-inline: 10px;
+    min-width: 97px;
+  }
+}
+@media (max-width: 380px) {
+  .testTrack .trackHead {
+    flex-wrap: wrap;
+  }
+  .trackHead b {
+    width: 100%;
+  }
+  .laneSummary {
+    gap: 5px;
+  }
+  .laneSummary span {
+    font-size: 10px;
+  }
+  .testTrack {
+    padding: 11px;
+  }
+}

@@ -1,8 +1,10 @@
+import { BrakeTest } from './BrakeTest.tsx'
 import { riderText, type Language } from './preferences.ts'
 import { type ReactNode, useRef, useState, useEffect } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import {
   X,
+  Motorbike,
   TriangleAlert,
   ShieldCheck,
   Ambulance,
@@ -30,9 +32,11 @@ import {
   kinds,
   type Kind,
   stopping,
+  reactionSeconds,
+  deceleration,
   checkMs,
 } from './engine.ts'
-import { sector, location, km, range, lengthM } from './route.ts'
+import { sector, location, km, hazardDistance, range, lengthM } from './route.ts'
 export const time = (at: number) =>
   new Date(at).toLocaleTimeString('en-GB', { hour12: false, timeZone: 'Asia/Kolkata' })
 export function Modal({
@@ -216,97 +220,120 @@ export function Forecast({ ride: r, send, now }: { ride: Ride; send: Send; now: 
   const target = Math.max(15, Math.min(chosen, r.speed - 1))
   const slower = stopping(target, r.wet)
   return (
-    <>
-      <fieldset className="seg" aria-label="Road surface">
-        {[false, true].map((wet) => (
-          <button
-            type="button"
-            key={String(wet)}
-            onClick={() => {
-              if (r.wet !== wet) send({ type: 'surface' })
-            }}
-            aria-pressed={r.wet === wet}
-          >
-            {wet ? <CloudRain /> : <Sun />}
-            {wet ? 'Wet road' : 'Dry road'}
-          </button>
-        ))}
-      </fieldset>
-      <h3>{h ? `${h.kind} · ${range(h.m - r.m)} ahead` : 'No confirmed hazards ahead'}</h3>
-      <div className="bars">
-        {[...new Set([r.speed, ...(target >= 15 && target < r.speed ? [target] : [])])].map(
-          (speed) => (
-            <div key={speed}>
-              {speed} km/h{' '}
-              <span>
-                <i style={{ width: `${(stopping(speed, r.wet) / 60) * 100}%` }} />
-              </span>
-              <b>{stopping(speed, r.wet)} m</b>
-            </div>
-          ),
+    <div className="forecastGrid">
+      <div className="forecastMain">
+        <fieldset className="seg" aria-label="Road surface">
+          {[false, true].map((wet) => (
+            <button
+              type="button"
+              key={String(wet)}
+              onClick={() => {
+                if (r.wet !== wet) send({ type: 'surface' })
+              }}
+              aria-pressed={r.wet === wet}
+            >
+              {wet ? <CloudRain /> : <Sun />}
+              {wet ? 'Wet road' : 'Dry road'}
+            </button>
+          ))}
+        </fieldset>
+        {r.speed > 0 ? (
+          <BrakeTest
+            key={[r.speed, r.wet, target].join('-')}
+            speed={r.speed}
+            wet={r.wet}
+            target={target}
+          />
+        ) : (
+          <div className="hold">
+            <Motorbike />
+            {r.m === lengthM ? 'Ride complete' : 'Stopped for inspection'}
+          </div>
         )}
-      </div>
-      <p>
-        {margin !== null && (
+        {r.speed > 15 && target < r.speed && target >= 15 && (
           <>
-            At {r.speed} km/h, the model predicts a <strong>{Math.abs(margin)} m</strong>{' '}
-            {margin >= 0 ? 'stopping margin' : 'shortfall'}.{' '}
+            <label className="compare">
+              Compare at {target} km/h{' '}
+              <input
+                aria-label="Comparison speed"
+                type="range"
+                min="15"
+                max={r.speed - 1}
+                value={target}
+                onChange={(e) => adjust(Number(e.target.value))}
+              />
+            </label>
+            <button
+              type="button"
+              className="btn dark wide"
+              onClick={() => send({ type: 'reduce', speed: target })}
+            >
+              Simulate {target} km/h · Save {stop - slower} m <ArrowRight />
+            </button>
           </>
         )}
-        Assumes a 1.5 s reaction and {r.wet ? '2.6' : '4.5'} m/s² deceleration. This is an
-        illustrative comparison.
-      </p>
-      {r.speed > 15 && target < r.speed && target >= 15 && (
-        <>
-          <label className="compare">
-            Compare at {target} km/h{' '}
-            <input
-              aria-label="Comparison speed"
-              type="range"
-              min="15"
-              max={r.speed - 1}
-              value={target}
-              onChange={(e) => adjust(Number(e.target.value))}
-            />
-          </label>
-          <button
-            type="button"
-            className="btn dark wide"
-            onClick={() => send({ type: 'reduce', speed: target })}
-          >
-            Simulate {target} km/h · Save {stop - slower} m <ArrowRight />
-          </button>
-        </>
-      )}
-      <hr />
-      <h3>Tyre pressure outlook</h3>
-      <p>Last three readings, 100 m apart</p>
-      <div className="samples">
-        <ChartSpline />
-        {psi.map((v) => v.toFixed(1)).join('  →  ')} psi
+        <p className="assumption">
+          Model only. Assumes a {reactionSeconds} s reaction and {deceleration(r.wet)} m/s²
+          deceleration. Actual stopping distance varies.
+        </p>
       </div>
-      <p>
-        {!tyre
-          ? 'Unreliable sensor trend'
-          : tyre.risk
-            ? `At this rate, pressure reaches the demo limit of 25 psi in ${range(tyre.distance)} near ${sector(r.m + tyre.distance)}.`
-            : `Pressure stays above the model limit of 25 psi for the remaining ${km(lengthM - r.m)}.`}
-      </p>
-      {r.m < lengthM &&
-        (r.speed === 0 ? (
-          <button type="button" className="btn dark wide" onClick={() => send({ type: 'resume' })}>
-            Simulate inspection &amp; repair
-          </button>
-        ) : r.leakAt === null ? (
-          <button type="button" className="btn wide" onClick={() => send({ type: 'leak' })}>
-            Simulate a slow leak
-          </button>
+      <aside className="forecastNotes">
+        <h3>Road ahead</h3>
+        {h ? (
+          <>
+            <div className="forecastKind">
+              <TriangleAlert />
+              {h.kind} · {hazardDistance(h.m - r.m)}
+            </div>
+            <p>
+              {sector(h.m)} · {h.count} reports
+            </p>
+          </>
         ) : (
-          <button type="button" className="btn dark wide" onClick={() => send({ type: 'stop' })}>
-            Stop for inspection
-          </button>
-        ))}
-    </>
+          <p>No confirmed hazards ahead.</p>
+        )}
+        {margin !== null && r.speed > 0 && (
+          <div className="marginStats" data-short={margin < 0}>
+            <b>{Math.abs(margin)} m</b>
+            <span>
+              {margin >= 0 ? 'stopping margin' : 'shortfall'} at {r.speed} km/h
+            </span>
+          </div>
+        )}
+        <hr />
+        <h3>Tyre pressure outlook</h3>
+        <p>Last three readings, 100 m apart</p>
+        <div className="samples">
+          <ChartSpline />
+          {psi.map((v) => v.toFixed(1)).join('  →  ')} psi
+        </div>
+        <p>
+          {!tyre
+            ? 'Unreliable sensor trend'
+            : tyre.risk
+              ? `At this rate, pressure reaches the demo limit of 25 psi in ${range(tyre.distance)} near ${sector(r.m + tyre.distance)}.`
+              : `Pressure stays above the model limit of 25 psi for the remaining ${km(lengthM - r.m)}.`}
+        </p>
+        {r.m < lengthM &&
+          (r.speed === 0 ? (
+            <button
+              type="button"
+              className="btn dark wide"
+              onClick={() => send({ type: 'resume' })}
+            >
+              Simulate inspection &amp; repair
+            </button>
+          ) : r.leakAt === null ? (
+            <button type="button" className="btn wide" onClick={() => send({ type: 'leak' })}>
+              Simulate a slow leak
+            </button>
+          ) : (
+            <button type="button" className="btn dark wide" onClick={() => send({ type: 'stop' })}>
+              Stop for inspection
+            </button>
+          ))}
+      </aside>
+    </div>
   )
 }
 export function HazardInfo({
@@ -314,7 +341,9 @@ export function HazardInfo({
   ride,
   send,
   close,
+  approach,
 }: {
+  approach?: () => void
   h: Hazard
   ride: Ride
   send: Send
@@ -333,8 +362,10 @@ export function HazardInfo({
         <div>
           <strong>{h.confirmed ? 'Confirmed by riders' : 'Awaiting corroboration'}</strong>
           <p>
-            {h.m > Math.round(ride.m) ? `${range(h.m - ride.m)} ahead` : 'At or behind rider'} ·{' '}
-            {sector(h.m)}
+            {h.m > Math.round(ride.m)
+              ? `${hazardDistance(h.m - ride.m)} ahead`
+              : 'At or behind rider'}{' '}
+            · {sector(h.m)}
           </p>
         </div>
       </div>
@@ -353,6 +384,11 @@ export function HazardInfo({
         Three riders must report the same hazard in this 50 m stretch within 15 minutes. A warning
         expires one hour after the last corroboration.
       </p>
+      {approach && (
+        <button className="btn dark wide" type="button" onClick={approach}>
+          Review approach in 3D <ArrowRight />
+        </button>
+      )}
       {!h.confirmed && next && (
         <button
           type="button"

@@ -357,7 +357,7 @@ body:has(.roadScene) .dock {
   }
   .roadScene .mapTools {
     top: auto;
-    bottom: 126px;
+    bottom: 110px;
     right: var(--edge-space);
   }
   .roadScene .mapTools button {
@@ -675,5 +675,108 @@ body:has(.roadScene) .dock {
 @media (min-width: 881px) and (max-width: 1010px) {
   .roadScene .mapSwitch {
     left: 46%;
+  }
+}
+.roadScene .routeInset {
+  position: absolute;
+  right: var(--edge-space);
+  bottom: 83px;
+  z-index: 2;
+  border: 1px solid #ffffff65;
+  border-radius: 21px;
+  display: block;
+  overflow: hidden;
+  isolation: isolate;
+  width: clamp(195px, 17vw, 262px);
+  aspect-ratio: 252 / 150;
+  background: #171e25f2;
+  color: white;
+  box-shadow: 0 10px 36px #07091052;
+}
+.routeInset canvas,
+.routeInset > svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+}
+.routeInset canvas {
+  opacity: 0.74;
+}
+.routeInset > span {
+  position: absolute;
+  top: 10px;
+  left: 11px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 650;
+  text-shadow: 0 1px 4px #000;
+}
+.routeInset span svg {
+  width: 14px;
+  height: 14px;
+}
+.routeInset small {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  color: #fff;
+  font-size: 9px;
+  text-shadow: 0 0 3px black;
+}
+.routeInset:hover {
+  outline: 2px solid #fff;
+}
+.roadScene:has(.routeInset) .mapTools {
+  bottom: calc(94px + clamp(116px, 10.12vw, 156px));
+}
+@media (min-width: 881px) {
+  .roadScene .mapTools .mapBox {
+    width: 44px;
+    height: 44px;
+  }
+  .replay:has(.roadScene) .sideContent {
+    padding-bottom: 8px;
+  }
+}
+.roadScene .mapTools .surfaceToggle {
+  font-size: 12px;
+  gap: 6px;
+  padding: 0 14px;
+  border-radius: 23px;
+  width: auto;
+  height: 44px;
+}
+.roadScene[data-wet="true"] .mapTools .surfaceToggle {
+  background: #1b457fea;
+  color: #fff;
+}
+.roadScene .mapTools button:hover {
+  background: var(--ink);
+  color: var(--surface);
+}
+@media (max-width: 880px) {
+  .roadScene .mapTools {
+    gap: 6px;
+  }
+  .roadScene .mapTools .surfaceToggle {
+    padding: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--frame);
+  }
+  .roadScene .surfaceToggle span {
+    display: none;
+  }
+}
+@media (max-width: 370px) {
+  .roadScene .mapTools .surfaceToggle {
+    width: 30px;
+    height: 30px;
   }
 }

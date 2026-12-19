@@ -12,6 +12,8 @@ The map and phone reviews found overlapping facility links, unchecked GPS failur
 
 ## C. Implementation
 
+- [Hazard review](../src/HazardDesk.tsx) uses the same filtered observations for its map pins and report list. Offset markers retain a leader back to their source. The replay shortcut computes the warning position using the current speed and road surface.
+- [Stopping comparison](../src/BrakeTest.tsx) runs both bikes on one timeline. Opening the forecast pauses the ride. Changing the target only previews it until the user applies it. Both lanes use constant speed during the 1.5-second reaction followed by constant deceleration until each vehicle stops. The display rounds stopping distances up to whole metres.
 - The [navigation dock](../src/Dock.tsx) keeps the same hit targets as its icons move. The [film](../src/RideStory.tsx) reuses those icons and renders a separate 48 km/h tracking shot from the local street model. Seeking moves only the film clock. The on-screen distance in that shot is illustrative.
 - [Ride monitor](../src/RoadStage.tsx) draws the original motorcycle and street locally with [instanced geometry](../src/scene/model.ts). It loads the renderer on demand. Live GPS stays on the [map](../src/Map.tsx). WebGL failure preserves the active ride on that map.
 - [Safety engine](../src/engine.ts) calculates one inspection point and uses a consistent warning threshold. The map, advisory, event log and 3D stopping line use the same ride state. The renderer adds no measured road or vehicle data.
@@ -21,7 +23,7 @@ The map and phone reviews found overlapping facility links, unchecked GPS failur
 
 ## D. Verification evidence
 
-Rendering the MP4 during the initial test run caused several short waits to expire. A focus check also exposed a missing keyboard return after Escape. The final run used a clean installation, the corrected dialog and no concurrent video rendering.
+The browser tests include the route inset, a 320-pixel hazard map, event search, opening a report in 3D and scrubbing the offline brake test.
 
 Local Linux checks used Node 24.22.3 and Chromium 156.0.8078.79. The production tests used isolated browser sessions and a separate SQLite test directory.
 
@@ -30,13 +32,13 @@ Local Linux checks used Node 24.22.3 and Chromium 156.0.8078.79. The production 
 | Clean installation | Passed | `npm ci --no-audit --no-fund` installed 44 packages in a separate copy. |
 | Build | Passed | `npm run check` compiled the production site and generated the service worker. Two nonfatal Lucide client directive notices remain. |
 | Type checking | Passed | `tsc --noEmit` checked the app, Playwright tests and build configurations. |
-| Linting | Passed | `npm run lint` checked 46 files with Biome. |
-| Unit tests | Passed | `npm test` passed 43 total Node checks. These include 13 engine tests, 10 additional safety cases, 3 recovery tests and 6 relay and data checks. |
+| Linting | Passed | `npm run lint` checked 54 files with Biome. |
+| Unit tests | Passed | `npm test` passed 46 total Node checks. These include 13 engine tests, 3 braking tests, 10 additional safety cases, 3 recovery tests and 6 relay and data checks. |
 | Integration tests | Passed | The other 11 Node tests include SQLite restart, concurrent duplicates, a busy writer, provider outages, validation of UTF-8 requests and graceful CLI shutdown. |
-| End-to-end tests | Passed 35 of 35 | `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e` covered film playback without data, keyboard focus, dock spacing, offline camera changes, two-tab upgrades, storage damage, rejected and mismatched receipts, inspection and repair, GPS errors, three-phone delivery, expiry and responsive layouts. |
+| End-to-end tests | Passed 37 of 37 | `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e` covered film playback without data, keyboard focus, dock spacing, offline camera changes, two-tab upgrades, storage damage, rejected and mismatched receipts, inspection and repair, GPS errors, three-phone delivery, expiry and responsive layouts. |
 | Runtime verification | Passed | At the same 106 m hazard gap and 48 km/h, the scene displayed 66 m to the modelled braking point on dry pavement and 51 m on wet pavement. The browser test also disabled connectivity, reloaded and moved between 3D and map views at the same distance. |
-| Dependency and size checks | Completed | `npm audit --omit=dev` reported zero known production dependency issues. The build is about 1.82 MB before submission materials. Three.js core and the scene renderer together are about 142 kB with gzip. No physical-device performance benchmark was run. |
-| Submission media | Passed | `ffprobe` measured a 16-second film and a 92.29-second captioned walkthrough in H.264. Eight updated slides passed package and layout validation. The screenshots are captures of the running app. |
+| Dependency and size checks | Completed | `npm audit --omit=dev` reported zero known production dependency issues. The build is about 1.84 MB before submission materials. The shared Three.js, street, profile and rider bundles total about 145 kB with gzip. No physical-device performance benchmark was run. |
+| Submission media | Passed | `ffprobe` measured a 16-second film and a 105.04-second captioned walkthrough in H.264. Eight updated slides passed package and layout validation. The screenshots are captures of the running app. |
 
 ## E. Remaining risks
 

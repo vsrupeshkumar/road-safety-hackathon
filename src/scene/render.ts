@@ -15,6 +15,7 @@ import {
   SRGBColorSpace,
   WebGLRenderer,
 } from 'three'
+import { wetRoad } from './wetRoad.ts'
 import { buildRider } from './rider.ts'
 import { seeded } from './model.ts'
 import { avenue, gantry, period, skyline, street, traffic } from './street.ts'
@@ -311,6 +312,7 @@ export function createScene(canvas: HTMLCanvasElement) {
     scene.add(stripe)
     return stripe
   })
+  let reflection: ReturnType<typeof wetRoad> | undefined
   let width = 0,
     height = 0
   let moving = false
@@ -330,15 +332,23 @@ export function createScene(canvas: HTMLCanvasElement) {
       camera.fov = Math.max(47, Math.min(64, 48 / camera.aspect))
       camera.updateProjectionMatrix()
     }
-    for (const item of lights) item.visible = dark
-    rear.material.opacity = dark ? 0.98 : 0.34
+    if (wet && !reflection) {
+      reflection = wetRoad()
+      scene.add(reflection.mirror)
+    }
+    if (reflection) {
+      reflection.mirror.visible = wet
+      if (wet) reflection.update(m)
+    }
+    for (const item of lights) item.visible = dark || wet
+    rear.material.opacity = dark || wet ? 0.98 : 0.34
     scene.background = dark ? night : day
-    fog.color.set(dark ? 0x394862 : 0xffe1c4)
-    sun.color.set(dark ? 0xbed8ff : 0xffdfaf)
+    fog.color.set(dark ? 0x394862 : wet ? 0xb6c6d3 : 0xffe1c4)
+    sun.color.set(dark ? 0xbed8ff : wet ? 0xd1e0ef : 0xffdfaf)
     ambient.color.set(dark ? 0x99b3ea : 0xe8edff)
     ambient.intensity = dark ? 0.97 : 1.65
-    sun.intensity = dark ? 1.16 : 2.56
-    surface.color.set(wet ? '#9eb0bf' : '#ffffff')
+    sun.intensity = dark ? 1.16 : wet ? 1.91 : 2.56
+    surface.color.set(wet ? '#778193' : '#ffffff')
     const offset = m - startM
     const phase = ((((offset + 30) % period) + period) % period) - 30
     ground.position.z = phase
@@ -376,6 +386,11 @@ export function createScene(canvas: HTMLCanvasElement) {
   return {
     draw,
     dispose() {
+      if (reflection) {
+        scene.remove(reflection.mirror)
+        reflection.mirror.geometry.dispose()
+        reflection.mirror.dispose()
+      }
       scene.traverse((item) => {
         if (item instanceof InstancedMesh) item.dispose()
         if (item instanceof Mesh) {

@@ -25,11 +25,28 @@ import {
   Minimize,
   Hospital,
 } from 'lucide-react'
-import { type Point, position, road, lengthM, hospitals, osmLink, range } from './route.ts'
+import {
+  type Point,
+  position,
+  road,
+  lengthM,
+  hospitals,
+  osmLink,
+  range,
+  hazardDistance,
+} from './route.ts'
 import type { Hazard } from './engine.ts'
 
-type Geo = Record<string, Point[][]>
-type Camera = { w: number; h: number; x: number; y: number; scale: number; dark: boolean }
+export type Geo = Record<string, Point[][]>
+type Camera = {
+  w: number
+  h: number
+  x: number
+  y: number
+  scale: number
+  dark: boolean
+  overview?: boolean
+}
 // Keep the full hospital layer in frame, including sites beyond the highway.
 const north = Math.min(...hospitals.map(({ site }) => site[1]))
 const south = Math.max(...hospitals.map(({ site }) => site[1]))
@@ -62,7 +79,7 @@ const labels: [string, number, number, number?][] = [
   ['Iskcon Temple', 6230, 7420, 2],
   ['Fire Station Square', 3820, 9390, 2],
 ]
-function draw(el: HTMLCanvasElement, data: Geo, c: Camera) {
+export function draw(el: HTMLCanvasElement, data: Geo, c: Camera) {
   const context = el.getContext('2d')
   if (!context) return
   const ctx = context
@@ -90,7 +107,7 @@ function draw(el: HTMLCanvasElement, data: Geo, c: Camera) {
       ctx.fill()
     }
   }
-  const f = Math.min(1.9, Math.max(0.8, Math.sqrt(s * 16)))
+  const f = c.overview ? 0.49 : Math.min(1.9, Math.max(0.8, Math.sqrt(s * 16)))
   function stroke(group: string, color: string, width: number) {
     ctx.beginPath()
     for (const p of data[group] || []) path(p)
@@ -119,7 +136,7 @@ function draw(el: HTMLCanvasElement, data: Geo, c: Camera) {
   ctx.lineWidth = 3.5 / s
   ctx.strokeStyle = night ? '#162024cc' : '#ffffffd9'
   // Labels overwhelm the road network at the smallest hospital overview scale.
-  if (s < 0.018) return
+  if (s < 0.018 || c.overview) return
   for (const [name, x, y, a] of labels) {
     if (
       (a === 2 && s < 0.096) ||
@@ -236,7 +253,17 @@ export function MapView({
         : h < 510
           ? 80
           : 131
-  const bottom = expanded ? 56 : compact ? (live ? 52 : 102) : live ? 90 : h < 510 ? 110 : 148
+  const bottom = expanded
+    ? 56
+    : compact
+      ? showRide
+        ? 102
+        : 52
+      : !showRide
+        ? 90
+        : h < 510
+          ? 110
+          : 148
   const scale =
     Math.min(
       w / (support ? 15500 : compact ? 12300 : 12400),
@@ -276,6 +303,59 @@ export function MapView({
   function tabIndex({ left, top }: ReturnType<typeof place>) {
     return left < 12 || top < 12 || left > w - 12 || top > h - 12 ? -1 : 0
   }
+  // Keep the warning targets separate from the flags and rider. The short
+  // leader points back to the original location even when two reports coincide.
+  const end = place(road[road.length - 1])
+  const start = place(road[0])
+  const endsBelow = end.top < (compact ? 99 : 138)
+  const pins =
+    showHazards && !support
+      ? spots.map((a) => {
+          const anchor = place(position(a.m).point)
+          let pin = anchor
+          if (tabIndex(anchor) === 0) {
+            const diameter = w < 560 && window.innerWidth <= 880 ? 27 : 40
+            const clear = (pt: typeof pin) => {
+              const { left, top } = pt
+              if (
+                left < diameter / 2 ||
+                left > w - diameter / 2 ||
+                top < (compact ? 58 : 73) ||
+                top > h - 23
+              )
+                return false
+              if (left > w - 58 && top > h - 184) return false
+              if (
+                Math.abs(top - end.top - (endsBelow ? 34 : -34)) < 28 &&
+                left > end.left - 95 &&
+                left < end.left + 58
+              )
+                return false
+              if (Math.abs(top - start.top) < 28 && left > start.left && left < start.left + 139)
+                return false
+              return [end, start, ...occupied].every(
+                (other) => Math.hypot(left - other.left, top - other.top) >= diameter,
+              )
+            }
+            if (!clear(pin)) {
+              for (let i = 0; i < 36; i++) {
+                const radius = (Math.floor(i / 12) + 1) * diameter * 0.72
+                const angle = ((i % 12) * Math.PI) / 6
+                const option = {
+                  left: anchor.left - radius * Math.sin(angle),
+                  top: anchor.top - radius * Math.cos(angle),
+                }
+                if (clear(option)) {
+                  pin = option
+                  break
+                }
+              }
+            }
+            occupied.push(pin)
+          }
+          return { a, pin, anchor }
+        })
+      : []
   const next = spots.find((a) => a.confirmed && a.m > Math.round(m))
   function screen(pt: Point) {
     const point = place(pt)
@@ -424,6 +504,20 @@ export function MapView({
             )
           )
         })}
+        {pins.map(
+          ({ a, anchor, pin }) =>
+            pin !== anchor && (
+              <line
+                key={a.key}
+                x1={anchor.left}
+                y1={anchor.top}
+                x2={pin.left}
+                y2={pin.top}
+                stroke="#ff8827"
+                strokeWidth="2.3"
+              />
+            ),
+        )}
         {sites.map(
           ({ hospital, anchor, pin }) =>
             pin !== anchor && (
@@ -448,7 +542,7 @@ export function MapView({
             <span>Baramunda</span>
           </span>
           <span
-            className={`marker end ${Number(place(position(lengthM).point).top) < (compact ? 99 : 138) ? 'belowFlag' : ''}`}
+            className={`marker end ${endsBelow ? 'belowFlag' : ''}`}
             data-close={located && (lengthM - m) * scale < 25}
             style={place(position(lengthM).point)}
           >
@@ -473,49 +567,42 @@ export function MapView({
           <span>{a.name}</span>
         </a>
       ))}
-      {showHazards &&
-        !support &&
-        spots.map((a) => (
-          <button
-            type="button"
-            className={`marker spot ${!a.confirmed ? 'unconfirmed' : !live && a.m <= Math.round(m) ? 'passed' : a === next ? 'near' : 'futureSpot'}`}
-            data-overlap={
-              located && (Math.abs(a.m - m) * scale) / 0.56 < (compact ? 28 : 48)
-                ? 'yes'
-                : undefined
-            }
-            data-kind={a.kind}
-            aria-label={`${a.kind} at ${a.m} m`}
-            key={a.key}
-            style={place(position(a.m).point)}
-            tabIndex={tabIndex(place(position(a.m).point))}
-            onClick={() => {
-              expand(false)
-              select(a)
-            }}
-          >
-            {!a.confirmed ? (
-              <CircleDashed />
-            ) : a.kind === 'Blind crossing' ? (
-              <Footprints />
-            ) : a.kind === 'Loose gravel' ? (
-              <Construction />
-            ) : (
-              <TriangleAlert />
+      {pins.map(({ a, pin }) => (
+        <button
+          type="button"
+          className={`marker spot ${!a.confirmed ? 'unconfirmed' : !live && a.m <= Math.round(m) ? 'passed' : a === next ? 'near' : 'futureSpot'}`}
+          data-kind={a.kind}
+          aria-label={`${a.kind} at ${a.m} m`}
+          key={a.key}
+          style={pin}
+          tabIndex={tabIndex(pin)}
+          onClick={() => {
+            expand(false)
+            select(a)
+          }}
+        >
+          {!a.confirmed ? (
+            <CircleDashed />
+          ) : a.kind === 'Blind crossing' ? (
+            <Footprints />
+          ) : a.kind === 'Loose gravel' ? (
+            <Construction />
+          ) : (
+            <TriangleAlert />
+          )}
+          {a === next &&
+            !live &&
+            located &&
+            !support &&
+            (!compact || expanded) &&
+            pin.top > 132 && (
+              <span className="pinLabel">
+                {a.kind}
+                <b>{hazardDistance(a.m - m)}</b>
+              </span>
             )}
-            {a === next &&
-              !live &&
-              located &&
-              !support &&
-              (!compact || expanded) &&
-              Number(place(position(a.m).point).top) > 114 && (
-                <span className="pinLabel">
-                  {a.kind}
-                  <b>{range(a.m - m)}</b>
-                </span>
-              )}
-          </button>
-        ))}
+        </button>
+      ))}
       {located && (
         <div className="marker rider" style={place(p.point)}>
           <Navigation2

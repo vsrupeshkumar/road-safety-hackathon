@@ -1,5 +1,7 @@
+import { hazardDistance } from './route.ts'
 import { useEffect, useRef, useState } from 'react'
-import { Box, Camera, Hospital, Route, TriangleAlert } from 'lucide-react'
+import { Box, Camera, Hospital, Route, TriangleAlert, Sun, CloudRain } from 'lucide-react'
+import { RouteInset } from './RouteInset.tsx'
 import { MapView } from './Map.tsx'
 import { brakingAt, type Hazard, type Ride } from './engine.ts'
 import type { Frame, createScene } from './scene/render.ts'
@@ -111,10 +113,12 @@ export function RoadStage({
   ride,
   dark,
   spots,
+  surface,
   select,
 }: {
   ride: Ride
   dark: boolean
+  surface: () => void
   spots: Hazard[]
   select: (h: Hazard) => void
 }) {
@@ -143,7 +147,7 @@ export function RoadStage({
       </>
     )
   return (
-    <div className="roadScene">
+    <div className="roadScene" data-wet={ride.wet}>
       <Street ride={ride} dark={dark} angle={angles[camera]} next={next} onFail={fail.current} />
       {next && gap <= 150 && ride.speed > 0 && (
         <button
@@ -155,7 +159,7 @@ export function RoadStage({
           <TriangleAlert />
           <span>
             <strong>
-              {next.kind} · {Math.round(gap)} m
+              {next.kind} · {hazardDistance(gap)}
             </strong>
             <small>
               {reserve < 0 ? `${-reserve} m stopping shortfall` : `Braking point in ${reserve} m`}
@@ -177,7 +181,18 @@ export function RoadStage({
           Hospitals
         </button>
       </div>
+      <RouteInset m={ride.m} spots={spots} open={() => setMode('route')} />
       <div className="mapTools">
+        <button
+          type="button"
+          className="surfaceToggle"
+          onClick={surface}
+          aria-label={ride.wet ? 'Switch simulation to dry road' : 'Switch simulation to wet road'}
+          title={ride.wet ? 'Switch simulation to dry road' : 'Switch simulation to wet road'}
+        >
+          {ride.wet ? <CloudRain /> : <Sun />}
+          <span>{ride.wet ? 'Wet road' : 'Dry road'}</span>
+        </button>
         <button
           type="button"
           className="mapBox"

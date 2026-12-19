@@ -1,4 +1,4 @@
-import { km, lengthM, match, range, sector, startM, units, centres } from './route.ts'
+import { km, lengthM, match, hazardDistance, sector, startM, units, centres } from './route.ts'
 
 export const kinds = ['Pothole', 'Blind crossing', 'Loose gravel'] as const
 export type Kind = (typeof kinds)[number]
@@ -94,9 +94,27 @@ export function classify(s: Signal) {
 }
 
 // Illustrative reaction + constant-deceleration distance. No recommended safe speed.
+export const reactionSeconds = 1.5
+export const deceleration = (wet: boolean) => (wet ? 2.6 : 4.5)
 export function stopping(kph: number, wet: boolean) {
   const v = kph / 3.6
-  return Math.ceil(reactionSeconds * v + (v * v) / (2 * (wet ? 2.6 : 4.5)))
+  return Math.ceil(reactionSeconds * v + (v * v) / (2 * deceleration(wet)))
+}
+
+// Compare both approaches on one clock, with a constant-speed reaction phase.
+// Retain fractional distance until the UI displays the conservative whole-metre stop.
+export function brakeFrame(kph: number, wet: boolean, elapsed: number) {
+  const speed = kph / 3.6
+  const a = deceleration(wet)
+  const duration = speed > 0 ? reactionSeconds + speed / a : 0
+  const t = Math.max(0, Math.min(duration, elapsed))
+  const braking = Math.max(0, t - reactionSeconds)
+  return {
+    duration,
+    metres: speed * t - (a * braking * braking) / 2,
+    kph: t >= duration ? 0 : (speed - a * braking) * 3.6,
+    phase: t >= duration ? 'Stopped' : braking > 0 ? 'Braking' : 'Reacting',
+  }
 }
 export function pressureForecast(psi: number[], remaining: number) {
   // Samples are 100 m apart. Reject isolated sensor spikes.
@@ -181,7 +199,6 @@ export function initial(now: number): Ride {
     ],
   }
 }
-export const reactionSeconds = 1.5
 export function brakingAt(speed: number, wet: boolean, gap: number) {
   const stop = stopping(speed, wet)
   const reserve = Math.floor(gap) - stop
@@ -427,7 +444,7 @@ export function step(state: Ride, action: Action, now: number): Ride {
       log(
         'Hazard',
         a.kind + (h.confirmed ? ' confirmed' : ' reported'),
-        `${h.count} distinct rider${h.count === 1 ? '' : 's'} · ${h.m > Math.round(r.m) ? `${range(h.m - r.m)} ahead` : sector(h.m)}`,
+        `${h.count} distinct rider${h.count === 1 ? '' : 's'} · ${h.m > Math.round(r.m) ? `${hazardDistance(h.m - r.m)} ahead` : sector(h.m)}`,
       )
       break
     }

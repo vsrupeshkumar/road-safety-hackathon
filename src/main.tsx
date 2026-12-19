@@ -1,6 +1,7 @@
 import { useState, useEffect, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
+  Search,
   Sun,
   Moon,
   SkipForward,
@@ -33,9 +34,10 @@ import {
   AlertOctagon,
 } from 'lucide-react'
 import { approachPoint, brakingAt, hazards, forecast, pack, mergePack, type Log } from './engine.ts'
+import { HazardDesk } from './HazardDesk.tsx'
 import { RoadStage } from './RoadStage.tsx'
 import { useRide } from './useRide.ts'
-import { km, range, sector, lengthM } from './route.ts'
+import { km, hazardDistance, range, sector, lengthM } from './route.ts'
 import { CheckIn, Modal, HazardInfo, Forecast, ReportForm, Receipt, time } from './Panels.tsx'
 import { Live, Weather } from './Live.tsx'
 import { invitation, useRelay, useWeather } from './relay.ts'
@@ -46,6 +48,7 @@ import './map.css'
 import { Dock, pages } from './Dock.tsx'
 import { RideStory } from './RideStory.tsx'
 import './studio.css'
+import './review.css'
 const invite = invitation(location.hash)
 if (invite) history.replaceState(null, '', '#live')
 
@@ -125,6 +128,8 @@ function App() {
     selectCase('')
   }
   const open = (v: string) => {
+    // The forecast is a controlled comparison. Keep its starting distance fixed.
+    if (v === 'Trip forecast' && r.playing) send({ type: 'play' })
     show(false)
     set(v)
   }
@@ -195,7 +200,14 @@ function App() {
       <ChevronRight />
     </button>
   ))
-  const filtered = r.logs.filter((l) => filter === 'All' || l.category === filter)
+  const [search, find] = useState('')
+  const filtered = r.logs.filter(
+    (l) =>
+      (filter === 'All' || l.category === filter) &&
+      [l.title, l.detail, l.category].some((value) =>
+        value.toLowerCase().includes(search.trim().toLowerCase()),
+      ),
+  )
   const exportFile = (data: string, name: string) => {
     const link = document.createElement('a')
     link.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }))
@@ -291,8 +303,8 @@ function App() {
               </div>
               <p>
                 {page === 1
-                  ? 'Review reports along NH 16 in Bhubaneswar.'
-                  : 'Replay decisions and handoffs on this device.'}
+                  ? 'Select a report or map pin to inspect the evidence.'
+                  : 'Ride decisions and handoffs saved on this device.'}
               </p>
             </div>
             {page === 1 ? (
@@ -348,7 +360,13 @@ function App() {
         {page === 0 && (
           <div className="workspace replay" data-playing={r.playing}>
             <section className="mapStage" aria-label="Ride map">
-              <RoadStage dark={dark} ride={r} spots={spots} select={(item) => open(item.key)} />
+              <RoadStage
+                surface={() => send({ type: 'surface' })}
+                dark={dark}
+                ride={r}
+                spots={spots}
+                select={(item) => open(item.key)}
+              />
               <div className="player">
                 <button
                   type="button"
@@ -512,13 +530,15 @@ function App() {
                           : warn
                             ? `25 psi in ${range(tyre.distance)}`
                             : urgent
-                              ? `${Math.max(0, margin ?? 0)} m braking reserve`
+                              ? margin !== null && margin < 0
+                                ? `${-margin} m stopping shortfall`
+                                : `${margin ?? 0} m braking reserve`
                               : h
                                 ? `${h.count} rider reports · ${Math.max(1, Math.round(((h.m - r.m) * 3.6) / r.speed))} s away`
                                 : 'Stay aware of road conditions'}
                     </small>
                   </span>
-                  {h && !stopped && !warn && <b className="gap">{range(h.m - r.m)}</b>}
+                  {h && !stopped && !warn && <b className="gap">{hazardDistance(h.m - r.m)}</b>}
                   <ChevronRight />
                 </button>
 
@@ -560,7 +580,7 @@ function App() {
                               </small>
                             </span>
                           </button>
-                          <span>{range(a.m - r.m)}</span>
+                          <span>{hazardDistance(a.m - r.m)}</span>
                           <button
                             type="button"
                             className="icon"
@@ -626,38 +646,7 @@ function App() {
             </aside>
           </div>
         )}
-        {page === 1 && (
-          <section className="card log">
-            <div className="between logTitle">
-              <h2>Road reports</h2>
-              <span>{spots.filter((t) => t.confirmed).length} confirmed</span>
-            </div>
-            {spots.map((item) => (
-              <button
-                type="button"
-                className="deskRow"
-                key={item.key}
-                onClick={() => open(item.key)}
-              >
-                <span className="badge Hazard">
-                  <TriangleAlert />
-                </span>
-                <span>
-                  {item.kind}
-                  <small>
-                    {sector(item.m)} · {item.m} m from start · {item.count} rider
-                    {item.count === 1 ? '' : 's'}
-                  </small>
-                </span>
-                <em className={item.confirmed ? '' : 'gray'}>
-                  {item.confirmed ? 'Confirmed' : 'Pending'}
-                </em>
-                <ChevronRight />
-              </button>
-            ))}
-            {!spots.length && <p>No current reports. Add one above to start a local review.</p>}
-          </section>
-        )}
+        {page === 1 && <HazardDesk spots={spots} open={open} m={r.m} dark={dark} now={now} />}
         {page === 2 && (
           <>
             {!!cases.length && (
@@ -666,21 +655,47 @@ function App() {
                 {cases}
               </section>
             )}
-            <section className="card log">
-              <div className="filters">
-                {['All', 'Hazard', 'Ride', 'Response', 'System'].map((cat) => (
-                  <button
-                    type="button"
-                    key={cat}
-                    aria-pressed={cat === filter}
-                    onClick={() => filterBy(cat)}
-                  >
-                    {cat}
-                  </button>
-                ))}
+            <section className="card log eventLedger">
+              <div className="ledgerTools">
+                <div className="filters">
+                  {['All', 'Hazard', 'Ride', 'Response', 'System'].map((cat) => (
+                    <button
+                      type="button"
+                      key={cat}
+                      aria-pressed={cat === filter}
+                      onClick={() => filterBy(cat)}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+                <label className="findEvent">
+                  <Search />
+                  <input
+                    type="search"
+                    placeholder="Search events"
+                    aria-label="Search events"
+                    value={search}
+                    onChange={(e) => find(e.target.value)}
+                  />
+                </label>
               </div>
               <EventList logs={filtered} />
-              {!filtered.length && <p>No {filter.toLowerCase()} events in this replay yet.</p>}
+              {!filtered.length && (
+                <p className="noMatches">
+                  No events match your selection.{' '}
+                  <button
+                    className="link"
+                    type="button"
+                    onClick={() => {
+                      find('')
+                      filterBy('All')
+                    }}
+                  >
+                    Clear filters
+                  </button>
+                </p>
+              )}
             </section>
           </>
         )}
@@ -727,7 +742,24 @@ function App() {
           </button>
         </Modal>
       ) : matched ? (
-        dialog(matched.kind, <HazardInfo h={matched} ride={r} send={send} close={close} />)
+        dialog(
+          matched.kind,
+          <HazardInfo
+            h={matched}
+            ride={r}
+            send={send}
+            close={close}
+            approach={
+              page === 1 && matched.confirmed && !stopped && r.leakAt === null && matched.m > 0
+                ? () => {
+                    send({ type: 'seek', m: approachPoint(r, matched) })
+                    close()
+                    goto(0)
+                  }
+                : undefined
+            }
+          />,
+        )
       ) : panel === 'Rider view' ? (
         dialog(
           panel,
@@ -753,7 +785,7 @@ function App() {
             </h3>
             {h && !stopped && !warn && (
               <>
-                <strong>{range(h.m - r.m)}</strong>
+                <strong>{hazardDistance(h.m - r.m)}</strong>
                 <p>
                   {urgent
                     ? t.slow

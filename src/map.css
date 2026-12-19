@@ -121,18 +121,6 @@ body:has(.map.full) {
 .end svg {
   width: 15px;
 }
-.spot[data-overlap="yes"] {
-  translate: -50% calc(-50% - 50px);
-}
-.spot[data-overlap="yes"]::after {
-  content: "";
-  width: 2px;
-  height: 18px;
-  background: #ff942d;
-  position: absolute;
-  top: 100%;
-  pointer-events: none;
-}
 .spot {
   background: #ff8a21;
   border: 3px solid #fff;
@@ -674,12 +662,6 @@ body:has(.map.full) {
   }
   .replay .map:not(.full) .zoom {
     bottom: 88px;
-  }
-  .spot[data-overlap="yes"] {
-    translate: -50% calc(-50% - 33px);
-  }
-  .spot[data-overlap="yes"]::after {
-    height: 10px;
   }
   .end.belowFlag span {
     right: 0;

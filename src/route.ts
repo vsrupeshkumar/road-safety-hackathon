@@ -73,6 +73,10 @@ export const sector = (m: number) =>
 export const km = (m: number) => `${(m / 1000).toFixed(1)} km`
 export const range = (m: number) => (m >= 1000 ? km(m) : `${Math.round(m)} m`)
 
+// Use the same whole metres available for stopping as the reserve calculation.
+export const hazardDistance = (m: number) =>
+  m > 0 && m < 1 ? '<1 m' : `${Math.floor(m).toLocaleString('en-IN')} m`
+
 type Resource = { name: string; site: Point; available: boolean; level: number }
 // Fictional resources for a single incident exercise.
 export const units: Resource[] = [

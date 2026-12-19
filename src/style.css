@@ -180,7 +180,6 @@ button:disabled {
   .filters,
   .qr,
   .samples,
-  .bars > div,
   .facts > div,
   footer,
   footer span,
@@ -1084,32 +1083,6 @@ dialog::backdrop {
 .seg button[aria-pressed="true"] {
   background: var(--surface);
   box-shadow: 0 1px 3px #0002;
-}
-.bars {
-  margin: 18px 0;
-}
-.bars > div {
-  gap: 16px;
-  margin: 10px 0;
-  font-size: 13px;
-}
-.bars span {
-  flex: 1;
-  height: 10px;
-  background: var(--lift);
-  border-radius: 10px;
-}
-.bars i {
-  display: block;
-  background: var(--blue);
-  height: 100%;
-  border-radius: 10px;
-}
-.bars > div:first-child i {
-  background: #93a1b4;
-}
-.bars b {
-  min-width: 36px;
 }
 hr {
   border: 0;
