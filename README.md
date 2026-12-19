@@ -10,6 +10,14 @@ A rider with no data can still get a pothole report to the group. Another rider 
 
 ![RoadRelay desktop ride monitor on NH 16](docs/screens/desktop.png)
 
+## Check which warning comes first
+
+Open **Hazard desk → Compare warnings** while parked. Try **Outbound**, **Return** and **Weak GPS**. The offline simulation uses the same directional ranking as Live ride. A crossing 175 m ahead now takes priority over a pothole 75 m behind. Unknown direction leaves a proximity cue. No continuous location history is sent to the group.
+
+[2026 competition research and results](docs/Competition.md) · [Six runs in CSV](docs/benchmark.csv) · [Seattle consistency check and synthetic results](docs/benchmark.json) · [Desktop comparison](docs/screens/direction.png) · [Phone view](docs/screens/weak.png)
+
+Run `node --experimental-strip-types scripts/benchmark.mjs` to reproduce the simulated comparison without any GPS files. On 24,000 simulated decisions the new rule matched the expected result 85.19% of the time against 56.62% for the former nearest-report rule. Precision was 99.48% and recall was 64.64%. These are priority decisions on supplied reports. They cannot establish field performance or lives saved.
+
 ## Practise at a crossing
 
 **Brake practice** opens a separate exercise while the main ride stays paused. Use it while stationary. Choose 30, 40 or 48 km/h and either dry or wet pavement. Select **Start practice**, then tap **Brake** or press **Space** when **Brake now** appears. The cue comes after a variable delay. A premature tap and an unanswered cue have separate retry screens.
@@ -51,7 +59,7 @@ The packaged review ZIP includes a built copy in `dist/`. On a machine with Node
 2. Select **Live GPS → Create group**. The second phone can scan the QR or use **Join group** and paste the invite. The link grants read and write access. Share it only with trusted participants.
 3. Select **Start GPS**. The page displays coordinates, reported accuracy, fix age and speed when supplied. Leave the page or select **Stop GPS** to end the watch. Reports require a fix under 30 seconds old with accuracy of 50 m or better and within 80 m of the sampled road. Detected speeds above 1 m/s block reporting. A missing speed cannot establish that the rider has stopped. Detected positions can match parallel roads. Off the route, GPS sharing still works.
 4. Disconnect the first phone from data. Use **Report at my location** and choose a hazard. Open **Forward offline report** and choose the queued report. Present the text QR or open the SMS draft. For SMS, select a recipient and, on supported phones, a SIM in the native app. Check that the code was populated and send manually. A phone may charge for SMS. With no service, scan the QR and copy its text.
-5. On the connected phone choose **Receive report**, paste the RR1 code, review it and press **Relay to group**. Reconnect the first phone. One original vote should remain. The second and third riders may independently report the same hazard. Three browser profiles reporting the same 50 m segment and type within 15 minutes trigger a warning. A warning covers both directions. Group observations are unverified.
+5. On the connected phone choose **Receive report**, paste the RR1 code, review it and press **Relay to group**. Reconnect the first phone. One original vote should remain. The second and third riders may independently report the same hazard. Three browser profiles reporting the same 50 m segment and type within 15 minutes trigger a warning. Reports cover both directions. With a recent GPS trend, Live ride prioritizes confirmed reports ahead within 500 m. If direction is uncertain, the nearest report within 500 m is labelled by proximity only. Group observations are unverified.
 6. To exercise these steps away from Odisha, run the included browser tests. They supply a test fix near Nayapalli (20.28775, 85.81232) and use actual network isolation and SQLite. No real-world hazard or SMS is submitted.
 
 **Separate location handoff.** With a fresh fix, **Share location by SMS or QR** opens a voluntary exact-coordinate handoff with accuracy and time. Review it first. The app never sends a message automatically. Browser network estimates can also reflect Wi-Fi. They cannot identify a carrier, read SIM slots or switch SIMs.

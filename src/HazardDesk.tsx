@@ -1,3 +1,4 @@
+import { WarningLab } from './WarningLab.tsx'
 import { useState } from 'react'
 import { ChevronRight, Footprints, Construction, TriangleAlert, Route } from 'lucide-react'
 import { MapView } from './Map.tsx'
@@ -87,7 +88,7 @@ export function HazardDesk({
       <div className="reportMap">
         <div className="reportTitle">
           <Route />
-          NH 16 <span>Baramunda to Vani Vihar</span>
+          NH 16 <WarningLab />
         </div>
         <div className="mapStage">
           <MapView spots={visible} m={m} dark={dark} select={(h) => open(h.key)} />

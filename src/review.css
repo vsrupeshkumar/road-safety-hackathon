@@ -140,15 +140,11 @@
   gap: 8px;
   font-weight: 690;
 }
-.reportTitle svg {
+.reportTitle > svg,
+.tryWarning svg {
   color: var(--signal);
 }
-.reportTitle span {
-  margin-left: auto;
-  font-size: 13px;
-  color: var(--muted);
-  font-weight: 480;
-}
+
 .reportMap .mapStage {
   height: clamp(440px, 54vh, 670px);
   background: var(--lift);
@@ -579,5 +575,87 @@ dialog:has(.forecastGrid) {
   }
   .testTrack {
     padding: 11px;
+  }
+}
+
+.reportTitle .tryWarning {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 620;
+  min-height: 42px;
+  gap: 7px;
+}
+.tryWarning svg {
+  width: 17px;
+}
+.tryWarning:hover {
+  color: var(--signal);
+}
+.warningLab {
+  font-weight: 450;
+  display: grid;
+  gap: 14px;
+  margin-top: 16px;
+}
+.warningLab p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.labModes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 4px;
+  background: var(--wash);
+  border-radius: 13px;
+}
+.labModes button {
+  font-size: 13px;
+  font-weight: 630;
+  min-height: 41px;
+  border-radius: 10px;
+}
+.labModes [aria-pressed="true"] {
+  background: var(--surface);
+  box-shadow: 0 1px 5px #0001;
+}
+.warningLab svg {
+  width: 100%;
+  height: auto;
+}
+.warningLab text {
+  font:
+    600 14px Inter,
+    sans-serif;
+  text-anchor: middle;
+  fill: #f9fafb;
+}
+.labResult {
+  padding: 12px 14px;
+  display: flex;
+  justify-content: space-between;
+  gap: 6px 12px;
+  flex-wrap: wrap;
+  border-radius: 12px;
+  background: var(--lift);
+}
+.labResult span {
+  font-weight: 520;
+}
+.activeResult {
+  background: var(--warm);
+  color: var(--amber);
+  margin-top: -7px;
+}
+.liveAlert small {
+  display: block;
+}
+@media (max-width: 880px) {
+  .reportMap .reportTitle {
+    display: flex;
+    height: 48px;
+    padding: 0 2px;
+    border: 0;
   }
 }

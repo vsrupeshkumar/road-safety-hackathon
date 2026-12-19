@@ -2,6 +2,8 @@
 
 ## A. Outcome
 
+Live ride now ranks confirmed hazards by direction and proximity. [The competition analysis and benchmark](Competition.md) describe the change, the comparison against simple alternatives and the limitations of the Seattle drive. The offline exercise in **Hazard desk → Compare warnings** uses the production estimator.
+
 A reviewer can now ride the 6.5 km NH 16 simulation from the helmet or three exterior cameras, inspect hazards on the route map, see where braking would need to start in the model and test the same scenario offline. A separate phone screen runs the opt-in GPS and group relay. The replay, map, screenshots and captioned walkthrough use the same app.
 
 ## B. Root cause and findings
@@ -36,9 +38,9 @@ Local Linux checks used Node 24.22.3 and Chromium 156.0.8078.79. The production 
 | Build | Passed | `npm run check` compiled the production site and generated the service worker. Two nonfatal Lucide client directive notices remain. |
 | Type checking | Passed | `tsc --noEmit` checked the app, Playwright tests and build configurations. |
 | Linting | Passed | `npm run lint` checked 62 files with Biome. |
-| Unit tests | Passed | `npm test` passed 49 total Node checks. These include 13 engine tests, 3 braking tests, 3 practice tests, 10 additional safety cases, 3 recovery tests and 6 relay and data checks. |
+| Unit tests | Passed | `npm test` passed 56 total Node checks. These include 7 direction and prioritization tests, 13 engine tests, 3 braking tests, 3 practice tests, 10 additional safety cases, 3 recovery tests and 6 relay and data checks. |
 | Integration tests | Passed | The other 11 Node tests include SQLite restart, concurrent duplicates, a busy writer, provider outages, validation of UTF-8 requests and graceful CLI shutdown. |
-| End-to-end tests | Passed 39 of 39 | `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e` covered offline keyboard braking, early and missed taps, graphics fallback, film playback without data, keyboard focus, dock spacing, offline camera changes, two-tab upgrades, storage damage, rejected and mismatched receipts, inspection and repair, GPS errors, three-phone delivery, expiry and responsive layouts. |
+| End-to-end tests | Passed 41 of 41 | `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e` covered the offline direction walkthrough, GPS ranking after an offline reload, offline keyboard braking, early and missed taps, graphics fallback, film playback without data, keyboard focus, dock spacing, offline camera changes, two-tab upgrades, storage damage, rejected and mismatched receipts, inspection and repair, GPS errors, three-phone delivery, expiry and responsive layouts. |
 | Runtime verification | Passed | At the same 106 m hazard gap and 48 km/h, the scene displayed 66 m to the modelled braking point on dry pavement and 51 m on wet pavement. The browser test also disabled connectivity, reloaded and moved between 3D and map views at the same distance. |
 | Dependency and size checks | Completed | `npm audit --omit=dev` reported zero known production dependency issues. The build is about 1.87 MB before submission materials. The shared Three.js, street, profile and rider bundles total about 148 kB with gzip. No physical-device performance benchmark was run. |
 | Submission media | Passed | `ffprobe` measured a 16-second film and a 105.04-second captioned walkthrough in H.264. Eight updated slides passed package and layout validation. The 12-image [gallery](screens/index.html) uses production Chromium captures. Desktop images measure 1440 × 900. Phone captures use a 390 × 844 CSS viewport at 2× pixel density. A scripted input triggered the recorded results. The captioned video and pitch cover the earlier replay and group relay workflows. |

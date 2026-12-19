@@ -1,3 +1,4 @@
+import { approach, heading, record, type Reading } from './approach.ts'
 import { packVote, readVote, voteFresh, type Vote } from './transfer.ts'
 import { useEffect, useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
@@ -121,7 +122,22 @@ function validFix({ coords, timestamp }: GeolocationPosition) {
 
 function useGPS() {
   const [active, start] = useState(false)
-  const [fix, update] = useState<GeolocationPosition>()
+  const [{ fix, track }, setGps] = useState<{ fix?: GeolocationPosition; track: Reading[] }>({
+    track: [],
+  })
+  function update(p?: GeolocationPosition) {
+    setGps((prev) => {
+      if (!p) return { track: [] }
+      if (prev.fix && p.timestamp < prev.fix.timestamp) return prev
+      const { latitude, longitude, accuracy, speed } = p.coords
+      const { m, offset } = project(latitude, longitude)
+      const history = prev.fix?.timestamp === p.timestamp ? [] : prev.track
+      return {
+        fix: p,
+        track: offset <= 80 ? record(history, { t: p.timestamp, m, accuracy, speed }) : [],
+      }
+    })
+  }
   const [error, fail] = useState('')
   useEffect(() => {
     if (!active) return
@@ -171,7 +187,7 @@ function useGPS() {
     fail('')
     start(!active)
   }
-  return { active, fix, error, toggle }
+  return { active, fix, track, error, toggle }
 }
 function useNetwork() {
   const net = (navigator as Navigator & { connection?: EventTarget & { effectiveType?: string } })
@@ -220,7 +236,7 @@ export function Live({
   offline: boolean
 }) {
   const { group, join, leave, submit, spots, note, status, saved } = relay
-  const { active, fix, error, toggle } = useGPS()
+  const { active, fix, track, error, toggle } = useGPS()
   const [transfer, write] = useState<{ room: string; vote: Vote }>()
   const [snapshot, capture] = useState<{ message: string; position: GeolocationPosition }>()
   const [segment, target] = useState<number>()
@@ -291,11 +307,9 @@ export function Live({
           : !onRoad
             ? 'Outside the NH 16 pilot corridor. Group reports are disabled.'
             : `${sector(onRoad.m)} · ${range(onRoad.m)} from Baramunda`)
-  const closest =
-    onRoad &&
-    spots
-      .filter((s) => s.confirmed)
-      .sort((a, b) => Math.abs(a.m - onRoad.m) - Math.abs(b.m - onRoad.m))[0]
+  const dir = heading(track, Date.now())
+  const warning = onRoad && coords && approach(spots, onRoad.m, coords.accuracy, dir)
+  const closest = warning && (warning.ahead ?? warning.nearby)
   const close = () => {
     show('')
     select(undefined)
@@ -345,19 +359,25 @@ export function Live({
                 NH 16 <i /> Baramunda to Vani Vihar
               </p>
             </div>
-            {closest && onRoad && (
+            {closest && warning && onRoad && (
               <div className="notice liveAlert">
                 <TriangleAlert />
                 <div>
                   <b>
                     {closest.kind} ·{' '}
-                    {Math.abs(closest.m - onRoad.m) < 50
-                      ? 'In your area'
-                      : `${range(Math.abs(closest.m - onRoad.m))} toward ${closest.m > onRoad.m ? 'Vani Vihar' : 'Baramunda'}`}
+                    {warning.ahead
+                      ? `About ${Math.round(Math.abs(closest.m - onRoad.m) / 10) * 10} m ahead`
+                      : Math.abs(closest.m - onRoad.m) <= warning.margin
+                        ? 'In your area'
+                        : 'Within 500 m'}
                   </b>
                   <small>
-                    {closest.count} group reports · Both directions · {time(closest.last)} IST
+                    {dir ? `Toward ${dir > 0 ? 'Vani Vihar' : 'Baramunda'}` : 'Direction uncertain'}{' '}
+                    · {closest.count} group reports · {time(closest.last)} IST
                   </small>
+                  {warning.ahead && warning.nearby && (
+                    <small>Also in your area · {warning.nearby.kind}</small>
+                  )}
                 </div>
               </div>
             )}
