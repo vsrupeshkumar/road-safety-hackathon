@@ -10,11 +10,21 @@ A rider with no data can still get a pothole report to the group. Another rider 
 
 ![RoadRelay desktop ride monitor on NH 16](docs/screens/desktop.png)
 
+## The landing page and its small tools
+
+Open `/` for a page that explains the project and runs on the same engine as the demo. It holds three small tools:
+
+- **Safest action.** `advise()` compares your speed and the next confirmed hazard. It says to hold your speed, or to slow to the highest whole km/h that still stops inside the gap (`safeSpeed()`).
+- **Stopping-distance calculator.** Move the speed and distance sliders and switch between dry and wet. It uses the same `stopping()` function as the warnings.
+- **Hazard confidence.** Each hazard shows how many of the three needed riders have reported it and how long ago the last report came.
+
+Links: `#ride`, `#hazards`, `#events` and `#live` open those screens. The ride monitor opens on the flat route map. The 3D scene opens from the **3D ride** tab or with `?view=3d`.
+
 ## Check which warning comes first
 
 Open **Hazard desk → Compare warnings** while parked. Try **U-turn**, **GPS lost** and **GPS back**. The offline exercise uses the same direction estimator as Live ride. Directional priorities pause after five seconds without a fresh fix. Up to ten seconds after the last fix, a clear displacement consistent with earlier motion can restore a warning immediately. Contradictory fixes require new evidence. No continuous location history is sent to the group.
 
-[Who would deploy it and what is missing](docs/Deployment.md) · [Current results and limitations](docs/Validation.md) · [NH 16 replay](docs/india.csv) · [Six simulated runs](docs/benchmark.csv) · [2026 competition research](docs/Competition.md)
+[Who would deploy it and what is missing](docs/Deployment.md) · [Chance of winning, estimated honestly](docs/Assessment.md) · [Current results and limitations](docs/Validation.md) · [NH 16 replay](docs/india.csv) · [Six simulated runs](docs/benchmark.csv) · [2026 competition research](docs/Competition.md)
 
 Run `python3 scripts/rerun.py` with Python 3.10+ and Node 22.14+ to repeat the six original seeds, their controls, all four Indian GPS batches, the seven reversal delays and the combined noise and outage test offline. Results go to `.data/results`. For the optional Seattle comparison pass the Microsoft data directory described in the [research report](docs/Competition.md).
 
