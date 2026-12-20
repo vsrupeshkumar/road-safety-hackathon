@@ -1,0 +1,424 @@
+/* RoadRelay identity layer.
+   Road-sign colours for each page (NH green, milestone yellow, signal red, monsoon blue),
+   a display serif for page titles, and motion that only answers navigation.
+   Loaded last so it can restyle the shell without touching page logic. */
+@font-face {
+  font-family: "Instrument Serif";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Instrument Serif";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2") format("woff2");
+}
+
+:root {
+  --nh: #0f5c3a;
+  --milestone: #f4b400;
+  --signal-red: #c8281e;
+  --monsoon: #23409a;
+  --asphalt: #1e2124;
+  --display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, monospace;
+  --band-a: var(--asphalt);
+  --band-b: var(--nh);
+}
+
+/* ---------------------------------------------------------------- page transitions */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.32s;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+::view-transition-new(root) {
+  animation-name: rr-enter;
+}
+::view-transition-old(root) {
+  animation-name: rr-leave;
+}
+@keyframes rr-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes rr-leave {
+  to {
+    opacity: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- shell */
+.extraShell {
+  overflow-x: clip;
+}
+.extraShell[data-page="plan"] {
+  --band-a: #23409a;
+  --band-b: #4b2e83;
+}
+.extraShell[data-page="rooms"] {
+  --band-a: #5b2a6e;
+  --band-b: #23409a;
+}
+.extraShell[data-page="preride"] {
+  --band-a: #0f5c3a;
+  --band-b: #2f7d55;
+}
+.extraShell[data-page="notices"] {
+  --band-a: #9a5a00;
+  --band-b: #c8281e;
+}
+.extraShell[data-page="procedure"] {
+  --band-a: #c8281e;
+  --band-b: #6e1410;
+}
+.extraShell[data-page="lab"] {
+  --band-a: #1e2124;
+  --band-b: #0f5c3a;
+}
+.extraShell[data-page="evidence"] {
+  --band-a: #c8281e;
+  --band-b: #23409a;
+}
+.extraShell[data-page="sources"] {
+  --band-a: #2e3a46;
+  --band-b: #23409a;
+}
+.extraShell[data-page="account"] {
+  --band-a: #1e2124;
+  --band-b: #44403a;
+}
+
+.readBar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
+  height: 3px;
+  background: linear-gradient(90deg, var(--band-a), var(--milestone));
+  transform-origin: 0 50%;
+  transform: scaleX(var(--p, 0));
+  pointer-events: none;
+}
+
+.extraBar {
+  height: 64px;
+  border-bottom: 2px solid var(--ink);
+}
+.extraBar .brand span {
+  font-family: var(--display);
+  font-size: 23px;
+  letter-spacing: 0;
+}
+
+.extraNav {
+  position: relative;
+  gap: 0;
+  padding: 3px;
+  border: 1.5px solid var(--ink);
+  border-radius: 9px;
+  background: var(--surface);
+  box-shadow: 3px 3px 0 var(--ink);
+  flex: 0 1 auto;
+}
+.extraNav a {
+  position: relative;
+  z-index: 1;
+  padding: 6px 11px;
+  border-radius: 6px;
+  font: 600 12.5px / 1.3 var(--mono);
+  letter-spacing: 0;
+  color: var(--ink);
+  transition: color 0.2s;
+}
+.extraNav a:hover {
+  background: var(--wash);
+}
+.extraNav a[aria-current="page"],
+.extraNav a[aria-current="page"]:hover {
+  background: transparent;
+  color: var(--asphalt);
+}
+.navMark {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  border-radius: 6px;
+  background: var(--milestone);
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--asphalt) 35%, transparent);
+  transition:
+    transform 0.38s cubic-bezier(0.3, 1.3, 0.5, 1),
+    width 0.38s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.navClock {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  font: 500 12px / 1 var(--mono);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.navClock i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--signal-red);
+}
+.navClock i.on {
+  background: #2fa36b;
+  animation: rr-pulse 2s infinite;
+}
+@keyframes rr-pulse {
+  50% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, #2fa36b 25%, transparent);
+  }
+}
+@media (max-width: 1180px) {
+  .navClock {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------- page title band */
+.extraMain > * > h1:first-child,
+.extraMain .relayLab > header > h1 {
+  position: relative;
+  margin: -20px calc(50% - 50vw) 8px;
+  padding: 56px calc(50vw - 50%) 74px;
+  color: #fff;
+  font: 400 clamp(40px, 6.4vw, 76px) / 0.98 var(--display);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  background:
+    repeating-linear-gradient(90deg, #ffffffb3 0 26px, transparent 26px 52px) 0 calc(100% - 26px) / 200% 3px no-repeat,
+    radial-gradient(120% 140% at 85% 0%, color-mix(in srgb, var(--band-b) 90%, #fff 10%), transparent 60%),
+    linear-gradient(115deg, var(--band-a), var(--band-b));
+  animation:
+    rr-lane 2.4s linear infinite,
+    rr-title 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  overflow: hidden;
+}
+.extraMain > * > h1:first-child::after,
+.extraMain .relayLab > header > h1::after {
+  display: block;
+  margin-top: 14px;
+  font: italic 400 clamp(20px, 2.6vw, 30px) / 1.15 var(--display);
+  letter-spacing: 0;
+  color: #ffffffc9;
+  content: var(--tagline, "") / "";
+}
+@keyframes rr-lane {
+  to {
+    background-position:
+      -52px calc(100% - 26px),
+      0 0,
+      0 0;
+  }
+}
+@keyframes rr-title {
+  from {
+    opacity: 0;
+    letter-spacing: 0.02em;
+    clip-path: inset(0 0 100% 0);
+  }
+}
+.extraShell[data-page="plan"] { --tagline: "Same road, different choices."; }
+.extraShell[data-page="rooms"] { --tagline: "Talk to the riders on your road."; }
+.extraShell[data-page="preride"] { --tagline: "Thirty seconds before the key turns."; }
+.extraShell[data-page="notices"] { --tagline: "What the road authorities have said."; }
+.extraShell[data-page="procedure"] { --tagline: "Calm steps, in order."; }
+.extraShell[data-page="lab"] { --tagline: "Synthetic riders, honest timings."; }
+.extraShell[data-page="evidence"] { --tagline: "Who is killed on Indian roads, from MoRTH 2024."; }
+.extraShell[data-page="sources"] { --tagline: "Every number, and where it came from."; }
+.extraShell[data-page="account"] { --tagline: "Your rides, kept on your terms."; }
+
+.extraShell h2 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 26px;
+  letter-spacing: -0.01em;
+}
+
+/* ---------------------------------------------------------------- tactile controls */
+.extraShell .card {
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 0.25s;
+}
+.extraShell .card:hover {
+  transform: translateY(-2px);
+  box-shadow: 4px 4px 0 color-mix(in srgb, var(--band-a) 70%, transparent);
+}
+.extraShell button:not(:disabled):active,
+.ov button:not(:disabled):active,
+.ov a.ovGhost:active,
+.ov a.ovOpen:active {
+  transform: scale(0.97);
+}
+.extraShell :focus-visible,
+.ov :focus-visible {
+  outline: 3px solid var(--milestone);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .extraMain > * > h1:first-child,
+  .extraMain .relayLab > header > h1,
+  .navClock i.on {
+    animation: none;
+  }
+  .navMark,
+  .extraShell .card {
+    transition: none;
+  }
+}
+
+.extraNav [aria-current]::after {
+  display: none;
+}
+.extraShell .evidence h2 {
+  font-size: 24px;
+  line-height: 1.15;
+}
+
+/* ---------------------------------------------------------------- landing */
+.ov h1,
+.ov h2 {
+  font-family: var(--display);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+.ovHero h1 {
+  font-size: clamp(3rem, 6.2vw, 5.6rem);
+  font-weight: 400;
+  line-height: 0.95;
+  max-width: 13ch;
+}
+.ovHero h1 em {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.62em;
+  line-height: 1.02;
+  color: var(--nh);
+}
+[data-theme="night"] .ovHero h1 em {
+  color: #7fd3a6;
+}
+.ov h2 {
+  font-size: clamp(2.2rem, 4.2vw, 3.6rem);
+  line-height: 1;
+}
+.ovStats strong {
+  font: 400 clamp(2.8rem, 4.6vw, 4.4rem) / 1 var(--display);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.ovHero {
+  position: relative;
+  isolation: isolate;
+}
+.ovHero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(420px circle at var(--mx, 30%) var(--my, 40%), color-mix(in srgb, var(--milestone) 28%, transparent), transparent 70%);
+  transition: background 0.08s;
+}
+.ovHeroText {
+  animation: rr-hero 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes rr-hero {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+.ovMarquee {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 22px 0 22px 32px;
+  overflow: hidden;
+  color: #fff;
+  background: linear-gradient(100deg, var(--signal-red), #6b2f6f 45%, var(--monsoon));
+  border-bottom: 2px solid var(--ink);
+}
+.ovMarquee p {
+  flex: none;
+  margin: 0;
+  font: 600 12px / 1 var(--mono);
+  opacity: 0.8;
+}
+.ovTrack {
+  display: flex;
+  min-width: 0;
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+.ovTrack > div {
+  display: flex;
+  flex: none;
+  gap: 44px;
+  padding-right: 44px;
+  animation: rr-marquee 38s linear infinite;
+}
+.ovTrack span {
+  font: 400 clamp(20px, 2.2vw, 28px) / 1 var(--display);
+  white-space: nowrap;
+}
+.ovMarquee:hover .ovTrack > div {
+  animation-play-state: paused;
+}
+@keyframes rr-marquee {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+.ovBlock.rr-wait {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.ovBlock.rr-wait.rr-in {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ovTrack > div,
+  .ovHeroText {
+    animation: none;
+  }
+  .ovTrack > div[aria-hidden] {
+    display: none;
+  }
+}
+.ovStats strong span {
+  font-size: inherit;
+}
+.ov .ovMarquee p {
+  color: #fff;
+}
+.ovHero h1 em {
+  background: none;
+  padding: 0;
+  font-style: italic;
+}
+@media (max-width: 520px) {
+  .ovHero h1 {
+    font-size: 2.7rem;
+    max-width: none;
+    overflow-wrap: break-word;
+  }
+}

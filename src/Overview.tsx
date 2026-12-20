@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { type PointerEvent, useEffect, useRef, useState } from 'react'
 import { advise, forecast, type Hazard, type Ride, safeSpeed, stopping } from './engine.ts'
 import { centres, lengthM, match, position, road, sector, units } from './route.ts'
 
@@ -125,6 +125,99 @@ function Calculator({ wet }: { wet: boolean }) {
   )
 }
 
+// Counts up once when it scrolls into view; the final text is always the source value.
+function CountUp({ value }: { value: string }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  const [shown, setShown] = useState(value)
+  useEffect(() => {
+    const el = ref.current
+    const m = value.match(/^([\d.]+)(.*)$/)
+    if (!el || !m || matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window))
+      return
+    const target = Number(m[1])
+    const places = (m[1].split('.')[1] ?? '').length
+    let raf = 0
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return
+        io.disconnect()
+        const start = performance.now()
+        const tick = (t: number) => {
+          const k = Math.min(1, (t - start) / 1100)
+          const eased = 1 - (1 - k) ** 3
+          setShown(k < 1 ? `${(target * eased).toFixed(places)}${m[2]}` : value)
+          if (k < 1) raf = requestAnimationFrame(tick)
+        }
+        raf = requestAnimationFrame(tick)
+      },
+      { threshold: 0.6 },
+    )
+    io.observe(el)
+    return () => {
+      io.disconnect()
+      cancelAnimationFrame(raf)
+    }
+  }, [value])
+  return <span ref={ref}>{shown}</span>
+}
+
+// The light follows the pointer across the hero.
+function spotlight(e: PointerEvent<HTMLElement>) {
+  const r = e.currentTarget.getBoundingClientRect()
+  e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`)
+  e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`)
+}
+
+// What the project stands on, scrolling past like a gantry sign.
+const builtOn = [
+  'MoRTH Road Accidents in India 2024',
+  'OpenStreetMap',
+  'Open-Meteo',
+  'Service worker offline pack',
+  'RR1 signed handoff codes',
+  'SQLite relay',
+  'Theil–Sen direction',
+  'React 19',
+  '1,200 locked synthetic scenarios',
+  '185 unit tests',
+]
+function Marquee() {
+  const row = builtOn.map((t) => <span key={t}>{t}</span>)
+  return (
+    <section className="ovMarquee" aria-label="Built on">
+      <p>Built on</p>
+      <div className="ovTrack">
+        <div>{row}</div>
+        <div aria-hidden="true">{row}</div>
+      </div>
+    </section>
+  )
+}
+
+// Sections below the fold slide in once as the reader reaches them.
+function useReveal() {
+  useEffect(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return
+    const io = new IntersectionObserver(
+      (es) => {
+        for (const e of es)
+          if (e.isIntersecting) {
+            e.target.classList.add('rr-in')
+            io.unobserve(e.target)
+          }
+      },
+      { rootMargin: '0px 0px -10% 0px' },
+    )
+    for (const b of document.querySelectorAll<HTMLElement>('.ovBlock')) {
+      if (b.getBoundingClientRect().top > innerHeight) {
+        b.classList.add('rr-wait')
+        io.observe(b)
+      }
+    }
+    return () => io.disconnect()
+  }, [])
+}
+
 const stats = [
   ['46.2%', 'of 2024 road deaths were two-wheeler occupants'],
   ['20.6%', 'were pedestrians'],
@@ -172,6 +265,7 @@ export function Overview({
   const centre = match(r.m, centres, 2)
   const minutes = (eta: number) => `${Math.max(1, Math.round(eta))} min`
   const ladder = [...spots].sort((a, b) => a.m - b.m).slice(0, 6)
+  useReveal()
   return (
     <div className="ov">
       <header className="ovBar">
@@ -202,12 +296,14 @@ export function Overview({
       </header>
 
       <main>
-        <section className="ovHero">
+        <section className="ovHero" onPointerMove={spotlight}>
           <div className="ovHeroText">
             <p className="ovMono">
               Road Safety Hackathon 2027 · Theme 2 · Two-wheeler riders and pedestrians
             </p>
-            <h1>A pothole reported once is a warning given to every rider behind.</h1>
+            <h1>
+              A pothole reported once <em>is a warning given to every rider behind.</em>
+            </h1>
             <p className="ovSerif">
               Three riders confirm it. The next rider is told how far they need to stop. A phone
               without signal keeps its warnings and hands its report on when it, or a nearby phone,
@@ -254,12 +350,16 @@ export function Overview({
           </aside>
         </section>
 
+        <Marquee />
+
         <section id="problem" className="ovBlock red">
           <h2>The riders most at risk find a hazard by hitting it.</h2>
           <ul className="ovStats">
             {stats.map(([v, t]) => (
               <li key={v}>
-                <strong>{v}</strong>
+                <strong>
+                  <CountUp value={v} />
+                </strong>
                 <span>{t}</span>
               </li>
             ))}

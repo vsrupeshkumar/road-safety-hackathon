@@ -34,6 +34,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { type ReactNode, useEffect, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import { approachPoint, brakingAt, forecast, hazards, type Log, mergePack, pack } from './engine.ts'
 import { HazardDesk } from './HazardDesk.tsx'
@@ -60,6 +61,7 @@ import './overview.css'
 import './editorial.css'
 import './copilot.css'
 import './account.css'
+import './identity.css'
 import { Overview } from './Overview.tsx'
 import { CoPilot, useVoice } from './CoPilot.tsx'
 
@@ -134,12 +136,19 @@ function App() {
       ?.setAttribute('content', dark ? '#0f1725' : '#ffffff')
   }, [theme, dark])
   useEffect(() => {
-    const sync = () => {
+    const apply = () => {
       const n = hashPage()
       const page = extraOf()
       setExtra(page)
       setSite(n < 0 && !page)
       if (n >= 0) go(n)
+    }
+    // Cross-fade between pages where the browser supports view transitions.
+    const sync = () => {
+      const d = document as Document & { startViewTransition?: (f: () => void) => unknown }
+      if (d.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+        d.startViewTransition(() => flushSync(apply))
+      else apply()
     }
     addEventListener('hashchange', sync)
     return () => removeEventListener('hashchange', sync)

@@ -1,4 +1,4 @@
-import { Suspense, lazy } from 'react'
+import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   Bell,
   CircleUser,
@@ -44,6 +44,70 @@ const icons = {
   account: CircleUser,
 }
 
+// Framed page switcher. A highlight slides to the current page and the strip scrolls
+// it into view on narrow screens.
+function Nav({ page }: { page: ExtraPage }) {
+  const ref = useRef<HTMLElement>(null)
+  const [mark, setMark] = useState({ x: 0, w: 0 })
+  useLayoutEffect(() => {
+    const nav = ref.current
+    const active = nav?.querySelector<HTMLAnchorElement>('[aria-current="page"]')
+    if (!nav || !active) return setMark({ x: 0, w: 0 })
+    setMark({ x: active.offsetLeft, w: active.offsetWidth })
+    active.scrollIntoView?.({ block: 'nearest', inline: 'center', behavior: 'smooth' })
+  }, [page])
+  return (
+    <nav ref={ref} className="extraNav" aria-label="More pages">
+      <span className="navMark" aria-hidden="true" style={{ transform: `translateX(${mark.x}px)`, width: mark.w }} />
+      {tabs.map(([id, label]) => (
+        <a key={id} href={`#${id}`} aria-current={page === id ? 'page' : undefined}>
+          {label}
+        </a>
+      ))}
+    </nav>
+  )
+}
+
+// Local time on the corridor, updated every second.
+function Clock() {
+  const [t, setT] = useState(() => new Date())
+  useEffect(() => {
+    const id = setInterval(() => setT(new Date()), 1000)
+    return () => clearInterval(id)
+  }, [])
+  return (
+    <time className="navClock" dateTime={t.toISOString()}>
+      <i aria-hidden="true" className={navigator.onLine ? 'on' : ''} />
+      {t.toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour12: false })} IST
+    </time>
+  )
+}
+
+// Reading progress for long pages.
+function Progress() {
+  const bar = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    let raf = 0
+    const update = () => {
+      raf = 0
+      const max = document.documentElement.scrollHeight - innerHeight
+      bar.current?.style.setProperty('--p', String(max > 0 ? scrollY / max : 0))
+    }
+    const on = () => {
+      if (!raf) raf = requestAnimationFrame(update)
+    }
+    update()
+    addEventListener('scroll', on, { passive: true })
+    addEventListener('resize', on)
+    return () => {
+      removeEventListener('scroll', on)
+      removeEventListener('resize', on)
+      cancelAnimationFrame(raf)
+    }
+  }, [])
+  return <div ref={bar} className="readBar" aria-hidden="true" />
+}
+
 // The pages that sit beside the ride: planning before, help during a crash, and the account
 // after. On a phone they get a tab bar at the bottom and a quiet bar at the top; on a wide
 // screen the same pages sit in a top bar.
@@ -63,19 +127,15 @@ export function Extra({
   now: number
 }) {
   return (
-    <div className="extraShell">
+    <div className="extraShell" data-page={page}>
+      <Progress />
       <header className="extraBar">
         <button type="button" className="brand" aria-label="RoadRelay home" onClick={back}>
           <img src="./mark.svg" alt="" />
           <span>RoadRelay</span>
         </button>
-        <nav className="extraNav" aria-label="More pages">
-          {tabs.map(([id, label]) => (
-            <a key={id} href={`#${id}`} aria-current={page === id ? 'page' : undefined}>
-              {label}
-            </a>
-          ))}
-        </nav>
+        <Nav page={page} />
+        <Clock />
         <div className="extraTools">
           <a
             className="sos"

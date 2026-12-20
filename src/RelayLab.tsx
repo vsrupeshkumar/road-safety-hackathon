@@ -84,8 +84,8 @@ export function RelayLab() {
   return (
     <div className="page relayLab">
       <header>
-        <p className="labBadge">Synthetic replay · not real riders or phones</p>
         <h1>Did the warning arrive before the braking point?</h1>
+        <p className="labBadge">Synthetic replay · not real riders or phones</p>
         <p className="hint">
           Each scenario has a hidden truth: where the hazard is and how the riders move. Four
           conditions see the same reports, clocks and GPS noise. Riders never react to warnings,
