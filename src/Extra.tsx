@@ -1,30 +1,39 @@
-import { Moon, Sun } from 'lucide-react'
+import { Bell, CircleUser, Gauge, GitCompare, Moon, ShieldCheck, Siren, Sun } from 'lucide-react'
 import { Account } from './Account.tsx'
+import type { Hazard } from './engine.ts'
 import { Notices } from './Notices.tsx'
+import { Plan } from './Plan.tsx'
 import { PreRide } from './PreRide.tsx'
 import { Procedure } from './Procedure.tsx'
 
-export type ExtraPage = 'account' | 'procedure' | 'preride' | 'notices'
-const tabs: [ExtraPage, string][] = [
-  ['preride', 'Before you ride'],
-  ['notices', 'Notices'],
-  ['procedure', 'Emergency'],
-  ['account', 'Account'],
+export type ExtraPage = 'account' | 'procedure' | 'preride' | 'notices' | 'plan'
+const tabs: [ExtraPage, string, string][] = [
+  ['plan', 'What if', 'Plan'],
+  ['preride', 'Before you ride', 'Check'],
+  ['notices', 'Notices', 'Alerts'],
+  ['procedure', 'Emergency', 'Emergency'],
+  ['account', 'Account', 'You'],
 ]
 export const extraPages = tabs.map(([id]) => id)
+const icons = { plan: GitCompare, preride: ShieldCheck, notices: Bell, account: CircleUser }
 
-// The pages that sit beside the ride, not inside it: planning before, help during a crash,
-// and the account after.
+// The pages that sit beside the ride: planning before, help during a crash, and the account
+// after. On a phone they get a tab bar at the bottom and a quiet bar at the top; on a wide
+// screen the same pages sit in a top bar.
 export function Extra({
   page,
   dark,
   theme,
   back,
+  spots,
+  now,
 }: {
   page: ExtraPage
   dark: boolean
   theme: () => void
   back: () => void
+  spots: Hazard[]
+  now: number
 }) {
   return (
     <div className="extraShell">
@@ -41,6 +50,14 @@ export function Extra({
           ))}
         </nav>
         <div className="extraTools">
+          <a
+            className="sos"
+            href="#procedure"
+            aria-label="Emergency steps"
+            aria-current={page === 'procedure' ? 'page' : undefined}
+          >
+            <Siren /> <span>SOS</span>
+          </a>
           <button type="button" className="btn" onClick={back}>
             Back to the ride
           </button>
@@ -61,10 +78,29 @@ export function Extra({
           <Procedure />
         ) : page === 'preride' ? (
           <PreRide />
+        ) : page === 'plan' ? (
+          <Plan spots={spots} now={now} />
         ) : (
           <Notices />
         )}
       </main>
+      <nav className="tabBar" aria-label="Tabs">
+        <button type="button" onClick={back}>
+          <Gauge />
+          <span>Ride</span>
+        </button>
+        {tabs
+          .filter(([id]) => id !== 'procedure')
+          .map(([id, , short]) => {
+            const Icon = icons[id as keyof typeof icons]
+            return (
+              <a key={id} href={`#${id}`} aria-current={page === id ? 'page' : undefined}>
+                <Icon />
+                <span>{short}</span>
+              </a>
+            )
+          })}
+      </nav>
     </div>
   )
 }

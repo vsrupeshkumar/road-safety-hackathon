@@ -279,6 +279,8 @@ function App() {
         dark={dark}
         theme={() => changeTheme(dark ? 'day' : 'night')}
         back={() => goto(0)}
+        spots={spots}
+        now={now}
       />
     )
   return (
