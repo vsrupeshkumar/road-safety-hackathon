@@ -426,3 +426,177 @@
     overflow-wrap: break-word;
   }
 }
+
+/* ---------- Ride screen ---------- */
+
+/* Dock: a yellow marker slides to the open tab, like the framed page switcher */
+.dock .dockMark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  background: var(--milestone);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+}
+.dock .dockMark[data-ready] {
+  opacity: 1;
+  transition:
+    transform 0.42s cubic-bezier(0.34, 1.4, 0.5, 1),
+    width 0.3s ease,
+    height 0.3s ease;
+}
+.dock button {
+  position: relative;
+  z-index: 1;
+}
+.dock button[aria-current],
+.dock button[aria-current]:hover {
+  background: transparent;
+  color: #151412;
+}
+.dock button[aria-current] .tile {
+  animation: rr-tap 0.45s cubic-bezier(0.34, 1.6, 0.5, 1);
+}
+.dock [aria-current]::after {
+  display: none;
+}
+@keyframes rr-tap {
+  40% {
+    transform: translateY(-4px) scale(1.12);
+  }
+}
+
+/* The hazard alert: moving hazard tape on its left edge while something is ahead */
+.advisory {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+.advisory:not(.clear) {
+  padding-left: 26px;
+}
+.advisory:not(.clear)::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 10px;
+  background: repeating-linear-gradient(
+    -45deg,
+    #151412 0 7px,
+    var(--milestone) 7px 14px
+  );
+  background-size: 20px 20px;
+  animation: rr-tape 1.1s linear infinite;
+}
+.advisory.danger::before {
+  background-image: repeating-linear-gradient(-45deg, #151412 0 7px, var(--signal-red) 7px 14px);
+  animation-duration: 0.55s;
+}
+.advisory.danger {
+  animation: rr-urgent 1.2s ease-in-out infinite;
+}
+.advisory:hover {
+  transform: translate(-2px, -2px);
+  box-shadow:
+    inset 0 0 0 1px var(--ink),
+    4px 4px 0 var(--ink);
+}
+.advisory .gap {
+  font-family: var(--display);
+  font-size: 1.9rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+@keyframes rr-tape {
+  to {
+    background-position: 0 20px;
+  }
+}
+@keyframes rr-urgent {
+  50% {
+    box-shadow:
+      inset 0 0 0 1px var(--ink),
+      0 0 0 4px color-mix(in srgb, var(--signal-red) 30%, transparent);
+  }
+}
+
+@keyframes rr-lane-low {
+  to {
+    background-position:
+      -52px calc(100% - 18px),
+      0 0,
+      0 0;
+  }
+}
+/* Hazards and Events: the same full-width title band as the other pages */
+main.records {
+  --band-a: #b45309;
+  --band-b: var(--signal-red);
+}
+main[data-ride="events"] {
+  --band-a: var(--asphalt);
+  --band-b: var(--nh);
+}
+main.records > .intro {
+  position: relative;
+  margin: 0 calc(50% - 50vw) 28px;
+  padding: 46px calc(50vw - 50%) 40px;
+  color: #fff;
+  background:
+    linear-gradient(90deg, #ffffff66 0 26px, transparent 26px 52px) 0 calc(100% - 18px) / 52px 3px repeat-x,
+    radial-gradient(90% 140% at 100% 0, #ffffff22, transparent 60%),
+    linear-gradient(120deg, var(--band-a), var(--band-b));
+  animation: rr-lane-low 2.4s linear infinite;
+}
+@media (min-width: 881px) {
+  main.records > .intro {
+    align-items: end;
+  }
+}
+main.records > .intro .btn.dark {
+  background: var(--milestone);
+  color: #151412;
+}
+main.records > .intro h1 {
+  color: #fff;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(40px, 6vw, 68px);
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  animation: rr-title 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+main.records > .intro p {
+  color: #ffffffd9;
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 1.25rem;
+}
+main.records > .intro .sim {
+  background: #ffffff26;
+  color: #fff;
+  box-shadow: inset 0 0 0 1px #ffffff66;
+}
+main.records > .intro .btn:not(.dark) {
+  background: #fff;
+  color: #151412;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .advisory:not(.clear)::before,
+  .advisory.danger,
+  main.records > .intro,
+  main.records > .intro h1,
+  .dock button[aria-current] .tile {
+    animation: none;
+  }
+  .dock .dockMark[data-ready] {
+    transition: none;
+  }
+}

@@ -1,4 +1,4 @@
-import { useRef, type PointerEvent } from 'react'
+import { useLayoutEffect, useRef, type PointerEvent } from 'react'
 import { Activity, Clapperboard, Navigation, TriangleAlert } from 'lucide-react'
 
 export const pages = ['Ride monitor', 'Hazard desk', 'Event log', 'Live ride']
@@ -31,6 +31,21 @@ export function Dock({
   film: () => void
 }) {
   const tray = useRef<HTMLElement>(null)
+  const mark = useRef<HTMLSpanElement>(null)
+  useLayoutEffect(() => {
+    const place = () => {
+      const active = tray.current?.querySelectorAll('button')[page]
+      const m = mark.current
+      if (!active || !m) return
+      m.style.width = `${active.offsetWidth}px`
+      m.style.height = `${active.offsetHeight}px`
+      m.style.transform = `translate(${active.offsetLeft}px, ${active.offsetTop}px)`
+      m.dataset.ready = ''
+    }
+    place()
+    addEventListener('resize', place)
+    return () => removeEventListener('resize', place)
+  }, [page])
   const lift = (event?: PointerEvent<HTMLElement>) => {
     if (event?.pointerType === 'touch') return
     for (const button of tray.current?.querySelectorAll('button') ?? []) {
@@ -48,6 +63,7 @@ export function Dock({
       onPointerMove={lift}
       onPointerLeave={() => lift()}
     >
+      <span className="dockMark" ref={mark} aria-hidden="true" />
       {labels.map((label, i) => (
         <button
           type="button"

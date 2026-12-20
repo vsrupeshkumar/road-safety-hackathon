@@ -96,6 +96,14 @@ function EventList({ logs }: { logs: Log[] }) {
     </div>
   )
 }
+// Cross-fade between screens where the browser supports view transitions and motion is welcome.
+function transition(apply: () => void) {
+  const d = document as Document & { startViewTransition?: (f: () => void) => unknown }
+  if (d.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+    d.startViewTransition(() => flushSync(apply))
+  else apply()
+}
+
 function App() {
   const {
     ride: r,
@@ -143,13 +151,7 @@ function App() {
       setSite(n < 0 && !page)
       if (n >= 0) go(n)
     }
-    // Cross-fade between pages where the browser supports view transitions.
-    const sync = () => {
-      const d = document as Document & { startViewTransition?: (f: () => void) => unknown }
-      if (d.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches)
-        d.startViewTransition(() => flushSync(apply))
-      else apply()
-    }
+    const sync = () => transition(apply)
     addEventListener('hashchange', sync)
     return () => removeEventListener('hashchange', sync)
   }, [])
@@ -311,7 +313,7 @@ function App() {
           </button>
           <Dock
             page={page}
-            go={goto}
+            go={(n) => transition(() => goto(n))}
             film={() => {
               if (r.playing) send({ type: 'play' })
               open('Ride film')
@@ -358,7 +360,10 @@ function App() {
           </div>
         </div>
       </header>
-      <main className={page === 0 || page === 3 ? 'workbench' : 'records wrap'}>
+      <main
+        className={page === 0 || page === 3 ? 'workbench' : 'records wrap'}
+        data-ride={['ride', 'hazards', 'events', 'live'][page]}
+      >
         {repaired && (
           <div role="status" className="notice">
             Some saved ride data was invalid. Valid records were kept.
