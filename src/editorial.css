@@ -1,0 +1,97 @@
+/* Carries the landing page's print look into the ride workbench: paper, ink rules, square corners.
+   Loaded after skin.css. Tokens first, then a few shape rules. Layout is untouched. */
+:root {
+  --ink: #151412;
+  --muted: #4b463b;
+  --line: #151412;
+  --surface: #f4eedd;
+  --lift: #ebe4d2;
+  --wash: #e2d9c2;
+  --key: #1f45a8;
+  --signal: #c2410c;
+  --track: #cc2a1d;
+  --green: #14703a;
+  --mint: #dfeacf;
+  --warm: #f7e4b4;
+  --amberLine: #151412;
+  --amber: #6b2a05;
+  --red: #cc2a1d;
+  --frame: 4px 4px 0 #151412;
+}
+:root[data-theme="night"] {
+  --ink: #efe8d6;
+  --muted: #b9b09b;
+  --line: #efe8d6;
+  --surface: #1b1812;
+  --lift: #16130e;
+  --wash: #26211a;
+  --key: #8ea9f0;
+  --signal: #f1b21e;
+  --track: #e0452f;
+  --green: #7fd69a;
+  --mint: #1c2e1f;
+  --warm: #3a2f12;
+  --amberLine: #efe8d6;
+  --amber: #ffd27a;
+  --frame: 4px 4px 0 #000;
+}
+body {
+  background-color: var(--lift);
+  background-image: radial-gradient(color-mix(in srgb, var(--ink) 7%, transparent) 1px, transparent 1px);
+  background-size: 5px 5px;
+}
+.side,
+.card,
+.advisory,
+.instrument,
+.player,
+.btn,
+.network,
+.icon,
+.mapSwitch,
+.mapTools,
+.dock {
+  border-radius: 0;
+}
+.card,
+.instrument,
+.advisory {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.side {
+  box-shadow: inset -2px 0 0 var(--ink);
+}
+.btn {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink), 3px 3px 0 var(--ink);
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.84rem;
+  letter-spacing: 0;
+}
+.btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+.btn.dark {
+  background: #f1b21e;
+  color: #151412;
+}
+.dock {
+  box-shadow: inset 0 0 0 2px var(--ink), 4px 4px 0 var(--ink);
+  backdrop-filter: none;
+  background: var(--surface);
+}
+.dock button {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+header {
+  border-bottom-color: var(--ink);
+}
+.network,
+.icon {
+  border-color: var(--ink);
+}
+.roadScene canvas.street {
+  filter: none;
+}
