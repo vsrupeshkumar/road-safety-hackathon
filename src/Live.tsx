@@ -291,7 +291,7 @@ export function Live({
   clearInvite?: () => void
   offline: boolean
 }) {
-  const { group, join, leave, submit, spots, note, status, saved } = relay
+  const { group, join, leave, submit, spots, note, status, saved, age, splits } = relay
   const { active, fix, track, fixes, error, toggle } = useGPS()
   const [transfer, write] = useState<{ room: string; vote: Vote }>()
   const [snapshot, capture] = useState<{ message: string; position: GeolocationPosition }>()
@@ -608,6 +608,19 @@ export function Live({
                     · {group.queue.length} queued
                     {note && blocked && <> · {note}</>}
                   </small>
+                  {age !== null && age > 60000 && (
+                    <small role="status" className="staleNote">
+                      Group data is {Math.round(age / 60000)} min old. Spots older than 15 min have
+                      been dropped; reconnect to refresh.
+                    </small>
+                  )}
+                  {splits.map((x) => (
+                    <small key={`${x.kind}-${x.segments[0]}`} className="splitNote">
+                      Possible single {x.kind.toLowerCase()} on a segment edge near{' '}
+                      {((x.segments[1] * 50) / 1000).toFixed(2)} km: {x.reports} reports split across
+                      two segments. Not confirmed.
+                    </small>
+                  ))}
                   <div className="between">
                     <button type="button" className="link" onClick={() => show('Receive report')}>
                       Receive report

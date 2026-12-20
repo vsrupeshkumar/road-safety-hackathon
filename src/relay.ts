@@ -1,3 +1,4 @@
+import { boundarySplits } from './cluster.ts'
 import {
   profile,
   validId,
@@ -272,6 +273,10 @@ export function useRelay(offline: boolean, now: number) {
     saved,
     note,
     status: offline ? 'Offline' : status || 'Connecting',
+    /** Milliseconds since the last group reply, or null before the first one. */
+    age: group?.received ? Math.max(0, now - group.received) : null,
+    /** Adjacent unconfirmed segments that together reach quorum: maybe one hazard on an edge. */
+    splits: boundarySplits(active),
   }
 }
 type Conditions = { at: number; temp: number; rain: number; wind: number; code: number }

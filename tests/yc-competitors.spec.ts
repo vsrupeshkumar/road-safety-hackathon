@@ -176,10 +176,14 @@ test('fix-first list: rank, send, repair claim, three riders verify, warning sto
   await expect(row).toContainText(/Due /)
 
   // Escalation appears after the deadline.
-  // Medium band: 14 days. One skip is still on time, two is late.
+  // The band depends on the time of day (night raises the score): High is due in
+  // 7 days, Medium in 14. One 8-day skip is late for High and still on time for Medium.
+  const high = /High ·/.test((await row.textContent()) ?? '')
   await button(page, /Demo: skip 8 days/).click()
-  await expect(row).toContainText('On time')
-  await button(page, /Demo: skip 8 days/).click()
+  if (!high) {
+    await expect(row).toContainText('On time')
+    await button(page, /Demo: skip 8 days/).click()
+  }
   await expect(row).toContainText(/Overdue/)
   await expect(page.locator('.fixCard')).toContainText('Overdue')
 

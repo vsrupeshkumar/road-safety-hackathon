@@ -1977,3 +1977,10 @@ input[type="file"] {
     min-width: 44px;
   }
 }
+
+.splitNote,
+.staleNote {
+  display: block;
+  margin-top: 6px;
+  color: var(--amber);
+}
