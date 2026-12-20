@@ -54,3 +54,13 @@ test('bad IDs, out-of-range positions, extra fields and large records rejected',
   assert.equal((await s.send('A'.repeat(1025))).status, 413)
   assert.equal((await fetch(s.url)).status, 404)
 })
+
+test('health probe answers 200 without exposing data and rejects writes', async (t) => {
+  const s = await start(':memory:')
+  t.after(s.close)
+  const url = s.url.replace('/api/drills', '/api/health')
+  const ok = await fetch(url)
+  assert.equal(ok.status, 200)
+  assert.deepEqual(await ok.json(), { ok: true })
+  assert.equal((await fetch(url, { method: 'POST' })).status, 405)
+})

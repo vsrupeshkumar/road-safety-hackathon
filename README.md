@@ -14,7 +14,7 @@ A rider with no data can still get a pothole report to the group. Another rider 
 
 Open **Hazard desk → Compare warnings** while parked. Try **U-turn**, **GPS lost** and **GPS back**. The offline exercise uses the same direction estimator as Live ride. Directional priorities pause after five seconds without a fresh fix. Up to ten seconds after the last fix, a clear displacement consistent with earlier motion can restore a warning immediately. Contradictory fixes require new evidence. No continuous location history is sent to the group.
 
-[Current results and limitations](docs/Validation.md) · [NH 16 replay](docs/india.csv) · [Six simulated runs](docs/benchmark.csv) · [2026 competition research](docs/Competition.md)
+[Who would deploy it and what is missing](docs/Deployment.md) · [Current results and limitations](docs/Validation.md) · [NH 16 replay](docs/india.csv) · [Six simulated runs](docs/benchmark.csv) · [2026 competition research](docs/Competition.md)
 
 Run `python3 scripts/rerun.py` with Python 3.10+ and Node 22.14+ to repeat the six original seeds, their controls, all four Indian GPS batches, the seven reversal delays and the combined noise and outage test offline. Results go to `.data/results`. For the optional Seattle comparison pass the Microsoft data directory described in the [research report](docs/Competition.md).
 
@@ -121,6 +121,7 @@ These assumptions are illustrative. Distances use one simplified carriageway. Th
 - [3D replay](src/RoadStage.tsx) uses [Three.js](https://threejs.org/), instanced geometry, local canvas textures and an on-demand renderer. It shares distance, speed, surface and hazard data with the decision engine. The renderer drops to a lower resolution during motion on large screens. The operating system’s reduced-motion preference turns off frame interpolation.
 - [Node server](server.mjs) serves the build and accepts only small, validated synthetic packets at `POST /api/drills`. SQLite uses a primary key per drill. First insert returns 201, identical retry 200, conflicting payload 409. Temporary failures back off from 8 to 60 seconds per record while the tab stays open. Rejected records remain on the device. Choose **Review sync → Retry pending handoffs** to retry them. Other uploads can proceed. The server exposes no list of incidents. Set `DATA_DIR`, `PORT` or `HOST` to override the defaults of `.data`, 3000 and loopback.
 - Use one tab. A suspended or closed browser cannot execute the check until reopened. Browser storage can be evicted. Reset restores sample data, keeps pending records and retains the most recent 20 acknowledged drills. To wipe a private test, clear site data and remove your local SQLite test database after stopping the server. Never enter real incident data.
+- `GET /api/health` returns `{"ok":true}` after a database read, for an operator's uptime probe. See [deployment notes](docs/Deployment.md).
 - `npm run dev` starts only Vite for UI iteration. Use the production build for offline and server tests.
 
 ```sh
