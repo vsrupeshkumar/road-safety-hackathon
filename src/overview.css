@@ -131,3 +131,27 @@ g[data-confirmed='true'] .ovPin{opacity:1}
 .ovBlock.blue h2,.ovBlock.blue h3,.ovBlock.blue p,.ovBlock.blue li,.ovBlock.blue b,.ovBlock.blue span,.ovBlock.red h2,.ovBlock.red li,.ovBlock.red span,.ovBlock.red strong{color:inherit}
 .ovCalc fieldset{display:grid;grid-template-columns:1fr 1fr;align-content:end}
 .ovCalc legend{grid-column:1/-1;float:none;padding:0}
+
+.ovGhost2{fill:var(--ink);stroke:var(--paper);stroke-width:40}
+.ovLive{display:inline-flex;align-items:center;gap:8px}
+.ovLive i{width:9px;height:9px;border-radius:50%;background:var(--red);display:block}
+.ovBlock h2,.ovHero h1{text-wrap:balance}
+.ovGrid3 article,.ovStats li,.ovFlow div,.ovLadder li{transition:background-color .15s}
+.ovGrid3 article:hover,.ovLadder li:hover{background:color-mix(in srgb,var(--yellow) 35%,transparent)}
+.ovStats li:hover,.ovFlow div:hover{background:rgba(0,0,0,.14)}
+@media (prefers-reduced-motion:no-preference){
+  .ovDots{animation:ovMarch 1.6s linear infinite}
+  .ovLive i{animation:ovBlink 1.4s steps(2,jump-none) infinite}
+  g[data-confirmed='true'] .ovPin{animation:ovPulse 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  .ovRiderRing{animation:ovRing 2.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+  .ovHero h1,.ovSerif,.ovHero .ovActions{animation:ovRise .6s cubic-bezier(.2,.7,.2,1) both}
+  .ovSerif{animation-delay:.12s}
+  .ovHero .ovActions{animation-delay:.24s}
+  .ovTimeline li::after{transform-origin:top;animation:ovGrow linear both;animation-timeline:view();animation-range:entry 10% cover 55%}
+}
+@keyframes ovMarch{to{stroke-dashoffset:-150}}
+@keyframes ovBlink{50%{opacity:.15}}
+@keyframes ovPulse{50%{transform:scale(1.18)}}
+@keyframes ovRing{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.25);opacity:0}}
+@keyframes ovRise{from{opacity:0;transform:translateY(14px)}}
+@keyframes ovGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}

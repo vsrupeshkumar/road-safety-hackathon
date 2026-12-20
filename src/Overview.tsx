@@ -19,6 +19,8 @@ const line = road.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join(' ')
 // The road is drawn as a dot-matrix line: round caps on a zero-length dash.
 function Corridor({ r, spots }: { r: Ride; spots: Hazard[] }) {
   const rider = position(r.m).point
+  const still =
+    typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
   return (
     <svg
       className="ovMap"
@@ -37,6 +39,12 @@ function Corridor({ r, spots }: { r: Ride; spots: Hazard[] }) {
           </g>
         )
       })}
+      {!still &&
+        [0, 4.5, 9].map((begin) => (
+          <circle key={begin} r={150} className="ovGhost2">
+            <animateMotion dur="14s" begin={`-${begin}s`} repeatCount="indefinite" path={line} />
+          </circle>
+        ))}
       <g transform={`translate(${rider[0]} ${rider[1]})`}>
         <circle r={430} className="ovRiderRing" />
         <circle r={200} className="ovRider" />
@@ -214,7 +222,10 @@ export function Overview({
           </div>
           <aside className="ovPanel" aria-label="Live corridor">
             <div className="ovPanelHead ovMono">
-              <span>NH 16 · {sector(r.m)}</span>
+              <span className="ovLive">
+                <i aria-hidden="true" />
+                NH 16 · {sector(r.m)}
+              </span>
               <span className="ovTag">Simulation</span>
             </div>
             <Corridor r={r} spots={spots} />
