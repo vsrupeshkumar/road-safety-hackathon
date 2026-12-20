@@ -1940,3 +1940,40 @@ input[type="file"] {
     padding-block: 9px;
   }
 }
+
+/* Touch devices: every control in view meets the 44 px target guideline.
+   A rider's thumb is the real input, so enlarge hit areas without changing desktop. */
+@media (pointer: coarse) {
+  .brand,
+  .network,
+  .weather,
+  .tools .icon,
+  .mapSwitch button {
+    min-height: 44px;
+  }
+  .tools .icon {
+    min-width: 44px;
+  }
+  .brand,
+  .weather {
+    min-width: 44px;
+    align-items: center;
+  }
+  .mapSwitch button {
+    min-width: 44px;
+    padding-block: 0;
+  }
+  .tools {
+    gap: 2px;
+  }
+}
+
+@media (pointer: coarse) {
+  .rate,
+  .link,
+  .switch button,
+  .instrument .between > button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}

@@ -563,7 +563,7 @@ function App() {
                       type="button"
                       className="link"
                       onClick={() => goto(timeline ? 1 : 2)}
-                      aria-label={timeline ? 'View all reports' : 'View event log'}
+                      aria-label={timeline ? 'View all reports' : 'View all events'}
                     >
                       View all <ArrowUpRight />
                     </button>
