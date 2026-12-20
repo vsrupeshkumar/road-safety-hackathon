@@ -20,6 +20,38 @@ Open `/` for a page that explains the project and runs on the same engine as the
 
 Links: `#ride`, `#hazards`, `#events` and `#live` open those screens. The ride monitor opens on the flat route map. The 3D scene opens from the **3D ride** tab or with `?view=3d`.
 
+## Ideas borrowed from Y Combinator road-safety startups
+
+I looked at what YC-backed companies solve for drivers in the US and kept the parts that fit Indian two-wheeler riding. Only the public company descriptions on ycombinator.com were read; nothing was copied.
+
+| YC problem (source) | What it does there | What RoadRelay does with it |
+| --- | --- | --- |
+| Weel (YC S24): a free phone app with navigation and a built-in dashcam that keeps trip evidence for incidents | The phone becomes the black box | **Evidence pack.** One JSON file with ride position, confirmed hazards, handoffs and the last 12 events, plus a SHA-256 digest. No video, so it works on a low-end phone with no storage cost. |
+| Flai (YC S25): AI voice assistants that answer calls hands-free | Voice instead of a screen | **Voice calls.** At 400, 200 and 100 m the app speaks the hazard in English, Hindi or Odia while the replay runs. Each point speaks once. A rider's hands stay on the bars. |
+| Driving safety scores (the Tesla Safety Score idea) | One number that changes behaviour | **Trip score.** Starts at 100 and loses up to 20 points for each hazard passed faster than 30 km/h. It updates as the replay passes hazards, with the cause listed. |
+
+Where to find it: open **Event log** (`#events`). Turn on **Voice on**, press play on the Ride monitor, and come back.
+
+![Event log with voice, score and evidence pack](docs/screens/feature-copilot.png)
+
+*The score is 91 because the replay passed a pothole at 48 km/h (−9). The last spoken call and the evidence digest are live values from that run.*
+
+![Ride monitor while a voice call is spoken](docs/screens/feature-voice-ride.png)
+
+![Co-pilot cards on a 390 px phone](docs/screens/feature-copilot-mobile.png)
+
+How each part is checked:
+
+- `tests/copilot.test.mjs` covers the phrases in three languages, once-per-call-point logic, the score maths and a deterministic digest.
+- `tests/copilot.spec.ts` stubs the browser speech API, plays the replay, waits for a spoken "Pothole ahead, N metres", then builds and downloads the pack.
+
+Honest limits:
+
+- Voices come from the device. Some phones have no Odia voice, and the text still shows on screen.
+- The score formula is my own illustration. It is not validated, is not Tesla's formula and must not be used for insurance.
+- The pack has no video. The digest only shows the file was not edited after it was built, not that the events really happened.
+- Telemetry is simulated until the field tests listed below are done.
+
 ## Check which warning comes first
 
 Open **Hazard desk → Compare warnings** while parked. Try **U-turn**, **GPS lost** and **GPS back**. The offline exercise uses the same direction estimator as Live ride. Directional priorities pause after five seconds without a fresh fix. Up to ten seconds after the last fix, a clear displacement consistent with earlier motion can restore a warning immediately. Contradictory fixes require new evidence. No continuous location history is sent to the group.

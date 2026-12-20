@@ -1,0 +1,73 @@
+.copilot {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  padding: 0;
+  margin-bottom: 16px;
+}
+.copilot article {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+  border-left: 1px solid var(--ink);
+}
+.copilot article:first-child {
+  border-left: 0;
+}
+.copilot h2 {
+  font-size: 1.15rem;
+  margin: 0;
+}
+.copilot p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+  max-width: 44ch;
+}
+.copilot .big {
+  font:
+    800 3rem / 1 Manrope,
+    sans-serif;
+  color: var(--ink);
+}
+.copilot .big small {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+.copilot .live {
+  color: var(--ink);
+  font:
+    500 0.82rem ui-monospace,
+    Menlo,
+    monospace;
+  overflow-wrap: anywhere;
+}
+.copilot .note {
+  font-size: 0.78rem;
+  margin-top: auto;
+}
+.copilot ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+.copilot .btn[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--surface);
+}
+@media (max-width: 880px) {
+  .copilot {
+    grid-template-columns: 1fr;
+  }
+  .copilot article {
+    border-left: 0;
+    border-top: 1px solid var(--ink);
+  }
+  .copilot article:first-child {
+    border-top: 0;
+  }
+}
