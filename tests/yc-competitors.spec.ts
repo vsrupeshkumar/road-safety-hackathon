@@ -150,6 +150,7 @@ test('fix-first list: rank, send, repair claim, three riders verify, warning sto
   ).toContainText('Open')
 
   // Open feed: both files download with the hazard and its status.
+  await page.getByText("For the city's data team").click()
   const [geo] = await Promise.all([page.waitForEvent('download'), button(page, /GeoJSON/).click()])
   expect(geo.suggestedFilename()).toBe('roadrelay-hazards.geojson')
   const feed = JSON.parse(

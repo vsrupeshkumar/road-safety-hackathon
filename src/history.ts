@@ -65,3 +65,32 @@ export const kindLabel = {
   case: 'Case',
   procedure: 'Procedure',
 } as const
+
+// A diary a rider would actually send to a friend or keep. No ids, digests or file names.
+export function diaryText(entries: Entry[], name: string, now: number) {
+  const trips = entries.filter((e) => e.kind === 'trip')
+  const scores = trips.map((e) => Number((e.body as { score?: number }).score ?? 0))
+  const cases = entries.filter((e) => e.kind === 'case')
+  const reviews = entries.filter((e) => e.kind === 'procedure')
+  const first = name.split(' ')[0] || 'My'
+  const lines = [
+    `${first}'s ride diary on RoadRelay, ${new Date(now).toLocaleDateString('en-IN', { dateStyle: 'medium', timeZone: 'Asia/Kolkata' })}`,
+  ]
+  if (trips.length)
+    lines.push(
+      `${trips.length} ${trips.length === 1 ? 'trip' : 'trips'} saved. Best score ${Math.max(...scores)}, latest ${scores[0]}.`,
+    )
+  if (cases.length)
+    lines.push(`${cases.length} road ${cases.length === 1 ? 'hazard' : 'hazards'} followed up.`)
+  if (reviews.length)
+    lines.push(
+      `Read the emergency steps ${reviews.length} ${reviews.length === 1 ? 'time' : 'times'}.`,
+    )
+  if (lines.length === 1) lines.push('Nothing saved yet.')
+  return lines.join('\n')
+}
+
+// A readable version of an evidence pack for a rider to send to an insurer or the police.
+export function evidenceText(digest: string, events: number, now: number) {
+  return `Ride record from RoadRelay, ${new Date(now).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' })}. ${events} ride events kept. Reference ${digest.slice(0, 8)}. The full file is on my phone and can be shown on request. If it is edited later the reference changes.`
+}
