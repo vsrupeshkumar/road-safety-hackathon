@@ -1,8 +1,9 @@
 import { Activity } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { type Detected, JoltDetector, fresh } from './jolt.ts'
+import { type Detected, JoltDetector, fresh, keepMs } from './jolt.ts'
 import type { Kind } from './engine.ts'
 import { sector } from './route.ts'
+import { locateEvent, type MotionFix } from './motion.ts'
 
 type Status = 'off' | 'asking' | 'listening' | 'blocked' | 'unsupported' | 'silent'
 const fileAs: Kind[] = ['Pothole', 'Loose gravel']
@@ -15,25 +16,30 @@ type Motion = typeof DeviceMotionEvent & { requestPermission?: () => Promise<'gr
 export function Jolts({
   active,
   kph,
-  m,
+  fixes,
   now,
   canFile,
+  stillNow,
   why,
   file,
 }: {
   active: boolean
   kph: number | null
-  m: number | undefined
+  /** Recent corridor fixes. The jolt's location comes from fixes near its own time. */
+  fixes: MotionFix[]
   now: number
   canFile: boolean
+  /** Re-evaluates the shared motion gate at the moment of filing. */
+  stillNow: () => boolean
   why: string
-  file: (kind: Kind, m: number) => void
+  /** Files with the original observation time, never the review time. */
+  file: (kind: Kind, m: number, observedAt: number) => void
 }) {
   const [status, setStatus] = useState<Status>('off')
   const [items, setItems] = useState<Detected[]>([])
   const [noise, setNoise] = useState(0)
-  const live = useRef({ kph, m })
-  live.current = { kph, m }
+  const live = useRef({ kph })
+  live.current = { kph }
   const detector = useRef<JoltDetector>(undefined)
   const heard = useRef(false)
 
@@ -46,17 +52,21 @@ export function Jolts({
       const a = e.accelerationIncludingGravity
       if (!a || a.x == null || a.y == null || a.z == null) return
       heard.current = true
-      const { kph: speed, m: at } = live.current
+      const { kph: speed } = live.current
+      // performance.now() is monotonic and times the detector. Date.now() at the
+      // event is the wall-clock observation time shared with GPS fix timestamps.
       const jolt = d.update(performance.now(), [a.x, a.y, a.z], speed)
-      if (jolt && at != null && speed != null) {
+      if (jolt && speed != null) {
+        const observedAt = Date.now()
         setItems((prev) =>
           [
             {
-              id: `${Date.now()}-${prev.length}`,
-              at: Date.now(),
-              m: Math.round(at),
+              id: `${observedAt}-${prev.length}`,
+              at: observedAt,
+              m: null,
               kph: Math.round(speed),
               peak: Math.round(jolt.peak * 10) / 10,
+              located: 'pending' as const,
             },
             ...prev,
           ].slice(0, maxKept),
@@ -82,6 +92,23 @@ export function Jolts({
       setItems([])
     }
   }, [active])
+  // Resolve each jolt's position once, from fixes around its own time. The later
+  // parking position is never used. An unresolved jolt becomes uncertain.
+  useEffect(() => {
+    setItems((prev) => {
+      let changed = false
+      const next = prev.map((d) => {
+        if (d.located !== 'pending') return d
+        const where = locateEvent(d.at, fixes, Date.now())
+        if (where.status === 'pending') return d
+        changed = true
+        return where.status === 'located'
+          ? { ...d, m: where.m, located: where.method }
+          : { ...d, located: 'uncertain' as const }
+      })
+      return changed ? next : prev
+    })
+  }, [fixes, now])
 
   async function toggle() {
     if (status === 'listening' || status === 'asking') return setStatus('off')
@@ -100,6 +127,8 @@ export function Jolts({
   }
 
   if (!active) return null
+  const ago = (ms: number) =>
+    ms < 60000 ? `${Math.round(ms / 1000)} s` : `${Math.floor(ms / 60000)} min`
   const visible = fresh(items, now)
   const on = status === 'listening' || status === 'asking'
   const line: Record<Status, string> = {
@@ -128,10 +157,25 @@ export function Jolts({
       {visible.length > 0 && (
         <ul className="joltList">
           {visible.map((d) => (
-            <li key={d.id}>
+            <li key={d.id} data-located={d.located}>
               <span>
-                <b>{sector(d.m)}</b> · {d.m} m · {d.kph} km/h · {d.peak} m/s²
-                <small>{Math.max(0, Math.round((now - d.at) / 1000))} s ago</small>
+                {d.m != null ? (
+                  <>
+                    <b>{sector(d.m)}</b> · {d.m} m
+                    {d.located === 'interpolated' ? ' (between two fixes)' : ''}
+                  </>
+                ) : d.located === 'pending' ? (
+                  <b>Locating…</b>
+                ) : (
+                  <b>Location uncertain</b>
+                )}{' '}
+                · {d.kph} km/h · {d.peak} m/s²
+                <small>
+                  Felt {ago(now - d.at)} ago · counts for {ago(Math.max(0, keepMs - (now - d.at)))}{' '}
+                  more
+                  {d.located === 'uncertain' &&
+                    ' · No fix close to the jolt, so it cannot be filed at a guessed spot.'}
+                </small>
               </span>
               <span className="joltActions">
                 {fileAs.map((kind) => (
@@ -139,9 +183,10 @@ export function Jolts({
                     type="button"
                     className="btn"
                     key={kind}
-                    disabled={!canFile}
+                    disabled={!canFile || d.m == null}
                     onClick={() => {
-                      file(kind, d.m)
+                      if (d.m == null || !stillNow()) return
+                      file(kind, d.m, d.at)
                       setItems((prev) => prev.filter((x) => x.id !== d.id))
                     }}
                   >

@@ -217,9 +217,11 @@ export function useRelay(offline: boolean, now: number) {
     tell('')
     show('')
   }
-  function submit(kind: Kind, m: number) {
+  // observedAt is when the hazard was seen or felt. A bump reviewed 14 minutes
+  // later keeps its true age and expires on schedule; it never becomes fresh.
+  function submit(kind: Kind, m: number, observedAt = Date.now()) {
     const segment = Math.min(Math.ceil(lengthM / 50) - 1, Math.floor(m / 50))
-    const vote = { segment, kind, at: Date.now() }
+    const vote = { segment, kind, at: Math.min(observedAt, Date.now()) }
     enqueue(vote)
   }
   function enqueue(vote: Vote) {

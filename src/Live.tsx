@@ -1,4 +1,5 @@
 import { prioritize, record, gapMs, recoveryMs, type Reading } from './approach.ts'
+import { motionState, remember, speedOf, type MotionFix } from './motion.ts'
 import { packVote, readVote, voteFresh, type Vote } from './transfer.ts'
 import { useEffect, useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
@@ -116,28 +117,44 @@ function validFix({ coords, timestamp }: GeolocationPosition) {
     Number.isFinite(coords.longitude) &&
     Math.abs(coords.longitude) <= 180 &&
     Number.isFinite(coords.accuracy) &&
-    coords.accuracy >= 0 &&
-    (coords.speed == null || (Number.isFinite(coords.speed) && coords.speed >= 0))
+    coords.accuracy >= 0
   )
 }
 
+// A clearly labelled test mode for reviewers and browser tests away from Bhubaneswar.
+// It feeds a parked phone at fixed test coordinates (NH 16, 2.8 km from Baramunda,
+// speed 0, ±8 m) once a second. It never alters the real geofence, and the page
+// shows a persistent banner while it runs. Open /?gps=test-parked#live to use it.
+export const testParked = { latitude: 20.28775, longitude: 85.81232, accuracy: 8, speed: 0 }
+export const simulatedGps = () => new URLSearchParams(location.search).get('gps') === 'test-parked'
+
 function useGPS() {
   const [active, start] = useState(false)
-  const [{ fix, track }, setGps] = useState<{ fix?: GeolocationPosition; track: Reading[] }>({
+  const [{ fix, track, fixes }, setGps] = useState<{
+    fix?: GeolocationPosition
+    track: Reading[]
+    fixes: MotionFix[]
+  }>({
     track: [],
+    fixes: [],
   })
   function update(p?: GeolocationPosition) {
     setGps((prev) => {
-      if (!p) return { track: [] }
+      if (!p) return { track: [], fixes: [] }
       if (prev.fix && p.timestamp < prev.fix.timestamp) return prev
       // An old cached fix must not end an outage.
       if (!prev.fix && p.timestamp <= (prev.track.at(-1)?.t ?? -Infinity)) return prev
-      const { latitude, longitude, accuracy, speed } = p.coords
+      const { latitude, longitude, accuracy } = p.coords
+      // iOS reports −1 for an unknown speed. Unknown is never "stopped".
+      const speed = speedOf(p.coords.speed)
       const { m, offset } = project(latitude, longitude)
       const history = prev.fix?.timestamp === p.timestamp ? [] : prev.track
+      const onRoute = offset <= 80 && accuracy <= 50
       return {
         fix: p,
         track: offset <= 80 ? record(history, { t: p.timestamp, m, accuracy, speed }) : [],
+        // Leaving the route ends the stop evidence: a parked report must be on the corridor.
+        fixes: onRoute ? remember(prev.fixes, { t: p.timestamp, m, accuracy, speed, onRoute }) : [],
       }
     })
   }
@@ -146,7 +163,9 @@ function useGPS() {
     if (lastReading == null) return
     const timer = setTimeout(
       () => {
-        setGps((prev) => (prev.track.at(-1)?.t === lastReading ? { ...prev, track: [] } : prev))
+        setGps((prev) =>
+          prev.track.at(-1)?.t === lastReading ? { ...prev, track: [], fixes: [] } : prev,
+        )
       },
       Math.max(0, lastReading + recoveryMs + 1 - Date.now()),
     )
@@ -161,6 +180,19 @@ function useGPS() {
       update(undefined)
       fail('Location blocked. Allow location in site settings and try again.')
       start(false)
+    }
+    if (simulatedGps()) {
+      const feed = () =>
+        update({
+          coords: { ...testParked, altitude: null, altitudeAccuracy: null, heading: null },
+          timestamp: Date.now(),
+        } as unknown as GeolocationPosition)
+      feed()
+      const timer = setInterval(feed, 1000)
+      return () => {
+        live = false
+        clearInterval(timer)
+      }
     }
     try {
       if (!navigator.geolocation) {
@@ -185,15 +217,22 @@ function useGPS() {
           if (e.code === 1) denied()
           else {
             // Hide the fix immediately. Keep only time-limited corridor samples.
-            setGps((prev) => ({ track: prev.track }))
+            // A GPS error also ends any stop evidence.
+            setGps((prev) => ({ track: prev.track, fixes: [] }))
             fail('Waiting for a GPS fix. Move to an open area when safe.')
           }
         },
         { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 },
       )
+      // A suspended page cannot vouch that the rider stayed still.
+      const suspend = () => {
+        if (document.hidden) setGps((prev) => ({ ...prev, fixes: [] }))
+      }
+      document.addEventListener('visibilitychange', suspend)
       return () => {
         live = false
         geo.clearWatch(id)
+        document.removeEventListener('visibilitychange', suspend)
       }
     } catch {
       denied()
@@ -204,7 +243,7 @@ function useGPS() {
     fail('')
     start(!active)
   }
-  return { active, fix, track, error, toggle }
+  return { active, fix, track, fixes, error, toggle }
 }
 function useNetwork() {
   const net = (navigator as Navigator & { connection?: EventTarget & { effectiveType?: string } })
@@ -253,7 +292,7 @@ export function Live({
   offline: boolean
 }) {
   const { group, join, leave, submit, spots, note, status, saved } = relay
-  const { active, fix, track, error, toggle } = useGPS()
+  const { active, fix, track, fixes, error, toggle } = useGPS()
   const [transfer, write] = useState<{ room: string; vote: Vote }>()
   const [snapshot, capture] = useState<{ message: string; position: GeolocationPosition }>()
   const [segment, target] = useState<number>()
@@ -281,17 +320,24 @@ export function Live({
   const speed = coords?.speed
   const match = coords && project(coords.latitude, coords.longitude)
   const onRoad = match && coords && coords.accuracy <= 50 && match.offset <= 80 ? match : undefined
-  const stopped = typeof speed !== 'number' || speed <= 1
+  // One shared decision, evaluated now and again when a report is filed.
+  const motion = motionState(fixes, Date.now())
+  const stopped = motion.canReport
+  const stillNow = () => motionState(fixes, Date.now()).canReport
   const here = onRoad && Math.min(Math.ceil(lengthM / 50) - 1, Math.floor(onRoad.m / 50))
   // The direction deadline is shorter than the existing 30 s parked
   // reporting window. An explicit GPS error removes the fix entirely.
-  const blocked = !stopped
-    ? 'Stop safely before reporting.'
-    : !onRoad
-      ? 'GPS on the pilot route is required.'
+  const blocked = !onRoad
+    ? 'GPS on the pilot route is required.'
+    : !stopped
+      ? motion.state === 'STOP_CANDIDATE'
+        ? `${motion.reason} · ${Math.ceil(motion.remainingMs / 1000)} s`
+        : motion.state === 'MOVING'
+          ? 'Stop safely before reporting.'
+          : `${motion.reason}. Reporting is locked until a stop is confirmed.`
       : ''
   const reportWarning =
-    blocked || (segment !== here ? 'Your segment changed. Close and start a new report.' : '')
+    segment !== here && onRoad ? 'Your segment changed. Close and start a new report.' : blocked
   const pin = coords && `${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)}`
   const body =
     fresh && coords
@@ -404,6 +450,12 @@ export function Live({
                 </div>
               </div>
             )}
+            {simulatedGps() && (
+              <p className="notice testMode" role="note">
+                <b>Test location · simulated parked phone.</b> Not real GPS. Fixed test coordinates
+                on NH 16, 2.8 km from Baramunda.
+              </p>
+            )}
             <div className="locationRow between">
               <div>
                 <h3>{pin || (active ? 'Locating phone…' : 'Use phone GPS')}</h3>
@@ -416,10 +468,11 @@ export function Live({
             </div>
             <Jolts
               active={active}
-              kph={typeof speed === 'number' ? speed * 3.6 : null}
-              m={onRoad?.m}
+              kph={typeof speed === 'number' && speed >= 0 ? speed * 3.6 : null}
+              fixes={fixes}
               now={now}
               canFile={!!group && !!onRoad && stopped && current(fix, Date.now())}
+              stillNow={stillNow}
               why={
                 !group
                   ? 'Join or create a group to file a bump.'
@@ -446,11 +499,25 @@ export function Live({
                   <div className="stats">
                     <div>
                       <span>Speed</span>
-                      <b>{speed == null ? '—' : Math.round(speed * 3.6)}</b> km/h
+                      <b>{speedOf(speed) == null ? '—' : Math.round((speed ?? 0) * 3.6)}</b> km/h
                     </div>
                     <div>
                       <span>Accuracy</span>
                       <b>{coords ? `±${Math.ceil(coords.accuracy)}` : '—'}</b> m
+                    </div>
+                    <div>
+                      <span>Motion</span>
+                      <b className="motionState" data-state={motion.state}>
+                        {motion.state === 'STOPPED'
+                          ? 'Stopped'
+                          : motion.state === 'STOP_CANDIDATE'
+                            ? 'Confirming'
+                            : motion.state === 'MOVING'
+                              ? 'Moving'
+                              : motion.state === 'STALE'
+                                ? 'Stale'
+                                : 'Unknown'}
+                      </b>
                     </div>
                     <div>
                       <span>Fix age</span>
@@ -524,6 +591,7 @@ export function Live({
                     className="btn dark wide"
                     disabled={!onRoad || !stopped}
                     onClick={() => {
+                      if (!stillNow()) return
                       target(here)
                       show('Share a hazard')
                     }}
@@ -534,8 +602,8 @@ export function Live({
                   <small role="status">
                     {blocked ||
                       note ||
-                      (speed == null
-                        ? 'Speed unknown. Report only while parked.'
+                      (motion.positionOnly
+                        ? 'Speed unknown. Stop confirmed from position alone.'
                         : 'Share a 50 m segment only.')}{' '}
                     · {group.queue.length} queued
                     {note && blocked && <> · {note}</>}
@@ -763,7 +831,8 @@ export function Live({
                   key={kind}
                   disabled={!!reportWarning}
                   onClick={() => {
-                    if (!reportWarning && onRoad && current(fix, Date.now())) {
+                    // Re-check at the moment of filing, not only when the dialog opened.
+                    if (!reportWarning && onRoad && current(fix, Date.now()) && stillNow()) {
                       submit(kind, onRoad.m)
                       close()
                     }

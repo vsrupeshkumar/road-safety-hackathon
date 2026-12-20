@@ -28,6 +28,7 @@ const motionStandIn = () => {
 test('a phone feels a bump while moving, then files it from the parked inbox to the group', async ({
   page,
 }) => {
+  test.setTimeout(60000)
   const [lat, lon] = pin(2800).split(', ').map(Number)
   await page.addInitScript(motionStandIn)
   await page.addInitScript(
@@ -89,7 +90,8 @@ test('a phone feels a bump while moving, then files it from the parked inbox to 
   await page.evaluate(() => {
     ;(window as unknown as { speed: number }).speed = 0
   })
-  await expect(button(page, 'File as pothole')).toBeEnabled()
+  // The stop must hold for the 8 s dwell before the parked inbox can file.
+  await expect(button(page, 'File as pothole')).toBeEnabled({ timeout: 15000 })
   await button(page, 'File as pothole').click()
   await expect(item).toHaveCount(0)
   await expect(page.getByText(/1 queued|Pothole/).first()).toBeVisible()
