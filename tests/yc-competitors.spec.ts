@@ -17,6 +17,12 @@ const motionStandIn = () => {
     }
     Object.defineProperty(window, 'DeviceMotionEvent', { value: Stand, configurable: true })
   }
+  // Newer builds (and iOS) ask the person before any motion data flows. A headless
+  // browser has nobody to ask and refuses, so answer the way a rider tapping Allow would.
+  const Motion = window.DeviceMotionEvent as unknown as {
+    requestPermission?: () => Promise<'granted' | 'denied'>
+  }
+  Motion.requestPermission = async () => 'granted'
 }
 
 test('a phone feels a bump while moving, then files it from the parked inbox to the group', async ({
