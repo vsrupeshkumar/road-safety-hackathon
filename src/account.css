@@ -1477,3 +1477,127 @@
 .extraShell .field {
   gap: 6px;
 }
+
+/* Relay lab */
+.extraShell .relayLab .labBadge {
+  display: inline-block;
+  margin: 0 0 8px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--warm);
+  color: var(--amber);
+  font: 600 12px / 1.4 Inter, sans-serif;
+}
+.relayLab .labPick {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+.relayLab .labPick select {
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 500;
+}
+.relayLab .tableWrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.relayLab .labTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.relayLab .labTable th,
+.relayLab .labTable td {
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.relayLab .labTable thead th {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 12px;
+}
+.relayLab .labTable tbody th {
+  font-weight: 600;
+}
+.relayLab tr[data-status='timely'] .labStatus {
+  color: var(--green);
+  font-weight: 700;
+}
+.relayLab tr[data-status='late'] .labStatus {
+  color: var(--amber);
+  font-weight: 700;
+}
+.relayLab tr[data-status='missed'] .labStatus {
+  color: var(--muted);
+}
+.relayLab .labControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.relayLab .labControls .btn svg {
+  width: 16px;
+  height: 16px;
+  vertical-align: -3px;
+}
+.relayLab .labClock {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.relayLab .labRange {
+  width: 100%;
+  min-height: 32px;
+  accent-color: var(--signal);
+}
+.relayLab .labEvents {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 340px;
+  overflow-y: auto;
+  font-size: 14px;
+}
+.relayLab .labEvents li {
+  display: grid;
+  grid-template-columns: 48px 20px 1fr;
+  gap: 6px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line);
+}
+.relayLab .labEvents time {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.relayLab .labFindings {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+}
+.relayLab code {
+  overflow-wrap: anywhere;
+}
+.relayLab .sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.relayLab .labFilter {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}

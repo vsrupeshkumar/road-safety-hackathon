@@ -4,7 +4,7 @@
  "protocol": "docs/Effectiveness-Protocol.md",
  "command": "node --experimental-strip-types scripts/effectiveness.mjs",
  "fixtureVersion": "effectiveness-fixtures/1 (2026-12-20)",
- "generatedAt": "2026-12-20T12:50:25.753Z",
+ "generatedAt": "2026-12-20T12:52:36.787Z",
  "seeds": [
   20261219,
   20261220,
@@ -139,5 +139,5 @@
   "rule1_peerForwardingImprovesTimely": true,
   "rule2_directionAwareRetainedOverProximity": true
  },
- "runtimeMs": 11535
+ "runtimeMs": 10860
 }

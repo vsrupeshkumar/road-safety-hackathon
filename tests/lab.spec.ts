@@ -1,0 +1,21 @@
+import { test, expect } from '@playwright/test'
+
+test('relay lab replays a scenario and shows locked results with denominators', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 })
+  await page.goto('/#lab')
+  await expect(page.getByRole('heading', { name: /braking point/ })).toBeVisible()
+  await expect(page.getByText('Synthetic replay · not real riders or phones')).toBeVisible()
+  await page.getByRole('combobox').selectOption('p06-no-peer')
+  const d = page.locator('.labTable').first().getByRole('row', { name: /^D · RoadRelay with peer forwarding/ })
+  await expect(d).toContainText('No warning')
+  await page.getByRole('combobox').selectOption('p05-delayed-handoff')
+  await expect(d).toContainText('Before braking point')
+  await page.getByRole('button', { name: 'Reset' }).click()
+  await expect(page.locator('.labEvents li')).toHaveCount(1)
+  await expect(page.getByRole('heading', { name: /Locked batch: 1,200 synthetic scenarios/ })).toBeVisible()
+  await expect(page.getByText(/\/ 3524/).first()).toBeVisible()
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Export JSON' }).click()
+  expect((await download).suggestedFilename()).toBe('p05-delayed-handoff.json')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+})
