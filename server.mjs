@@ -55,6 +55,11 @@ function serve(db, total, dir) {
     }
     try {
       const uri = new URL(req.url, 'http://localhost').pathname
+      if (uri === '/api/health' && ['GET', 'HEAD'].includes(req.method)) {
+        // Liveness plus a database read, so an operator's probe fails when storage does.
+        db.prepare('SELECT 1').get()
+        return json(200, { ok: true })
+      }
       if (uri === '/api/weather' && req.method === 'GET') {
         try {
           return json(200, await weather())
