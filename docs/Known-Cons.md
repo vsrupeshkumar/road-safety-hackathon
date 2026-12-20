@@ -1,0 +1,74 @@
+# Known cons and open issues
+
+A working list of weaknesses in RoadRelay, kept apart from the README so they can be fixed one at a time. Items marked **(checked)** were confirmed in the code on 2026-12-20. The others are inferred from how the design works and should be verified before being fixed.
+
+Status key: `open` unless noted.
+
+## Features that do not work the way they look
+
+| # | Issue | Status |
+| --- | --- | --- |
+| F1 | **(checked)** Voice calls run only while the simulated replay is playing (`!r.playing → return` in `src/CoPilot.tsx`). Nothing ties them to Live GPS, so a real rider hears nothing. | open |
+| F2 | **(checked)** The trip score is parsed from log text: titles ending in " passed" and a speed read from a string like "Nayapalli · 48 km/h" (`src/copilot.ts`). Rewording that log line silently breaks the score. It should read structured events instead. | open |
+| F3 | The score ignores whether the rider braked, swerved or was in the hazard's lane. It only uses the speed at the pass. | open |
+| F4 | If a phone's speech is muted, slow to load or missing the language, the rider gets silence and the app cannot tell. | open |
+| F5 | Spoken calls were only tested with a stubbed speech API. Never tried on a real Android phone, helmet speaker or in road noise. | open |
+
+## Trust and abuse
+
+| # | Issue | Status |
+| --- | --- | --- |
+| T1 | A "distinct rider" is a pseudonym per group. One person with several browser profiles, or a malicious group member, can confirm a fake hazard. | open |
+| T2 | **(checked)** No rate limiting found in `scripts/relay.mjs`. Reports are validated for shape but not throttled per IP or per room. | open |
+| T3 | The group invite is a shared secret that grants read and write access. A leaked link exposes the group and there is no way to revoke one person. | open |
+| T4 | The evidence pack digest has no signature or key. Anyone can edit the JSON and recompute a valid digest. | open |
+| T5 | Three consistent reports look identical whether three riders or one person sent them. | open |
+
+## Data and modelling
+
+| # | Issue | Status |
+| --- | --- | --- |
+| D1 | Braking uses straight-line distance on one simplified carriageway. No slope, traffic or opposite carriageway, so a hazard on a service road could count as ahead. | open |
+| D2 | Fixed constants for every rider: 1.5 s reaction and 4.5 or 2.6 m/s². Real bikes, loads and tyres differ a lot. | open |
+| D3 | Hazards are binned into 50 m segments. Three riders seeing one pothole near a bin edge can split 2 and 1 and never confirm. | open |
+| D4 | A fixed pothole keeps warning until it ages out, and a real one nobody re-reports for an hour disappears. Nothing confirms repair. | open |
+| D5 | The 99% accuracy figures come from hazards I simulated. They show the engine matches its own rules, not reality. | open |
+| D6 | One route only: 6.5 km of NH 16. Adding a city means rebuilding the corridor and hospital data. | open |
+
+## Product and rider experience
+
+| # | Issue | Status |
+| --- | --- | --- |
+| P1 | Reporting needs the phone handled while parked, which most riders will not do. | open |
+| P2 | Calls at 400, 200 and 100 m for every hazard could become noise that riders switch off. | open |
+| P3 | Battery and data cost of continuous GPS, a service worker and speech on a budget phone is unmeasured. | open |
+| P4 | SMS forwarding needs manual sending, may cost money, and the rider with no signal may have no SMS route either. | open |
+| P5 | Only English, Hindi and Odia. A national rollout needs Bengali, Telugu, Tamil and more. | open |
+| P6 | Pedestrians are in the theme but barely served. The product is almost all rider-focused. | open |
+
+## Engineering and delivery
+
+| # | Issue | Status |
+| --- | --- | --- |
+| E1 | State is in localStorage and one SQLite file. Clearing site data loses it, and the server is a single process. | open |
+| E2 | Offline-first service worker risk: a stale cached build or a failed offline pack check can leave a user on old code. | open |
+| E3 | Live GPS gates are generous (50 m accuracy, 80 m from the road), so a parallel road or flyover can match. | open |
+| E4 | `tests/practice.spec.ts:47` (brake practice, "Crossing reached") flaked once in CI. The timing weakness is not fixed. | open |
+| E5 | HawkScan was skipped every time because no API key is set. The relay and server have had no automated security scan. | open |
+| E6 | No accessibility audit beyond basics: no screen-reader pass, colour-blind check or one-handed use test. | open |
+| E7 | Three.js ships in the offline pack for people who never open the 3D view. | open |
+
+## Competition and credibility
+
+| # | Issue | Status |
+| --- | --- | --- |
+| C1 | Crowdsourced hazard reports already exist (Waze and others). The differentiator is mainly offline relay, which is not yet shown to beat them. | open |
+| C2 | The voice, score and evidence features are simplified versions of common ideas and may read as add-ons. | open |
+| C3 | The winning-chance percentages in [Assessment.md](Assessment.md) are my own estimate, not data about other entries. | open |
+
+## Suggested order of work
+
+1. **F1, F2** make the new features real: tie voice to Live GPS and replace log-text parsing with structured events.
+2. **T2, D3** throttle the relay and bin hazards across segment edges.
+3. **E4, E5** fix the flaky test and run a security scan once a key exists.
+4. **C1** compare against the competitors once the list is known.
