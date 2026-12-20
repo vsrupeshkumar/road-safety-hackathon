@@ -1,4 +1,4 @@
-import { km, lengthM, match, hazardDistance, sector, startM, units, centres } from './route.ts'
+import { centres, hazardDistance, km, lengthM, match, sector, startM, units } from './route.ts'
 
 export const kinds = ['Pothole', 'Blind crossing', 'Loose gravel'] as const
 export type Kind = (typeof kinds)[number]
@@ -93,7 +93,7 @@ export function classify(s: Signal) {
   return 'moving'
 }
 
-// Illustrative reaction + constant-deceleration distance. No recommended safe speed.
+// Illustrative reaction + constant-deceleration distance. safeSpeed() below inverts it for one gap.
 export const reactionSeconds = 1.5
 export const deceleration = (wet: boolean) => (wet ? 2.6 : 4.5)
 export function stopping(kph: number, wet: boolean) {
@@ -204,6 +204,25 @@ export function brakingAt(speed: number, wet: boolean, gap: number) {
   const reserve = Math.floor(gap) - stop
   const timeLeft = speed > 0 ? ((gap - stop) * 3.6) / speed : Infinity
   return { stop, reserve, timeLeft, reaction: Math.round((speed / 3.6) * reactionSeconds) }
+}
+// Highest whole km/h at which the rider can still stop inside the gap, or 0 when none can.
+export function safeSpeed(wet: boolean, gap: number) {
+  let kph = 120
+  while (kph > 0 && stopping(kph, wet) > Math.floor(gap)) kph--
+  return kph
+}
+export type Advice =
+  | { kind: 'clear' }
+  | { kind: 'stopped'; gap: number }
+  | { kind: 'continue'; gap: number; reserve: number }
+  | { kind: 'slow'; gap: number; to: number; shortfall: number }
+// The cheapest action that keeps the stopping reserve non-negative: do nothing, else slow down.
+export function advise(speed: number, wet: boolean, gap: number | null): Advice {
+  if (gap === null || !Number.isFinite(gap)) return { kind: 'clear' }
+  if (speed <= 0) return { kind: 'stopped', gap: Math.floor(gap) }
+  const { reserve } = brakingAt(speed, wet, gap)
+  if (reserve >= 0) return { kind: 'continue', gap: Math.floor(gap), reserve }
+  return { kind: 'slow', gap: Math.floor(gap), to: safeSpeed(wet, gap), shortfall: -reserve }
 }
 const leakSamples = [32, 31.4, 30.8]
 // Project once from the original sample. Rounding a new distance on every tick

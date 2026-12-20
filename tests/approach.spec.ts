@@ -6,7 +6,7 @@ test('offline phone walkthrough uses both directions and abstains on weak GPS', 
   context,
 }) => {
   await page.setViewportSize({ width: 320, height: 640 })
-  await page.goto('/')
+  await page.goto('/#ride')
   await expect(page.getByRole('button', { name: 'Offline ready' })).toBeVisible()
   await context.setOffline(true)
   await page.reload()
@@ -31,7 +31,7 @@ test('offline Live ride ranks cached group hazards with real corridor projection
   page,
   context,
 }) => {
-  await page.goto('/')
+  await page.goto('/#ride')
   await expect(page.getByRole('button', { name: 'Offline ready' })).toBeVisible()
   await context.setOffline(true)
   await page.addInitScript(
@@ -90,7 +90,7 @@ test('transient receiver error hides warnings and the first fresh fix restores t
   page,
   context,
 }) => {
-  await page.goto('/')
+  await page.goto('/#ride')
   await expect(page.getByRole('button', { name: 'Offline ready' })).toBeVisible()
   await context.setOffline(true)
   await page.addInitScript(() => {

@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test'
 const button = (p: Page, name: string | RegExp) =>
   p.getByRole('button', { name, exact: typeof name === 'string' })
 async function begin(p: Page) {
-  await p.goto('/')
+  await p.goto('/#ride')
   await expect(button(p, 'Offline ready')).toBeVisible()
   await p.evaluate(async () => {
     await navigator.serviceWorker.ready

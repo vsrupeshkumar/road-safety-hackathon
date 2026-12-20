@@ -129,7 +129,7 @@ test('saved weather, theme, local language and braking comparison work offline',
   await page.route('**/api/weather', (r) =>
     r.fulfill({ json: { at: Date.now(), temp: 27.2, rain: 0.5, wind: 4, code: 51 } }),
   )
-  await page.goto('/')
+  await page.goto('/#ride')
   await expect(button(page, 'Offline ready')).toBeVisible()
   await button(page, '27°C').click()
   await expect(page.getByRole('dialog')).toContainText('0.5 mm')

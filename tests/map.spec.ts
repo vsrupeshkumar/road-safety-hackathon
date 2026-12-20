@@ -7,7 +7,7 @@ function control(page: Page, name: string) {
 test('hospital fit keeps every link reachable above the player and away from controls', async ({
   page,
 }) => {
-  await page.goto('/')
+  await page.goto('/#ride')
   await control(page, 'Hospitals').click()
   const pins = page.locator('a.resource')
   await expect(pins).toHaveCount(10)
@@ -50,7 +50,7 @@ test('hospital fit keeps every link reachable above the player and away from con
 })
 
 test('map keyboard navigation, full-screen focus and layer dismissal', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#ride')
   await control(page, 'Route').click()
   const canvas = page.locator('.map canvas')
   await canvas.press('ArrowLeft')
@@ -81,7 +81,7 @@ test('map keyboard navigation, full-screen focus and layer dismissal', async ({ 
 })
 
 test('replay at either endpoint keeps the rider off the place label', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#ride')
   await control(page, 'Route').click()
   for (const width of [320, 768, 1440]) {
     await page.setViewportSize({ width, height: 850 })
