@@ -111,3 +111,31 @@ export function checkDownload(buf, contentType) {
   if (buf.subarray(0, 5).toString('latin1') !== '%PDF-') return 'missing %PDF header'
   return ''
 }
+
+// Table 4.4: persons killed by road-user category, 2023 and 2024 (national).
+export function parseRoadUsers(lines) {
+  const rows = []
+  const one = new RegExp(
+    String.raw`^\s*([A-Z][A-Za-z ,/&()-]*?)\s{2,}(${NUM})\s+(${NUM})\s+(${NUM})\s*$`,
+  )
+  const bare = new RegExp(String.raw`^\s{20,}(${NUM})\s+(${NUM})\s+(${NUM})\s*$`)
+  let total = null
+  lines.forEach((line, i) => {
+    if (/% share/.test(line)) return
+    let name
+    let v
+    const m = one.exec(line)
+    const b = bare.exec(line)
+    if (m) {
+      name = m[1].trim()
+      v = m.slice(2, 4).map(num)
+    } else if (b && /^\s*Others/.test(lines[i - 1] || '')) {
+      name =
+        'Others (other motor vehicles, animal drawn vehicles, cycle rickshaws, hand carts, other persons)'
+      v = b.slice(1, 3).map(num)
+    } else return
+    if (name === 'Total') total = v
+    else rows.push({ name, killed: v })
+  })
+  return { rows, rejected: [], total }
+}

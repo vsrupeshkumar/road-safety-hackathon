@@ -31,9 +31,9 @@ On a phone the same screens reflow to a single column:
 <img src="docs/screens/feature-copilot-mobile.png" alt="Event log co-pilot cards on a 390 px phone" width="260">
 </p>
 
-## Official data (new)
+## Official data
 
-RoadRelay now ships real government statistics. The **Evidence** page (`#evidence`) shows Tamil Nadu 2020-2024, states compared, Chennai and other big cities, and accidents by time of day, all from the Ministry of Road Transport and Highways report *Road Accidents in India 2024*. The **Data sources** page (`#sources`) shows the licence position, SHA-256, record counts and six reconciliation checks against the published totals. A reproducible pipeline (`npm run data:all`) downloads, validates and rebuilds the snapshot, and keeps the last good one if anything fails.
+RoadRelay now ships real government statistics. The **Evidence** page (`#evidence`) shows Tamil Nadu 2020-2024, states compared, Chennai and other big cities, who is killed (two-wheelers 46.2% and pedestrians 20.6% of 2024 deaths, calculated from the published counts), and accidents by time of day, all from the Ministry of Road Transport and Highways report *Road Accidents in India 2024*. The **Data sources** page (`#sources`) shows the licence position, SHA-256, record counts and eight reconciliation checks against the published totals. A reproducible pipeline (`npm run data:all`) downloads, validates and rebuilds the snapshot, and keeps the last good one if anything fails.
 
 What it does not do: there are no official coordinates, so there is no black-spot map and no government-based route score. 63 data.gov.in files were found but their server refused automated downloads, and we did not bypass that. See [docs/Data-Sources.md](docs/Data-Sources.md) and the D1-D6 limits in [docs/Known-Cons.md](docs/Known-Cons.md).
 
@@ -182,6 +182,8 @@ All seven reversal windows still pointed the wrong way at the exact boundary, an
 Data and code: [NH 16 replay](docs/india.csv) · [six simulated runs](docs/benchmark.csv) · [2026 competition research](docs/Competition.md). Run `python3 scripts/rerun.py` (Python 3.10+, Node 22.14+) to repeat the six seeds, their controls, the four Indian GPS batches, the seven reversal delays and the combined noise and outage test offline. Results go to `.data/results`.
 
 ## Run it
+
+Tests at the time of writing: 144 Node tests and 73 browser tests, all passing locally. Official data refresh: `npm run data:all` (needs `pdftotext`).
 
 Node 22.14 or later and npm. No API keys, account, external database or map service.
 

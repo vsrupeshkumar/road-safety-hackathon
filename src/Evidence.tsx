@@ -63,6 +63,12 @@ export function Evidence() {
       value: c.killed[1],
       mark: /Chennai|Coimbatore|Madurai|Tiruchirappalli/.test(c.name),
     }))
+  const users = d.roadUsers.rows
+    .map((r) => ({ name: r.name.replace(/ \(.*/, ''), value: r.killed[1] }))
+    .sort((a, b) => b.value - a.value)
+  const usersTotal = d.roadUsers.total?.[1] ?? 1
+  const pct = (name: string) =>
+    Math.round(((users.find((u) => u.name === name)?.value ?? 0) / usersTotal) * 1000) / 10
   const chennai = d.cities.rows.find((c) => c.name === 'Chennai')
   const bands = d.national.timeBands
   const total = d.national.timeTotal?.[4] ?? 1
@@ -106,6 +112,22 @@ export function Evidence() {
           for population, vehicles or reporting practice, so they do not show that one state is more
           dangerous than another.
         </p>
+      </section>
+
+      <section className="card" aria-labelledby="ev-ru">
+        <h2 id="ev-ru">Who is killed, India 2024</h2>
+        <p>
+          Two-wheeler riders and passengers were <b>{pct('Two-wheelers')}%</b> of the{' '}
+          {n(usersTotal)} people killed, and pedestrians <b>{pct('Pedestrians')}%</b> (shares
+          calculated here from the published counts).
+        </p>
+        <Bars
+          rows={users.map((u) => ({
+            ...u,
+            mark: u.name === 'Two-wheelers' || u.name === 'Pedestrians',
+          }))}
+          label="People killed by road-user category, India 2024"
+        />
       </section>
 
       <section className="card" aria-labelledby="ev-st">

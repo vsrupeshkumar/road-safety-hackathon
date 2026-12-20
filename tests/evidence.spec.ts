@@ -11,6 +11,7 @@ test('evidence page shows official Tamil Nadu and Chennai numbers with their sou
   await expect(
     page.getByText(/Chennai recorded 3,762 accidents, 542 deaths and 3,970 injuries/),
   ).toBeVisible()
+  await expect(page.getByText(/Two-wheeler riders and passengers were 46.2%/)).toBeVisible()
   await page.getByRole('button', { name: 'Accidents', exact: true }).click()
   await expect(page.getByRole('list', { name: /Top 10 states by accidents/ })).toContainText(
     'Tamil Nadu',

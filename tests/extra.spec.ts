@@ -108,7 +108,16 @@ test('notices: text with no readable dates is shown but never used to warn', asy
 for (const width of [320, 390, 1280]) {
   test(`the pages beside the ride fit a ${width}px screen`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 })
-    for (const hash of ['plan', 'rooms', 'preride', 'notices', 'procedure', 'account', 'evidence', 'sources']) {
+    for (const hash of [
+      'plan',
+      'rooms',
+      'preride',
+      'notices',
+      'procedure',
+      'account',
+      'evidence',
+      'sources',
+    ]) {
       await page.goto(`/#${hash}`)
       await expect(page.locator('.extraMain h1').first()).toBeVisible()
       const over = await page.evaluate(

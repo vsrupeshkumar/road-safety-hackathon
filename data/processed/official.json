@@ -132,6 +132,81 @@
       487707
     ]
   },
+  "roadUsers": {
+    "years": [
+      2023,
+      2024
+    ],
+    "rows": [
+      {
+        "name": "Pedestrians",
+        "killed": [
+          35221,
+          36526
+        ]
+      },
+      {
+        "name": "Bicycles",
+        "killed": [
+          4560,
+          4161
+        ]
+      },
+      {
+        "name": "Two-wheelers",
+        "killed": [
+          77539,
+          81780
+        ]
+      },
+      {
+        "name": "Auto rickshaws",
+        "killed": [
+          6308,
+          5659
+        ]
+      },
+      {
+        "name": "Cars, Taxis, Vans & LMVs",
+        "killed": [
+          21496,
+          21988
+        ]
+      },
+      {
+        "name": "Trucks / Lorries",
+        "killed": [
+          10066,
+          9687
+        ]
+      },
+      {
+        "name": "Buses",
+        "killed": [
+          3956,
+          3855
+        ]
+      },
+      {
+        "name": "Other non-motor vehicles (including e-rickshaw)",
+        "killed": [
+          2006,
+          1629
+        ]
+      },
+      {
+        "name": "Others (other motor vehicles, animal drawn vehicles, cycle rickshaws, hand carts, other persons)",
+        "killed": [
+          11738,
+          11890
+        ]
+      }
+    ],
+    "total": [
+      172890,
+      177175
+    ]
+  },
   "states": [
     {
       "name": "Andhra Pradesh",
@@ -1656,6 +1731,28 @@
       "want": [
         73476,
         75056
+      ],
+      "ok": true
+    },
+    {
+      "name": "Road-user deaths 2023-24 sum to the published total",
+      "got": [
+        172890,
+        177175
+      ],
+      "want": [
+        172890,
+        177175
+      ],
+      "ok": true
+    },
+    {
+      "name": "Road-user deaths 2024 equal the state deaths total for 2024",
+      "got": [
+        177175
+      ],
+      "want": [
+        177175
       ],
       "ok": true
     }

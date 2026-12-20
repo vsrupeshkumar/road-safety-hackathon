@@ -10,1653 +10,681 @@
     "retrieved": "2026-12-20T11:35:29.758Z",
     "observation": "2020-2024"
   },
-  "years": [
-    2020,
-    2021,
-    2022,
-    2023,
-    2024
-  ],
+  "years": [2020, 2021, 2022, 2023, 2024],
   "national": {
-    "accidents": [
-      372181,
-      412432,
-      461312,
-      480583,
-      487707
-    ],
-    "killed": [
-      138383,
-      153972,
-      168491,
-      172890,
-      177175
-    ],
+    "accidents": [372181, 412432, 461312, 480583, 487707],
+    "killed": [138383, 153972, 168491, 172890, 177175],
     "timeBands": [
       {
         "band": "06:00 to 9:00 hrs (Day)",
-        "years": [
-          40431,
-          43370,
-          48304,
-          48872,
-          49395
-        ]
+        "years": [40431, 43370, 48304, 48872, 49395]
       },
       {
         "band": "09:00 to 12:00 hrs (Day)",
-        "years": [
-          55474,
-          61387,
-          65664,
-          67580,
-          68287
-        ]
+        "years": [55474, 61387, 65664, 67580, 68287]
       },
       {
         "band": "12:00 to 15:00 hrs (Day)",
-        "years": [
-          56570,
-          63139,
-          67979,
-          71697,
-          71386
-        ]
+        "years": [56570, 63139, 67979, 71697, 71386]
       },
       {
         "band": "15:00 to 18:00 hrs (Day)",
-        "years": [
-          65676,
-          73467,
-          79637,
-          84479,
-          85010
-        ]
+        "years": [65676, 73467, 79637, 84479, 85010]
       },
       {
         "band": "18:00 to 21:00 hrs (Night)",
-        "years": [
-          74198,
-          85179,
-          94009,
-          99945,
-          102897
-        ]
+        "years": [74198, 85179, 94009, 99945, 102897]
       },
       {
         "band": "21:00 to 24:00 hrs (Night)",
-        "years": [
-          37693,
-          41092,
-          52915,
-          55157,
-          56215
-        ]
+        "years": [37693, 41092, 52915, 55157, 56215]
       },
       {
         "band": "00:00 to 03:00 hrs (Night)",
-        "years": [
-          18466,
-          19682,
-          23471,
-          24298,
-          25001
-        ]
+        "years": [18466, 19682, 23471, 24298, 25001]
       },
       {
         "band": "03:00 to 06:00 hrs (Night)",
-        "years": [
-          19782,
-          20120,
-          24152,
-          22794,
-          23398
-        ]
+        "years": [19782, 20120, 24152, 22794, 23398]
       },
       {
         "band": "Unknown Time",
-        "years": [
-          3891,
-          4996,
-          5181,
-          5761,
-          6118
-        ]
+        "years": [3891, 4996, 5181, 5761, 6118]
       }
     ],
-    "timeTotal": [
-      372181,
-      412432,
-      461312,
-      480583,
-      487707
-    ]
+    "timeTotal": [372181, 412432, 461312, 480583, 487707]
+  },
+  "roadUsers": {
+    "years": [2023, 2024],
+    "rows": [
+      {
+        "name": "Pedestrians",
+        "killed": [35221, 36526]
+      },
+      {
+        "name": "Bicycles",
+        "killed": [4560, 4161]
+      },
+      {
+        "name": "Two-wheelers",
+        "killed": [77539, 81780]
+      },
+      {
+        "name": "Auto rickshaws",
+        "killed": [6308, 5659]
+      },
+      {
+        "name": "Cars, Taxis, Vans & LMVs",
+        "killed": [21496, 21988]
+      },
+      {
+        "name": "Trucks / Lorries",
+        "killed": [10066, 9687]
+      },
+      {
+        "name": "Buses",
+        "killed": [3956, 3855]
+      },
+      {
+        "name": "Other non-motor vehicles (including e-rickshaw)",
+        "killed": [2006, 1629]
+      },
+      {
+        "name": "Others (other motor vehicles, animal drawn vehicles, cycle rickshaws, hand carts, other persons)",
+        "killed": [11738, 11890]
+      }
+    ],
+    "total": [172890, 177175]
   },
   "states": [
     {
       "name": "Andhra Pradesh",
-      "accidents": [
-        19509,
-        21556,
-        21249,
-        19949,
-        19557
-      ],
-      "killed": [
-        7039,
-        8186,
-        8293,
-        8137,
-        8346
-      ]
+      "accidents": [19509, 21556, 21249, 19949, 19557],
+      "killed": [7039, 8186, 8293, 8137, 8346]
     },
     {
       "name": "Arunachal Pradesh",
-      "accidents": [
-        134,
-        283,
-        227,
-        287,
-        277
-      ],
-      "killed": [
-        73,
-        157,
-        148,
-        145,
-        168
-      ]
+      "accidents": [134, 283, 227, 287, 277],
+      "killed": [73, 157, 148, 145, 168]
     },
     {
       "name": "Assam",
-      "accidents": [
-        6595,
-        7411,
-        7023,
-        7421,
-        7848
-      ],
-      "killed": [
-        2629,
-        3036,
-        2994,
-        3296,
-        3351
-      ]
+      "accidents": [6595, 7411, 7023, 7421, 7848],
+      "killed": [2629, 3036, 2994, 3296, 3351]
     },
     {
       "name": "Bihar",
-      "accidents": [
-        8639,
-        9553,
-        10801,
-        11014,
-        11610
-      ],
-      "killed": [
-        6699,
-        7660,
-        8898,
-        8873,
-        9347
-      ]
+      "accidents": [8639, 9553, 10801, 11014, 11610],
+      "killed": [6699, 7660, 8898, 8873, 9347]
     },
     {
       "name": "Chhattisgarh",
-      "accidents": [
-        11656,
-        12375,
-        13279,
-        13468,
-        14857
-      ],
-      "killed": [
-        4606,
-        5371,
-        5834,
-        6166,
-        6945
-      ]
+      "accidents": [11656, 12375, 13279, 13468, 14857],
+      "killed": [4606, 5371, 5834, 6166, 6945]
     },
     {
       "name": "Goa",
-      "accidents": [
-        2375,
-        2849,
-        3011,
-        2846,
-        2682
-      ],
-      "killed": [
-        223,
-        226,
-        271,
-        290,
-        286
-      ]
+      "accidents": [2375, 2849, 3011, 2846, 2682],
+      "killed": [223, 226, 271, 290, 286]
     },
     {
       "name": "Gujarat",
-      "accidents": [
-        13398,
-        15186,
-        15751,
-        16349,
-        15588
-      ],
-      "killed": [
-        6170,
-        7452,
-        7618,
-        7854,
-        7717
-      ]
+      "accidents": [13398, 15186, 15751, 16349, 15588],
+      "killed": [6170, 7452, 7618, 7854, 7717]
     },
     {
       "name": "Haryana",
-      "accidents": [
-        9431,
-        9933,
-        10429,
-        10463,
-        9806
-      ],
-      "killed": [
-        4507,
-        4706,
-        4915,
-        4968,
-        4689
-      ]
+      "accidents": [9431, 9933, 10429, 10463, 9806],
+      "killed": [4507, 4706, 4915, 4968, 4689]
     },
     {
       "name": "Himachal Pradesh",
-      "accidents": [
-        2239,
-        2404,
-        2597,
-        2253,
-        2156
-      ],
-      "killed": [
-        893,
-        1052,
-        1032,
-        889,
-        869
-      ]
+      "accidents": [2239, 2404, 2597, 2253, 2156],
+      "killed": [893, 1052, 1032, 889, 869]
     },
     {
       "name": "Jharkhand",
-      "accidents": [
-        4405,
-        4728,
-        5175,
-        5315,
-        5196
-      ],
-      "killed": [
-        3044,
-        3513,
-        3898,
-        4173,
-        4114
-      ]
+      "accidents": [4405, 4728, 5175, 5315, 5196],
+      "killed": [3044, 3513, 3898, 4173, 4114]
     },
     {
       "name": "Karnataka",
-      "accidents": [
-        34178,
-        34647,
-        39762,
-        43440,
-        43062
-      ],
-      "killed": [
-        9760,
-        10038,
-        11702,
-        12321,
-        12390
-      ]
+      "accidents": [34178, 34647, 39762, 43440, 43062],
+      "killed": [9760, 10038, 11702, 12321, 12390]
     },
     {
       "name": "Kerala",
-      "accidents": [
-        27877,
-        33296,
-        43910,
-        48091,
-        48834
-      ],
-      "killed": [
-        2979,
-        3429,
-        4317,
-        4080,
-        3880
-      ]
+      "accidents": [27877, 33296, 43910, 48091, 48834],
+      "killed": [2979, 3429, 4317, 4080, 3880]
     },
     {
       "name": "Madhya Pradesh",
-      "accidents": [
-        45266,
-        48877,
-        54432,
-        55327,
-        56669
-      ],
-      "killed": [
-        11141,
-        12057,
-        13427,
-        13798,
-        14791
-      ]
+      "accidents": [45266, 48877, 54432, 55327, 56669],
+      "killed": [11141, 12057, 13427, 13798, 14791]
     },
     {
       "name": "Maharashtra",
-      "accidents": [
-        24971,
-        29477,
-        33383,
-        35243,
-        36118
-      ],
-      "killed": [
-        11569,
-        13528,
-        15224,
-        15366,
-        15715
-      ]
+      "accidents": [24971, 29477, 33383, 35243, 36118],
+      "killed": [11569, 13528, 15224, 15366, 15715]
     },
     {
       "name": "Manipur",
-      "accidents": [
-        432,
-        366,
-        508,
-        398,
-        299
-      ],
-      "killed": [
-        127,
-        110,
-        127,
-        73,
-        72
-      ]
+      "accidents": [432, 366, 508, 398, 299],
+      "killed": [127, 110, 127, 73, 72]
     },
     {
       "name": "Meghalaya",
-      "accidents": [
-        214,
-        245,
-        246,
-        223,
-        269
-      ],
-      "killed": [
-        144,
-        187,
-        162,
-        168,
-        197
-      ]
+      "accidents": [214, 245, 246, 223, 269],
+      "killed": [144, 187, 162, 168, 197]
     },
     {
       "name": "Mizoram",
-      "accidents": [
-        53,
-        69,
-        133,
-        106,
-        118
-      ],
-      "killed": [
-        42,
-        56,
-        113,
-        96,
-        110
-      ]
+      "accidents": [53, 69, 133, 106, 118],
+      "killed": [42, 56, 113, 96, 110]
     },
     {
       "name": "Nagaland",
-      "accidents": [
-        500,
-        746,
-        489,
-        303,
-        129
-      ],
-      "killed": [
-        53,
-        55,
-        73,
-        86,
-        62
-      ]
+      "accidents": [500, 746, 489, 303, 129],
+      "killed": [53, 55, 73, 86, 62]
     },
     {
       "name": "Odisha",
-      "accidents": [
-        9817,
-        10983,
-        11663,
-        11992,
-        12375
-      ],
-      "killed": [
-        4738,
-        5081,
-        5467,
-        5739,
-        6142
-      ]
+      "accidents": [9817, 10983, 11663, 11992, 12375],
+      "killed": [4738, 5081, 5467, 5739, 6142]
     },
     {
       "name": "Punjab",
-      "accidents": [
-        5203,
-        5871,
-        6138,
-        6269,
-        6063
-      ],
-      "killed": [
-        3898,
-        4589,
-        4756,
-        4829,
-        4759
-      ]
+      "accidents": [5203, 5871, 6138, 6269, 6063],
+      "killed": [3898, 4589, 4756, 4829, 4759]
     },
     {
       "name": "Rajasthan",
-      "accidents": [
-        19114,
-        20951,
-        23614,
-        24694,
-        24838
-      ],
-      "killed": [
-        9250,
-        10043,
-        11104,
-        11762,
-        11790
-      ]
+      "accidents": [19114, 20951, 23614, 24694, 24838],
+      "killed": [9250, 10043, 11104, 11762, 11790]
     },
     {
       "name": "Sikkim",
-      "accidents": [
-        138,
-        155,
-        211,
-        182,
-        149
-      ],
-      "killed": [
-        47,
-        56,
-        92,
-        57,
-        67
-      ]
+      "accidents": [138, 155, 211, 182, 149],
+      "killed": [47, 56, 92, 57, 67]
     },
     {
       "name": "Tamil Nadu",
-      "accidents": [
-        49844,
-        55682,
-        64105,
-        67213,
-        67526
-      ],
-      "killed": [
-        14527,
-        15384,
-        17884,
-        18347,
-        18449
-      ]
+      "accidents": [49844, 55682, 64105, 67213, 67526],
+      "killed": [14527, 15384, 17884, 18347, 18449]
     },
     {
       "name": "Telangana",
-      "accidents": [
-        19172,
-        21315,
-        21619,
-        22903,
-        25986
-      ],
-      "killed": [
-        6882,
-        7557,
-        7559,
-        7660,
-        7949
-      ]
+      "accidents": [19172, 21315, 21619, 22903, 25986],
+      "killed": [6882, 7557, 7559, 7660, 7949]
     },
     {
       "name": "Tripura",
-      "accidents": [
-        466,
-        479,
-        575,
-        577,
-        578
-      ],
-      "killed": [
-        192,
-        194,
-        241,
-        261,
-        226
-      ]
+      "accidents": [466, 479, 575, 577, 578],
+      "killed": [192, 194, 241, 261, 226]
     },
     {
       "name": "Uttarakhand",
-      "accidents": [
-        1041,
-        1405,
-        1674,
-        1691,
-        1747
-      ],
-      "killed": [
-        674,
-        820,
-        1042,
-        1054,
-        1090
-      ]
+      "accidents": [1041, 1405, 1674, 1691, 1747],
+      "killed": [674, 820, 1042, 1054, 1090]
     },
     {
       "name": "Uttar Pradesh",
-      "accidents": [
-        34243,
-        37729,
-        41746,
-        44534,
-        46052
-      ],
-      "killed": [
-        19149,
-        21227,
-        22595,
-        23652,
-        24118
-      ]
+      "accidents": [34243, 37729, 41746, 44534, 46052],
+      "killed": [19149, 21227, 22595, 23652, 24118]
     },
     {
       "name": "West Bengal",
-      "accidents": [
-        10863,
-        11937,
-        13686,
-        13795,
-        13702
-      ],
-      "killed": [
-        5128,
-        5800,
-        6002,
-        6027,
-        6676
-      ]
+      "accidents": [10863, 11937, 13686, 13795, 13702],
+      "killed": [5128, 5800, 6002, 6027, 6676]
     },
     {
       "name": "Andaman & Nicobar Islands",
-      "accidents": [
-        141,
-        115,
-        141,
-        143,
-        135
-      ],
-      "killed": [
-        14,
-        20,
-        19,
-        24,
-        29
-      ]
+      "accidents": [141, 115, 141, 143, 135],
+      "killed": [14, 20, 19, 24, 29]
     },
     {
       "name": "Chandigarh",
-      "accidents": [
-        159,
-        208,
-        237,
-        182,
-        169
-      ],
-      "killed": [
-        53,
-        96,
-        83,
-        67,
-        75
-      ]
+      "accidents": [159, 208, 237, 182, 169],
+      "killed": [53, 96, 83, 67, 75]
     },
     {
       "name": "D & N Haveli and Daman and Diu",
-      "accidents": [
-        100,
-        140,
-        196,
-        182,
-        152
-      ],
-      "killed": [
-        64,
-        76,
-        90,
-        74,
-        95
-      ]
+      "accidents": [100, 140, 196, 182, 152],
+      "killed": [64, 76, 90, 74, 95]
     },
     {
       "name": "Delhi",
-      "accidents": [
-        4178,
-        4720,
-        5652,
-        5834,
-        5657
-      ],
-      "killed": [
-        1196,
-        1239,
-        1461,
-        1457,
-        1551
-      ]
+      "accidents": [4178, 4720, 5652, 5834, 5657],
+      "killed": [1196, 1239, 1461, 1457, 1551]
     },
     {
       "name": "Jammu and Kashmir",
-      "accidents": [
-        4860,
-        5452,
-        6092,
-        6298,
-        5808
-      ],
-      "killed": [
-        728,
-        774,
-        805,
-        893,
-        831
-      ]
+      "accidents": [4860, 5452, 6092, 6298, 5808],
+      "killed": [728, 774, 805, 893, 831]
     },
     {
       "name": "Ladakh",
-      "accidents": [
-        null,
-        236,
-        374,
-        289,
-        264
-      ],
-      "killed": [
-        null,
-        56,
-        62,
-        59,
-        61
-      ]
+      "accidents": [null, 236, 374, 289, 264],
+      "killed": [null, 56, 62, 59, 61]
     },
     {
       "name": "Lakshadweep",
-      "accidents": [
-        1,
-        4,
-        3,
-        1,
-        0
-      ],
-      "killed": [
-        0,
-        1,
-        2,
-        0,
-        0
-      ]
+      "accidents": [1, 4, 3, 1, 0],
+      "killed": [0, 1, 2, 0, 0]
     },
     {
       "name": "Puducherry",
-      "accidents": [
-        969,
-        1049,
-        1181,
-        1308,
-        1431
-      ],
-      "killed": [
-        145,
-        140,
-        181,
-        149,
-        218
-      ]
+      "accidents": [969, 1049, 1181, 1308, 1431],
+      "killed": [145, 140, 181, 149, 218]
     }
   ],
   "cities": {
-    "years": [
-      2023,
-      2024
-    ],
+    "years": [2023, 2024],
     "rows": [
       {
         "serial": 1,
         "name": "Agra",
-        "accidents": [
-          1007,
-          1223
-        ],
-        "killed": [
-          499,
-          586
-        ],
-        "injured": [
-          657,
-          984
-        ]
+        "accidents": [1007, 1223],
+        "killed": [499, 586],
+        "injured": [657, 984]
       },
       {
         "serial": 2,
         "name": "Ahmedabad",
-        "accidents": [
-          1767,
-          1586
-        ],
-        "killed": [
-          535,
-          410
-        ],
-        "injured": [
-          1347,
-          1269
-        ]
+        "accidents": [1767, 1586],
+        "killed": [535, 410],
+        "injured": [1347, 1269]
       },
       {
         "serial": 3,
         "name": "Allahabad (Prayagraj)",
-        "accidents": [
-          1297,
-          1246
-        ],
-        "killed": [
-          582,
-          547
-        ],
-        "injured": [
-          865,
-          832
-        ]
+        "accidents": [1297, 1246],
+        "killed": [582, 547],
+        "injured": [865, 832]
       },
       {
         "serial": 4,
         "name": "Amritsar",
-        "accidents": [
-          147,
-          111
-        ],
-        "killed": [
-          110,
-          78
-        ],
-        "injured": [
-          73,
-          57
-        ]
+        "accidents": [147, 111],
+        "killed": [110, 78],
+        "injured": [73, 57]
       },
       {
         "serial": 5,
         "name": "Asansol Durgapur",
-        "accidents": [
-          500,
-          480
-        ],
-        "killed": [
-          353,
-          305
-        ],
-        "injured": [
-          271,
-          291
-        ]
+        "accidents": [500, 480],
+        "killed": [353, 305],
+        "injured": [271, 291]
       },
       {
         "serial": 6,
         "name": "Aurangabad",
-        "accidents": [
-          619,
-          582
-        ],
-        "killed": [
-          203,
-          188
-        ],
-        "injured": [
-          431,
-          447
-        ]
+        "accidents": [619, 582],
+        "killed": [203, 188],
+        "injured": [431, 447]
       },
       {
         "serial": 7,
         "name": "Bengaluru",
-        "accidents": [
-          4974,
-          4769
-        ],
-        "killed": [
-          915,
-          894
-        ],
-        "injured": [
-          4162,
-          4022
-        ]
+        "accidents": [4974, 4769],
+        "killed": [915, 894],
+        "injured": [4162, 4022]
       },
       {
         "serial": 8,
         "name": "Bhopal",
-        "accidents": [
-          2906,
-          2900
-        ],
-        "killed": [
-          196,
-          235
-        ],
-        "injured": [
-          2196,
-          2223
-        ]
+        "accidents": [2906, 2900],
+        "killed": [196, 235],
+        "injured": [2196, 2223]
       },
       {
         "serial": 9,
         "name": "Chandigarh",
-        "accidents": [
-          182,
-          169
-        ],
-        "killed": [
-          67,
-          75
-        ],
-        "injured": [
-          171,
-          133
-        ]
+        "accidents": [182, 169],
+        "killed": [67, 75],
+        "injured": [171, 133]
       },
       {
         "serial": 10,
         "name": "Chennai",
-        "accidents": [
-          3653,
-          3762
-        ],
-        "killed": [
-          503,
-          542
-        ],
-        "injured": [
-          3958,
-          3970
-        ]
+        "accidents": [3653, 3762],
+        "killed": [503, 542],
+        "injured": [3958, 3970]
       },
       {
         "serial": 11,
         "name": "Coimbatore",
-        "accidents": [
-          1161,
-          1176
-        ],
-        "killed": [
-          305,
-          296
-        ],
-        "injured": [
-          993,
-          1052
-        ]
+        "accidents": [1161, 1176],
+        "killed": [305, 296],
+        "injured": [993, 1052]
       },
       {
         "serial": 12,
         "name": "Delhi",
-        "accidents": [
-          5834,
-          5657
-        ],
-        "killed": [
-          1457,
-          1551
-        ],
-        "injured": [
-          5470,
-          5224
-        ]
+        "accidents": [5834, 5657],
+        "killed": [1457, 1551],
+        "injured": [5470, 5224]
       },
       {
         "serial": 13,
         "name": "Dhanbad",
-        "accidents": [
-          435,
-          349
-        ],
-        "killed": [
-          306,
-          211
-        ],
-        "injured": [
-          135,
-          197
-        ]
+        "accidents": [435, 349],
+        "killed": [306, 211],
+        "injured": [135, 197]
       },
       {
         "serial": 14,
         "name": "Faridabad",
-        "accidents": [
-          598,
-          592
-        ],
-        "killed": [
-          269,
-          232
-        ],
-        "injured": [
-          485,
-          468
-        ]
+        "accidents": [598, 592],
+        "killed": [269, 232],
+        "injured": [485, 468]
       },
       {
         "serial": 15,
         "name": "Ghaziabad",
-        "accidents": [
-          991,
-          996
-        ],
-        "killed": [
-          365,
-          381
-        ],
-        "injured": [
-          703,
-          781
-        ]
+        "accidents": [991, 996],
+        "killed": [365, 381],
+        "injured": [703, 781]
       },
       {
         "serial": 16,
         "name": "Gwalior",
-        "accidents": [
-          2064,
-          2040
-        ],
-        "killed": [
-          344,
-          351
-        ],
-        "injured": [
-          1567,
-          1585
-        ]
+        "accidents": [2064, 2040],
+        "killed": [344, 351],
+        "injured": [1567, 1585]
       },
       {
         "serial": 17,
         "name": "Hyderabad",
-        "accidents": [
-          2943,
-          3785
-        ],
-        "killed": [
-          335,
-          301
-        ],
-        "injured": [
-          2596,
-          3393
-        ]
+        "accidents": [2943, 3785],
+        "killed": [335, 301],
+        "injured": [2596, 3393]
       },
       {
         "serial": 18,
         "name": "Indore",
-        "accidents": [
-          3566,
-          3488
-        ],
-        "killed": [
-          257,
-          290
-        ],
-        "injured": [
-          2806,
-          2606
-        ]
+        "accidents": [3566, 3488],
+        "killed": [257, 290],
+        "injured": [2806, 2606]
       },
       {
         "serial": 19,
         "name": "Jabalpur",
-        "accidents": [
-          4205,
-          3928
-        ],
-        "killed": [
-          545,
-          589
-        ],
-        "injured": [
-          4753,
-          4720
-        ]
+        "accidents": [4205, 3928],
+        "killed": [545, 589],
+        "injured": [4753, 4720]
       },
       {
         "serial": 20,
         "name": "Jaipur",
-        "accidents": [
-          2915,
-          3115
-        ],
-        "killed": [
-          849,
-          860
-        ],
-        "injured": [
-          2331,
-          2580
-        ]
+        "accidents": [2915, 3115],
+        "killed": [849, 860],
+        "injured": [2331, 2580]
       },
       {
         "serial": 21,
         "name": "Jamshedpur",
-        "accidents": [
-          329,
-          348
-        ],
-        "killed": [
-          218,
-          236
-        ],
-        "injured": [
-          214,
-          217
-        ]
+        "accidents": [329, 348],
+        "killed": [218, 236],
+        "injured": [214, 217]
       },
       {
         "serial": 22,
         "name": "Jodhpur",
-        "accidents": [
-          686,
-          750
-        ],
-        "killed": [
-          261,
-          233
-        ],
-        "injured": [
-          565,
-          591
-        ]
+        "accidents": [686, 750],
+        "killed": [261, 233],
+        "injured": [565, 591]
       },
       {
         "serial": 23,
         "name": "Kannur",
-        "accidents": [
-          1636,
-          1718
-        ],
-        "killed": [
-          117,
-          125
-        ],
-        "injured": [
-          2018,
-          1991
-        ]
+        "accidents": [1636, 1718],
+        "killed": [117, 125],
+        "injured": [2018, 1991]
       },
       {
         "serial": 24,
         "name": "Kanpur",
-        "accidents": [
-          1342,
-          1448
-        ],
-        "killed": [
-          638,
-          560
-        ],
-        "injured": [
-          985,
-          1132
-        ]
+        "accidents": [1342, 1448],
+        "killed": [638, 560],
+        "injured": [985, 1132]
       },
       {
         "serial": 25,
         "name": "Kozhikode",
-        "accidents": [
-          2194,
-          2357
-        ],
-        "killed": [
-          172,
-          153
-        ],
-        "injured": [
-          2265,
-          2487
-        ]
+        "accidents": [2194, 2357],
+        "killed": [172, 153],
+        "injured": [2265, 2487]
       },
       {
         "serial": 26,
         "name": "Kochi",
-        "accidents": [
-          2803,
-          3167
-        ],
-        "killed": [
-          177,
-          172
-        ],
-        "injured": [
-          2788,
-          3243
-        ]
+        "accidents": [2803, 3167],
+        "killed": [177, 172],
+        "injured": [2788, 3243]
       },
       {
         "serial": 27,
         "name": "Kolkata",
-        "accidents": [
-          1994,
-          1942
-        ],
-        "killed": [
-          159,
-          191
-        ],
-        "injured": [
-          1754,
-          1724
-        ]
+        "accidents": [1994, 1942],
+        "killed": [159, 191],
+        "injured": [1754, 1724]
       },
       {
         "serial": 28,
         "name": "Kollam",
-        "accidents": [
-          2136,
-          1984
-        ],
-        "killed": [
-          211,
-          153
-        ],
-        "injured": [
-          2318,
-          2180
-        ]
+        "accidents": [2136, 1984],
+        "killed": [211, 153],
+        "injured": [2318, 2180]
       },
       {
         "serial": 29,
         "name": "Kota",
-        "accidents": [
-          592,
-          491
-        ],
-        "killed": [
-          114,
-          117
-        ],
-        "injured": [
-          641,
-          527
-        ]
+        "accidents": [592, 491],
+        "killed": [114, 117],
+        "injured": [641, 527]
       },
       {
         "serial": 30,
         "name": "Lucknow",
-        "accidents": [
-          1460,
-          1630
-        ],
-        "killed": [
-          568,
-          576
-        ],
-        "injured": [
-          983,
-          1165
-        ]
+        "accidents": [1460, 1630],
+        "killed": [568, 576],
+        "injured": [983, 1165]
       },
       {
         "serial": 31,
         "name": "Ludhiana",
-        "accidents": [
-          504,
-          477
-        ],
-        "killed": [
-          402,
-          375
-        ],
-        "injured": [
-          209,
-          193
-        ]
+        "accidents": [504, 477],
+        "killed": [402, 375],
+        "injured": [209, 193]
       },
       {
         "serial": 32,
         "name": "Madurai",
-        "accidents": [
-          768,
-          645
-        ],
-        "killed": [
-          264,
-          228
-        ],
-        "injured": [
-          583,
-          468
-        ]
+        "accidents": [768, 645],
+        "killed": [264, 228],
+        "injured": [583, 468]
       },
       {
         "serial": 33,
         "name": "Mallapuram",
-        "accidents": [
-          3253,
-          3483
-        ],
-        "killed": [
-          309,
-          316
-        ],
-        "injured": [
-          3801,
-          3864
-        ]
+        "accidents": [3253, 3483],
+        "killed": [309, 316],
+        "injured": [3801, 3864]
       },
       {
         "serial": 34,
         "name": "Meerut",
-        "accidents": [
-          939,
-          911
-        ],
-        "killed": [
-          395,
-          390
-        ],
-        "injured": [
-          848,
-          931
-        ]
+        "accidents": [939, 911],
+        "killed": [395, 390],
+        "injured": [848, 931]
       },
       {
         "serial": 35,
         "name": "Mumbai",
-        "accidents": [
-          2533,
-          2604
-        ],
-        "killed": [
-          384,
-          370
-        ],
-        "injured": [
-          2617,
-          2722
-        ]
+        "accidents": [2533, 2604],
+        "killed": [384, 370],
+        "injured": [2617, 2722]
       },
       {
         "serial": 36,
         "name": "Nagpur",
-        "accidents": [
-          1213,
-          1255
-        ],
-        "killed": [
-          308,
-          345
-        ],
-        "injured": [
-          1211,
-          1281
-        ]
+        "accidents": [1213, 1255],
+        "killed": [308, 345],
+        "injured": [1211, 1281]
       },
       {
         "serial": 37,
         "name": "Nashik",
-        "accidents": [
-          481,
-          512
-        ],
-        "killed": [
-          208,
-          197
-        ],
-        "injured": [
-          493,
-          444
-        ]
+        "accidents": [481, 512],
+        "killed": [208, 197],
+        "injured": [493, 444]
       },
       {
         "serial": 38,
         "name": "Patna",
-        "accidents": [
-          322,
-          466
-        ],
-        "killed": [
-          200,
-          249
-        ],
-        "injured": [
-          166,
-          278
-        ]
+        "accidents": [322, 466],
+        "killed": [200, 249],
+        "injured": [166, 278]
       },
       {
         "serial": 39,
         "name": "Pune",
-        "accidents": [
-          1230,
-          1403
-        ],
-        "killed": [
-          351,
-          345
-        ],
-        "injured": [
-          881,
-          1041
-        ]
+        "accidents": [1230, 1403],
+        "killed": [351, 345],
+        "injured": [881, 1041]
       },
       {
         "serial": 40,
         "name": "Raipur",
-        "accidents": [
-          1961,
-          2079
-        ],
-        "killed": [
-          507,
-          594
-        ],
-        "injured": [
-          1440,
-          1495
-        ]
+        "accidents": [1961, 2079],
+        "killed": [507, 594],
+        "injured": [1440, 1495]
       },
       {
         "serial": 41,
         "name": "Rajkot",
-        "accidents": [
-          494,
-          416
-        ],
-        "killed": [
-          178,
-          160
-        ],
-        "injured": [
-          380,
-          377
-        ]
+        "accidents": [494, 416],
+        "killed": [178, 160],
+        "injured": [380, 377]
       },
       {
         "serial": 42,
         "name": "Srinagar",
-        "accidents": [
-          476,
-          441
-        ],
-        "killed": [
-          56,
-          55
-        ],
-        "injured": [
-          492,
-          516
-        ]
+        "accidents": [476, 441],
+        "killed": [56, 55],
+        "injured": [492, 516]
       },
       {
         "serial": 43,
         "name": "Surat",
-        "accidents": [
-          650,
-          659
-        ],
-        "killed": [
-          309,
-          314
-        ],
-        "injured": [
-          461,
-          473
-        ]
+        "accidents": [650, 659],
+        "killed": [309, 314],
+        "injured": [461, 473]
       },
       {
         "serial": 44,
         "name": "Thiruvananthapuram",
-        "accidents": [
-          2213,
-          2292
-        ],
-        "killed": [
-          137,
-          170
-        ],
-        "injured": [
-          2326,
-          2377
-        ]
+        "accidents": [2213, 2292],
+        "killed": [137, 170],
+        "injured": [2326, 2377]
       },
       {
         "serial": 45,
         "name": "Thrissur",
-        "accidents": [
-          2613,
-          2411
-        ],
-        "killed": [
-          231,
-          213
-        ],
-        "injured": [
-          3029,
-          2761
-        ]
+        "accidents": [2613, 2411],
+        "killed": [231, 213],
+        "injured": [3029, 2761]
       },
       {
         "serial": 46,
         "name": "Tiruchirappalli",
-        "accidents": [
-          619,
-          563
-        ],
-        "killed": [
-          165,
-          164
-        ],
-        "injured": [
-          652,
-          636
-        ]
+        "accidents": [619, 563],
+        "killed": [165, 164],
+        "injured": [652, 636]
       },
       {
         "serial": 47,
         "name": "Vadodara",
-        "accidents": [
-          566,
-          557
-        ],
-        "killed": [
-          199,
-          183
-        ],
-        "injured": [
-          404,
-          432
-        ]
+        "accidents": [566, 557],
+        "killed": [199, 183],
+        "injured": [404, 432]
       },
       {
         "serial": 48,
         "name": "Varanasi",
-        "accidents": [
-          558,
-          538
-        ],
-        "killed": [
-          327,
-          304
-        ],
-        "injured": [
-          344,
-          362
-        ]
+        "accidents": [558, 538],
+        "killed": [327, 304],
+        "injured": [344, 362]
       },
       {
         "serial": 49,
         "name": "Vijayawada city",
-        "accidents": [
-          1522,
-          1343
-        ],
-        "killed": [
-          373,
-          430
-        ],
-        "injured": [
-          1416,
-          1156
-        ]
+        "accidents": [1522, 1343],
+        "killed": [373, 430],
+        "injured": [1416, 1156]
       },
       {
         "serial": 50,
         "name": "Visakhapatnam",
-        "accidents": [
-          1293,
-          1283
-        ],
-        "killed": [
-          322,
-          346
-        ],
-        "injured": [
-          1222,
-          1158
-        ]
+        "accidents": [1293, 1283],
+        "killed": [322, 346],
+        "injured": [1222, 1158]
       }
     ],
     "total": {
-      "accidents": [
-        81144,
-        82127
-      ],
-      "killed": [
-        17255,
-        17186
-      ],
-      "injured": [
-        73476,
-        75056
-      ]
+      "accidents": [81144, 82127],
+      "killed": [17255, 17186],
+      "injured": [73476, 75056]
     }
   },
   "checks": [
     {
       "name": "State accidents sum to the published All-India total, per year",
-      "got": [
-        372181,
-        412432,
-        461312,
-        480583,
-        487707
-      ],
-      "want": [
-        372181,
-        412432,
-        461312,
-        480583,
-        487707
-      ],
+      "got": [372181, 412432, 461312, 480583, 487707],
+      "want": [372181, 412432, 461312, 480583, 487707],
       "ok": true
     },
     {
       "name": "State deaths sum to the published All-India total, per year",
-      "got": [
-        138383,
-        153972,
-        168491,
-        172890,
-        177175
-      ],
-      "want": [
-        138383,
-        153972,
-        168491,
-        172890,
-        177175
-      ],
+      "got": [138383, 153972, 168491, 172890, 177175],
+      "want": [138383, 153972, 168491, 172890, 177175],
       "ok": true
     },
     {
       "name": "Time-of-day bands sum to the published 24-hour total, per year",
-      "got": [
-        372181,
-        412432,
-        461312,
-        480583,
-        487707
-      ],
-      "want": [
-        372181,
-        412432,
-        461312,
-        480583,
-        487707
-      ],
+      "got": [372181, 412432, 461312, 480583, 487707],
+      "want": [372181, 412432, 461312, 480583, 487707],
       "ok": true
     },
     {
       "name": "City accidents 2023-24 sum to the published total",
-      "got": [
-        81144,
-        82127
-      ],
-      "want": [
-        81144,
-        82127
-      ],
+      "got": [81144, 82127],
+      "want": [81144, 82127],
       "ok": true
     },
     {
       "name": "City deaths 2023-24 sum to the published total",
-      "got": [
-        17255,
-        17186
-      ],
-      "want": [
-        17255,
-        17186
-      ],
+      "got": [17255, 17186],
+      "want": [17255, 17186],
       "ok": true
     },
     {
       "name": "City injured 2023-24 sum to the published total",
-      "got": [
-        73476,
-        75056
-      ],
-      "want": [
-        73476,
-        75056
-      ],
+      "got": [73476, 75056],
+      "want": [73476, 75056],
+      "ok": true
+    },
+    {
+      "name": "Road-user deaths 2023-24 sum to the published total",
+      "got": [172890, 177175],
+      "want": [172890, 177175],
+      "ok": true
+    },
+    {
+      "name": "Road-user deaths 2024 equal the state deaths total for 2024",
+      "got": [177175],
+      "want": [177175],
       "ok": true
     }
   ],
