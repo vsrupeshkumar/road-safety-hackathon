@@ -4,7 +4,6 @@
  "protocol": "docs/Effectiveness-Protocol.md",
  "command": "node --experimental-strip-types scripts/effectiveness.mjs",
  "fixtureVersion": "effectiveness-fixtures/1 (2026-12-20)",
- "generatedAt": "2026-12-20T12:50:25.753Z",
  "seeds": [
   20261219,
   20261220,
@@ -870,6 +869,5 @@
     }
    ]
   }
- ],
- "runtimeMs": 11535
+ ]
 }
