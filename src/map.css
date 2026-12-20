@@ -877,3 +877,19 @@ body:has(.map.full) {
     margin-top: 0;
   }
 }
+
+/* Touch devices: scene overlays and the replay timeline reach the 44 px target size.
+   Placed last so it overrides the size-specific rules above. */
+@media (pointer: coarse) {
+  .mapSwitch button,
+  .mapTools button,
+  .player .icon,
+  .player .play,
+  .roadScene + .player .play {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .mapSwitch button {
+    padding-block: 0;
+  }
+}
