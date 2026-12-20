@@ -53,6 +53,7 @@ import './studio.css'
 import './review.css'
 import './skin.css'
 import './overview.css'
+import './editorial.css'
 import { Overview } from './Overview.tsx'
 
 const invite = invitation(location.hash)
