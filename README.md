@@ -2,13 +2,13 @@
 
 **Road Safety Hackathon 2027 · IIT Madras · Theme 2: Protecting Two-Wheeler Riders and Pedestrians**
 
-RoadRelay is a web app that turns one rider's pothole report into a warning for every rider behind them, and tells the next rider how far they need to stop. A report becomes a warning only after three different riders confirm the same spot. It works with no data connection: a rider can hand a report to another phone by QR code or SMS, and the server counts it once. Around that core sit a what-if planner, a pre-ride check, rider and case chat rooms, an optional account with saved history, and a page of real government road-safety statistics.
+RoadRelay is a web app that turns one rider's pothole report into a warning for every rider behind them, and tells the next rider how far they need to stop. A report becomes a warning only after three different riders confirm the same spot. A phone without data keeps its warnings and can hand a report to another phone by QR code or SMS; the report reaches the group when either phone has data, and the server counts it once. Around that core sit a what-if planner, a pre-ride check, rider and case chat rooms, an optional account with saved history, and a page of real government road-safety statistics.
 
 ![RoadRelay landing page](docs/screens/v2-landing.png)
 
 > **Read this first.** The ride monitor, hazard desk and event log run on a **simulation**: fictional telemetry, hazards, response units and hospital capacity. **Live GPS** is the only part that reads real phone location. No emergency service is connected. The pilot corridor is 6.5 km of NH 16 in Bhubaneswar, Odisha. Never operate the app while riding. In an emergency in India, call [112](https://112.gov.in/).
 
-[16-second film](docs/RoadRelay-Film.mp4) · [Captioned demo](docs/RoadRelay-Demo.mp4) · [One-page idea](docs/RoadRelay-Idea.pdf) · [8-slide pitch](docs/RoadRelay-Pitch.pptx) · [Chance of winning](docs/Assessment.md) · [All known problems](docs/Known-Cons.md) · [Data sources](docs/Data-Sources.md) · [Deployment](docs/Deployment.md) · [Validation](docs/Validation.md)
+[16-second film](docs/RoadRelay-Film.mp4) · [Captioned demo](docs/RoadRelay-Demo.mp4) · [One-page idea](docs/RoadRelay-Idea.pdf) · [8-slide pitch](docs/RoadRelay-Pitch.pptx) · [Relay lab results](docs/results/effectiveness.json) · [Effectiveness protocol](docs/Effectiveness-Protocol.md) · [All known problems](docs/Known-Cons.md) · [Data sources](docs/Data-Sources.md) · [Deployment](docs/Deployment.md) · [Validation](docs/Validation.md)
 
 ## Contents
 
@@ -44,12 +44,12 @@ Two points are easy to miss. First, a pothole, loose gravel or a blind crossing 
 
 ## 2. What RoadRelay is and how a warning is made
 
-1. **A rider reports.** While parked, a rider files a pothole, loose gravel or blind crossing at their current GPS fix. A fix must be under 30 seconds old, accurate to 50 m, within 80 m of the road and below 1 m/s. The phone's motion sensor can also suggest a bump, which waits in an inbox until the rider files or dismisses it.
+1. **A rider reports.** Only after a stop is confirmed, a rider files a pothole, loose gravel or blind crossing at their current GPS fix. A shared motion state machine (`src/motion.ts`) needs 8 s of low speed and little movement (20 s when the phone reports no speed), re-checks at the moment of sending, and locks reporting on stale, coarse, off-road or jumping fixes. A fix must be under 30 seconds old, accurate to 50 m and within 80 m of the road. The phone's motion sensor can also suggest a bump, which waits in an inbox until the rider files or dismisses it.
 2. **The server counts it once.** The relay hashes the room and rider pseudonym, then stores one vote per rider, per 50 m segment, per type.
-3. **Three distinct riders confirm.** Three different riders within a rolling 15 minutes make the report a confirmed hazard. It expires an hour after the last corroboration.
+3. **Three distinct riders confirm.** Three different riders within a rolling 15 minutes make the report a confirmed hazard. In the live group a vote lasts exactly 15 minutes from its observation; the offline replay engine keeps a confirmed warning for an hour after the last corroboration. The two windows differ on purpose and are tested separately.
 4. **The next rider is told what to do.** The engine compares speed with the gap to the next confirmed hazard. It says hold speed, or slow to the highest whole km/h that still stops inside the gap. Spoken calls (English, Hindi, Odia) come at 400, 200 and 100 m.
 5. **A repair is a claim, not proof.** Each hazard is tracked as a case: open, sent, repair claimed, verified fixed. It closes only after three different riders pass cleanly after the claim, and a new report reopens it.
-6. **No signal needed.** Offline, a report is encoded as a short signed code. Another phone scans or pastes it and relays it. Reimporting never double-counts.
+6. **Weak or no signal.** Offline, a report is encoded as a short signed code that keeps the original observation time. Another phone with data scans or pastes it and relays it; without such a phone the report waits until its own phone reconnects, and a code older than 15 minutes is refused. Reimporting never double-counts.
 
 ## 3. Status at a glance
 
@@ -67,6 +67,9 @@ Two points are easy to miss. First, a pothole, loose gravel or a blind crossing 
 | Link between case rooms and official black spots | **Not built, blocked** | Same reason. |
 | Weather, flood and waterlogging data | **Not built** | Sources exist (IMD, ISRO Bhuvan, MOSDAC). Not integrated. |
 | Native iOS or Android app | **Not built** | It is a web app that installs from the browser. |
+| Warning-timing experiment (Relay lab) | **Works, synthetic** | 1,200 synthetic scenarios, four paired conditions, rules declared before the run. Measures timing, not crashes. |
+| Bounded-span grouping (fixes 50 m edge splits) | **Implemented, not switched on** | Better on every synthetic boundary and adverse case; live server still uses 50 m segments. |
+| Research modules (Kalman, HMM, Beta, CUSUM, Kaplan–Meier, wavelets, RF/XGBoost) | **Experimental, off** | Tested on synthetic data only. Not used by the app. |
 | Field trial with real riders | **Not done** | The single biggest missing piece. |
 | Security scan (HawkScan) | **Not run** | No API key was available. |
 
@@ -264,19 +267,43 @@ These assumptions are illustrative. Distances use one simplified carriageway and
 
 ## 7. Evidence that it works, and its limits
 
-Across 144,000 simulated decisions, accuracy reached 99.11% and recall reached 98.05%. With simulated noisy GPS, recall rose from 91.51% to 95.88%. On public Bhubaneswar GPS tracks with simulated hazards and an assumed 10 m accuracy, the first reading after an inserted seven-second gap scored 95.92% accuracy and 96.59% recall. The original unmodified tracks scored 96.53% and 96.05%, and an additional batch scored 94.06% and 94.03%.
+Across 144,000 simulated warning decisions (the direction-and-priority logic on supplied reports, not hazard detection), accuracy reached 99.11% and recall reached 98.05%. With simulated noisy GPS, recall rose from 91.51% to 95.88%. On public Bhubaneswar GPS tracks with simulated hazards and an assumed 10 m accuracy, the first reading after an inserted seven-second gap scored 95.92% accuracy and 96.59% recall. The original unmodified tracks scored 96.53% and 96.05%, and an additional batch scored 94.06% and 94.03%.
 
 All seven reversal windows still pointed the wrong way at the exact boundary, and each showed two consecutive correct directions within five seconds. These labels depend on future GPS movement. They cannot verify physical U-turns or crashes. See [per-window timings](docs/reversals.json) and [limitations](docs/Validation.md#the-seven-reversals).
 
 Data and code: [NH 16 replay](docs/india.csv) · [six simulated runs](docs/benchmark.csv) · [2026 competition research](docs/Competition.md). Run `python3 scripts/rerun.py` (Python 3.10+, Node 22.14+) to repeat the six seeds, their controls, the four Indian GPS batches, the seven reversal delays and the combined noise and outage test offline. Results go to `.data/results`.
 
-**Test suite.** 144 Node tests and 73 browser tests (Playwright, Chromium) pass locally. CI runs lint, Node tests, type-check, production build and the browser suite on every push. One browser test, the account offline-retry upload, failed once in CI and passed on re-run. That points at timing, but a single re-run does not prove a flake, so it is tracked as an open risk.
+### Did the warning arrive in time? (synthetic, locked seeds)
+
+`scripts/effectiveness.mjs` replays 1,200 generated scenarios (seeds 20261219–20261224) through the production direction estimator and the live server's vote rules. Four conditions see identical reports, clocks and GPS noise: **A** no warning, **B** a simple 300 m proximity alert, **C** RoadRelay with ordinary delivery, **D** RoadRelay with peer forwarding. The decision rules were written in [docs/Effectiveness-Protocol.md](docs/Effectiveness-Protocol.md) before the run. Denominator: 3,524 encounters where a real hazard lay ahead of a rider.
+
+| Condition | Warned before the modelled braking point | Median lead | Wrong alerts |
+| --- | --- | --- | --- |
+| A · none | 0 / 3,524 (0%) | — | 0 |
+| B · proximity | 218 / 3,524 (6.2%) | 24.9 s | 275 (7.8 per 100) |
+| C · RoadRelay | 226 / 3,524 (6.4%) | 44.1 s | 17 (0.5 per 100) |
+| D · RoadRelay + forwarding | 289 / 3,524 (8.2%) | 42.8 s | 22 (0.6 per 100) |
+
+* Forwarding adds **+1.79 points** of timely warnings over ordinary delivery (95% scenario-bootstrap interval 1.30 to 2.27) at **+0.14 points** of wrong alerts. Rule 1 passes.
+* Direction-aware warnings cut wrong alerts by **7.32 points** against simple proximity (interval −8.47 to −6.18) with timely warnings not lower. Rule 2 passes. Almost all of B's wrong alerts are for hazards the rider has already passed.
+* **The most important failure:** 3,235 of 3,524 encounters (91.8%) get no timely warning even with forwarding, because three distinct reports rarely exist in time. Participation, not the algorithm, limits RoadRelay. C's 17 wrong alerts are wrong-direction calls under noisy GPS.
+* These are synthetic riders who never react. Participation and GPS ranges are assumptions. Nothing here measures crashes, injuries or behaviour. Open **Relay lab** in the app (`#lab`) to replay 15 named scenarios step by step and export each run.
+
+### Grouping reports at a segment edge
+
+Three reports of one pothole whose true spot is 5 m from a 50 m segment edge: the live fixed-segment rule confirms 40 of 50 placements; bounded-span grouping (`src/cluster.ts`) confirms 50 of 50. Two potholes 15 m apart: fixed segments keep them separate in 18 of 100 placements, bounded-span in 100 of 100. Bounded-span passes all seven adverse cases (one profile repeating, opposite approaches, chaining, arrival order, expiry); fixed segments pass four. It is not switched on in the live relay yet. The app now flags two adjacent unconfirmed segments that together reach three reports as a *possible split* and never treats that as confirmation. Data: [docs/results/corroboration.json](docs/results/corroboration.json).
+
+### Experimental research modules (not used by the app)
+
+[src/research](src/research/README.md) holds a constant-velocity Kalman filter, a three-state direction HMM, a time-discounted Beta belief, Poisson CUSUM and Page–Hinkley change detection, Kaplan–Meier with censoring, Haar wavelet and MAD signal helpers, and gamma–Poisson rate smoothing; [research/ml](research/ml/README.md) is an offline Random Forest / XGBoost study. On synthetic tracks (`scripts/research.mjs`, [results](docs/results/research.json)) the shipped direction estimator is wrong 6.8% of the time at 20 m accuracy and 40 km/h; letting a Kalman filter veto it cuts that to 0.8% at the cost of 6 more points of abstaining and about 1 s slower U-turn detection. At 15 km/h neither the Kalman filter nor the HMM helps. For bumps on synthetic signals the shipped detector keeps the best recall as noise grows (69% at 1.5 m/s² noise against 19% for the MAD detector). The classifiers beat the shipped rule on synthetic windows (F1 0.97 against 0.55), but those shapes were written by us, so this says nothing about real potholes. None of these is switched on.
+
+**Test suite.** 185 Node tests and 74 browser tests (Playwright, Chromium) pass locally on 20 Dec 2026. CI runs lint, Node tests, type-check, production build and the browser suite on every push. One browser test, the account offline-retry upload, failed once in CI and passed on re-run. That points at timing, but a single re-run does not prove a flake, so it is tracked as an open risk.
 
 **What the numbers above are, and are not.** They come from simulated and public-GPS-based tests of the decision logic. They show the logic behaves as designed under the stated noise. They do not show that riders are safer, that the warnings change behaviour, or that sensors on a real motorbike behave like the simulated ones.
 
 ## 8. How this entry can win, and how it can lose
 
-No entry can be promised a win, and the official judging rubric was not independently verified for this README. What follows is an honest argument, not a forecast. The earlier estimate in [docs/Assessment.md](docs/Assessment.md) was: shortlisted 35 to 50%, top three 10 to 20%, first place 3 to 7%. That estimate was made before the official-data work and the rooms, and it is an opinion, not a measurement.
+No entry can be promised a win, and the official judging rubric was not independently verified for this README. What follows is an honest argument, not a forecast.
 
 **Where RoadRelay is strong**
 
@@ -316,7 +343,7 @@ No entry can be promised a win, and the official judging rubric was not independ
 - **Plain explanations.** Each warning names its cause. The what-if planner and the pre-ride cap show their working.
 - **Privacy by construction.** Phone coordinates stay on the phone. The relay stores hashes, not names. Account data can be downloaded or deleted.
 - **Honest data handling.** Source, licence position, checksum and checks are shown to the user. Blocked data is recorded as blocked.
-- **Tested.** 144 Node tests, 73 browser tests, a reproducible benchmark script.
+- **Tested.** 185 Node tests, 74 browser tests, reproducible benchmark and evidence scripts.
 - **Inclusive details.** Hindi and Odia voice calls, one-handed bottom tabs, a no-account mode, 320 px layouts.
 
 ## 10. Cons, in depth
@@ -429,12 +456,20 @@ Ordered by how much each item raises credibility. "Blocked by" says what is need
 
 ## 13. Run it, test it, rebuild the data
 
-Node 22.14 or later and npm. No API keys, account, external database or map service.
+Node 22.14 or later and npm. No API keys, account, external database or map service. The same commands work in PowerShell on Windows.
 
 ```bash
 npm ci
 npm run build
 npm start
+```
+
+Reproduce the new evidence (deterministic; the output files are byte-identical on rerun):
+
+```bash
+node --experimental-strip-types scripts/effectiveness.mjs   # warning timing + grouping, ~15 s
+node --experimental-strip-types scripts/research.mjs        # research modules vs shipped
+python3 research/ml/train.py                                # optional; needs research/ml/requirements.txt
 ```
 
 Open **http://localhost:3000/** in a recent Chromium browser and allow storage. Wait for **Offline ready** at the bottom before disconnecting. To use a phone, serve the app from the root of an HTTPS origin, because service workers need a secure context.
@@ -453,7 +488,7 @@ Other data commands: `data:discover` (list and probe data.gov.in resources), `da
 
 1. While parked, open the same HTTPS site on both phones in separate browser profiles. Wait for **Offline ready**.
 2. On **Live GPS**, choose **Create group**. The second phone scans the QR or uses **Join group** with the invite. The link grants read and write access, so share it only with trusted riders.
-3. Choose **Start GPS** to see coordinates, accuracy, fix age and speed. A report needs a fix under 30 seconds old, accuracy of 50 m or better, within 80 m of the sampled road, and a detected speed under 1 m/s.
+3. Choose **Start GPS** to see coordinates, accuracy, fix age and speed. A report needs a fix under 30 seconds old, accuracy of 50 m or better, within 80 m of the sampled road, and a stop confirmed for 8 seconds (20 seconds if the phone reports no speed). For a quick look without moving, open `/?gps=test-parked#live`: a clearly labelled simulated parked fix, not real GPS.
 4. Take the first phone offline. Use **Report at my location**, then **Forward offline report**, and show the QR or open the SMS draft. Check the code and send it yourself. The app never sends a message automatically, and your carrier may charge for SMS.
 5. On the connected phone choose **Receive report**, paste the RR1 code and press **Relay to group**. Reconnect the first phone. One original vote remains. Three profiles reporting the same 50 m segment and type within 15 minutes trigger a warning.
 6. To try this away from Odisha, run the browser tests. They supply a test fix near Nayapalli (20.28775, 85.81232), use real network isolation and SQLite, and submit no real hazard or SMS.
