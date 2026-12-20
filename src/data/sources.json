@@ -1,0 +1,930 @@
+{
+  "discovered": {
+    "at": "2026-12-20T11:38:52.362Z",
+    "api": "https://www.data.gov.in/backend/dmspublic/v1/resources?filters%5Btitle%5D=accident&offset=0&limit=100",
+    "count": 63,
+    "resources": [
+      {
+        "title": "Category-wise Details of Road Accidents and Accident Rate of SRTUs from 2019-20 to 2021-22",
+        "publisher": "Ministry of Road Transport and Highways",
+        "page": "https://www.data.gov.in/resource/category-wise-details-road-accidents-and-accident-rate-srtus-2019-20-2021-22",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/605357790/Version_1/SRTU_Annexure_5.csv",
+        "published": "2026-10-15",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "State/UT-wise Total Number of Road Accident Fatalities in the Country from 2020 to 2024",
+        "publisher": "Rajya Sabha",
+        "page": "https://www.data.gov.in/resource/stateut-wise-total-number-road-accident-fatalities-country-2020-2024",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/605334076/Version_1/RS_Session_269_AU_2018_A_i.csv",
+        "published": "2026-10-07",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "Year-wise Number of Incidents in Buses caught Fire while in Operation as per Electronic Detailed Accident Report (eDAR) Portal from 01-01-2021 to 10-12-2025",
+        "publisher": "Rajya Sabha",
+        "page": "https://www.data.gov.in/resource/year-wise-number-incidents-buses-caught-fire-while-operation-electronic-detailed-accident",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/605334084/Version_1/RS_Session_269_AU_2038_A_to_B.csv",
+        "published": "2026-10-07",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "Category-wise Total Number of Road Accident Fatalities in the Country during 2022 and 2023",
+        "publisher": "Rajya Sabha",
+        "page": "https://www.data.gov.in/resource/category-wise-total-number-road-accident-fatalities-country-during-2022-and-2023",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/605334075/Version_1/RS_Session_269_AU_2015_A_to_B.csv",
+        "published": "2026-10-21",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "State/UT-wise Number of Road Accident Fatalities due to Non-wearing of Helmet and Seat Belt from 2020 to 2024",
+        "publisher": "Rajya Sabha",
+        "page": "https://www.data.gov.in/resource/stateut-wise-number-road-accident-fatalities-due-non-wearing-helmet-and-seat-belt-2020",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/605334516/Version_1/RS_Session_269_AU_1227_A_and_B.5.csv",
+        "published": "2026-10-07",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "State/UT-wise Number of Identified Road Accident Black Spots on NHs Rectified and Whether Road Safety Measures Aligned with the Standards of International Road Assessment Programme (in reply to Unstarred Question as on 1st April 2026)",
+        "publisher": "Rajya Sabha",
+        "page": "https://www.data.gov.in/resource/stateut-wise-number-identified-road-accident-black-spots-nhs-rectified-and-whether-road",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/605146800/Version_1/RS_Session_270_AU_4240_A.csv",
+        "published": "2026-09-23",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "State/UT-wise Number of Road Accident Deaths Classified by Road Categories during 2023 and 2024",
+        "publisher": "Rajya Sabha",
+        "page": "https://www.data.gov.in/resource/stateut-wise-number-road-accident-deaths-classified-road-categories-during-2023-and-2024",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/605146213/Version_1/RS_Session_270_AU_1363_A_and_B.1.csv",
+        "published": "2026-09-23",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "State/UT-wise Number of Grievance Redressal Officers (GROs) Received under Road Accident Victims' Hospitalisation and Assured Treatment (PM-RAHAT) Scheme Across National Highways as on 13-02-2026",
+        "publisher": "Rajya Sabha",
+        "page": "https://www.data.gov.in/resource/stateut-wise-number-grievance-redressal-officers-gros-received-under-road-accident-victims",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/605147303/Version_1/RS_Session_270_AU_3777_C.csv",
+        "published": "2026-09-23",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "State-wise Details of ATMS deployed on Accident-prone and High-risk Corridors to Improve Monitoring and Prevent Road Accidents (in reply to Unstarred Question as on 1st April 2026)",
+        "publisher": "Rajya Sabha",
+        "page": "https://www.data.gov.in/resource/state-wise-details-atms-deployed-accident-prone-and-high-risk-corridors-improve-monitoring",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/605146799/Version_1/RS_Session_270_AU_4239_B.csv",
+        "published": "2026-09-23",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "State/UT-wise Accident Victims Classified According to Non-Use of Safety Device (Non Wearing of Helmet) during 2024",
+        "publisher": "Ministry of Road Transport and Highways",
+        "page": "https://www.data.gov.in/resource/stateut-wise-accident-victims-classified-according-non-use-safety-device-non-wearing",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/604807665/Version_1/Transport_2024_Annexure_37.csv",
+        "published": "2026-06-18",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "State/UT/City-wise and Place of Occurrence-wise Road Accident Deaths during 2023",
+        "publisher": "National Crime Records Bureau (NCRB)",
+        "page": "https://www.data.gov.in/resource/stateutcity-wise-and-place-occurrence-wise-road-accident-deaths-during-2023",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/NCRB_ADSI_2023_Table_1A.11_11.csv",
+        "published": "2025-12-01",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "Place of Occurrence-wise Details of Road Accident Cases, Persons Injured and Died in All India during 2023",
+        "publisher": "National Crime Records Bureau (NCRB)",
+        "page": "https://www.data.gov.in/resource/place-occurrence-wise-details-road-accident-cases-persons-injured-and-died-all-india",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/NCRB_ADSI_2023_Table_1A.10.csv",
+        "published": "2025-12-01",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "State/UT-wise Number of Accidents Caused by Minors (under the age 18 years) as reported in Integrated Road Accident Database (iRAD) System during 2023 and 2024",
+        "publisher": "Rajya Sabha",
+        "page": "https://www.data.gov.in/resource/stateut-wise-number-accidents-caused-minors-under-age-18-years-reported-integrated-road",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/RS_Session_267_AU_2175_B.1.csv",
+        "published": "2025-06-24",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "Year-wise Detail of Road Accident Fatalities on all Category of Roads in the Country from 2018 to 2022",
+        "publisher": "Rajya Sabha",
+        "page": "https://www.data.gov.in/resource/year-wise-detail-road-accident-fatalities-all-category-roads-country-2018-2022",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/RS_Session_267_AU_1533_A_and_B_0.csv",
+        "published": "2025-05-30",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "State/UT-wise Number of Road Accident Fatalities on all Category of Roads in the Country from 2018 to 2022",
+        "publisher": "Rajya Sabha",
+        "page": "https://www.data.gov.in/resource/stateut-wise-number-road-accident-fatalities-all-category-roads-country-2018-2022",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/RS_Session_267_AU_1533_A_and_B.1.csv",
+        "published": "2025-05-30",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "Year-wise Total Number of Road Accident Fatalities in All Categories of Roads in the Country from 2018 to 2022",
+        "publisher": "Rajya Sabha",
+        "page": "https://www.data.gov.in/resource/year-wise-total-number-road-accident-fatalities-all-categories-roads-country-2018-2022",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/RS_Session_266_AU_1855_A.csv",
+        "published": "2025-04-23",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "State/UT-wise Total Number of Road Accident Fatalities on all Roads in the Country from 2018 to 2022",
+        "publisher": "Rajya Sabha",
+        "page": "https://www.data.gov.in/resource/stateut-wise-total-number-road-accident-fatalities-all-roads-country-2018-2022",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/RS_Session_266_AU_1855_A_i.csv",
+        "published": "2025-04-23",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "Year-wise Details of Number of Road Accident Fatalities in Uttarakhand classified according to Traffic Rule Violations during 2022-22",
+        "publisher": "Rajya Sabha",
+        "page": "https://www.data.gov.in/resource/year-wise-details-number-road-accident-fatalities-uttarakhand-classified-according-traffic",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/RS_Session_262_AS_183_A.csv",
+        "published": "2024-08-27",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "Year-wise Total Number of Road Accident Fatalities and Injuries on National Highways (including National Expressways) during 2020-22",
+        "publisher": "Rajya Sabha",
+        "page": "https://www.data.gov.in/resource/year-wise-total-number-road-accident-fatalities-and-injuries-national-highways-including",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/RS_Session_262_AS_120_A_to_D_i.csv",
+        "published": "2024-08-27",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "Cause-wise & Place of Occurrence-wise Number of Road Accident Cases, Persons Injured and Died in All India during 2022",
+        "publisher": "National Crime Records Bureau (NCRB)",
+        "page": "https://www.data.gov.in/resource/cause-wise-place-occurrence-wise-number-road-accident-cases-persons-injured-and-died-all",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/ADSI_Table_1A.10.csv",
+        "published": "2024-04-23",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "State/UTs/City-wise & Place of Occurrence-wise Number of Road Accident Deaths during 2022",
+        "publisher": "National Crime Records Bureau (NCRB)",
+        "page": "https://www.data.gov.in/resource/stateutscity-wise-place-occurrence-wise-number-road-accident-deaths-during-2022",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/ADSI_Table_1A.11_2.csv",
+        "published": "2024-04-23",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "Year-wise Number of Road Accident Fatalities in the Country from 2013 to 2022",
+        "publisher": "Rajya Sabha",
+        "page": "https://www.data.gov.in/resource/year-wise-number-road-accident-fatalities-country-2013-2022",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/RS_Session_263_AU_563_B_to_C_i.csv",
+        "published": "2024-04-04",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "SRTUs wise road accidents and accident rate of SRTUs for the years ending March 2017, 2018 and 2019",
+        "publisher": "Ministry of Road Transport and Highways",
+        "page": "https://www.data.gov.in/resource/srtus-wise-road-accidents-and-accident-rate-srtus-years-ending-march-2017-2018-and-2019",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/SRTU1719_A5.csv",
+        "published": "2023-09-25",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "SRTUs wise road accidents and accident rate of SRTUs for the years ending March 2016 and March 2017 ",
+        "publisher": "Ministry of Road Transport and Highways",
+        "page": "https://www.data.gov.in/resource/srtus-wise-road-accidents-and-accident-rate-srtus-years-ending-march-2016-and-march-2017",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/SRTU1617_A5.csv",
+        "published": "2023-09-25",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "Year-wise Total Number of Road Accident Fatalities and Injuries in the Country from 2017 to 2021",
+        "publisher": "Rajya Sabha",
+        "page": "https://www.data.gov.in/resource/year-wise-total-number-road-accident-fatalities-and-injuries-country-2017-2021",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/RS_Session_259_AU_1677_A.csv",
+        "published": "2023-07-26",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "Year-wise Number of Road Accident Deaths Along with their Percentage with Respect to Total Number of Registered Deaths in the Country from 2017 to 2021",
+        "publisher": "Rajya Sabha",
+        "page": "https://www.data.gov.in/resource/year-wise-number-road-accident-deaths-along-their-percentage-respect-total-number",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/RS_Session_258_AU_1684_A_and_B.csv",
+        "published": "2023-05-02",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "State/UTs-wise Total Number of Road Accident Deaths in the Country from 2017 to 2021",
+        "publisher": "Rajya Sabha",
+        "page": "https://www.data.gov.in/resource/stateuts-wise-total-number-road-accident-deaths-country-2017-2021",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/RS_Session_258_AU_1684_1.csv",
+        "published": "2023-05-02",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "Year-wise details Regarding the Road Accident Fatality Rate (Expressed in Terms of Road Accident Fatality per 10,000 Vehicles) in the Country from 2016 to 2020",
+        "publisher": "Rajya Sabha",
+        "page": "https://www.data.gov.in/resource/year-wise-details-regarding-road-accident-fatality-rate-expressed-terms-road-accident",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/RS_Session_258_AU_1689_A_to_D.csv",
+        "published": "2023-05-02",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "State/UTs-wise Number of Road Accident in India from 2017 to 2020",
+        "publisher": "Rajya Sabha",
+        "page": "https://www.data.gov.in/resource/stateuts-wise-number-road-accident-india-2017-2020",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/RS_Session_257_AS_36_1.csv",
+        "published": "2023-02-21",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "Year-wise As per Available Information Number of Road Accident in the Country from 2017 to 2020",
+        "publisher": "Rajya Sabha",
+        "page": "https://www.data.gov.in/resource/year-wise-available-information-number-road-accident-country-2017-2020",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/RS_Session_257_AS_36_A.csv",
+        "published": "2023-02-21",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "Place of Occurrence-wise Road Accident Cases, Persons Injured and Died in India during 2021",
+        "publisher": "National Crime Records Bureau (NCRB)",
+        "page": "https://www.data.gov.in/resource/place-occurrence-wise-road-accident-cases-persons-injured-and-died-india-during-2021",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/NCRB_ADSI-2021_Table_1A.10.csv",
+        "published": "2023-02-10",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "State/UTs/City-wise Road Accident Deaths during 2021",
+        "publisher": "National Crime Records Bureau (NCRB)",
+        "page": "https://www.data.gov.in/resource/stateutscity-wise-road-accident-deaths-during-2021",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/NCRB_ADSI-2021_Table_1A.11.csv",
+        "published": "2023-02-10",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "Year-wise Total Number of Road Accident, Persons Killed and Injured on All Roads in the state of Rajasthan Caused by Trucks/Lorry and Buses from 2018 to 2020",
+        "publisher": "Rajya Sabha",
+        "page": "https://www.data.gov.in/resource/year-wise-total-number-road-accident-persons-killed-and-injured-all-roads-state-rajasthan",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/RS_Session_255_AU_1211.B_and_C.csv",
+        "published": "2022-07-08",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "Accident Black Spots in Kohima",
+        "publisher": "Kohima",
+        "page": "https://www.data.gov.in/resource/accident-black-spots-kohima",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/datafile/Accident_Black_Spots_0.csv",
+        "published": "2022-01-29",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "Place of Occurrence - wise Road Accident Cases, Persons Injured and Died in India during 2020",
+        "publisher": "National Crime Records Bureau (NCRB)",
+        "page": "https://www.data.gov.in/resource/place-occurrence-wise-road-accident-cases-persons-injured-and-died-india-during-2020",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/dataurl08122021/NCRB_ADSI-2020_Table_1A.10.csv",
+        "published": "2021-12-21",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "State/UT & City-wise Place of Occurrence - wise Road Accident Deaths during 2020",
+        "publisher": "National Crime Records Bureau (NCRB)",
+        "page": "https://www.data.gov.in/resource/stateut-city-wise-place-occurrence-wise-road-accident-deaths-during-2020",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/dataurl08122021/NCRB_ADSI-2020_Table_1A.11.csv",
+        "published": "2021-12-21",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "Road Accident Particulars in kanniyakumari District : DHB 2018-19",
+        "publisher": "Tamil Nadu / Planning, Development and Special Initiatives Department / Department of Economics and Statistics",
+        "page": "https://www.data.gov.in/resource/road-accident-particulars-kanniyakumari-district-dhb-2018-19",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/datafile/road_accident_particulars_for_kanniyakumari_district_during_the_year_kkm_2018_19.csv",
+        "published": "2021-09-27",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "State/UT, City & Place of Occurrence-wise Road Accident Deaths during 2019",
+        "publisher": "National Crime Records Bureau (NCRB)",
+        "page": "https://www.data.gov.in/resource/stateut-city-place-occurrence-wise-road-accident-deaths-during-2019",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/datafile/NCRB_ADSI-2019_Table_1A.11_state-ut-city.csv",
+        "published": "2021-03-17",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "Place of Occurrence-wise Road Accident Cases, Persons Injured and Died during 2019",
+        "publisher": "National Crime Records Bureau (NCRB)",
+        "page": "https://www.data.gov.in/resource/place-occurrence-wise-road-accident-cases-persons-injured-and-died-during-2019",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/datafile/NCRB_ADSI-2019_Table_1A.10_all_india.csv",
+        "published": "2021-03-17",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "Road Accident Particulars in kanniyakumari District : DHB 2017-18",
+        "publisher": "Tamil Nadu / Planning, Development and Special Initiatives Department / Department of Economics and Statistics",
+        "page": "https://www.data.gov.in/resource/road-accident-particulars-kanniyakumari-district-dhb-2017-18",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/datafile/road_accident_particulars_for_kanniyakumari_district_during_the_year_2017_18.csv",
+        "published": "2021-01-13",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "Road Accident (Particularly) in Krishnagiri District : DHB 2017-18 ",
+        "publisher": "Tamil Nadu / Planning, Development and Special Initiatives Department / Department of Economics and Statistics",
+        "page": "https://www.data.gov.in/resource/road-accident-particularly-krishnagiri-district-dhb-2017-18",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/datafile/road_accident_particulars_for_krishnagiri_district_during_the_year_2017_18.csv",
+        "published": "2020-12-03",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "State/UT-wise Road Accident Fatalities during 2018 and 2019 (From: Ministry of Road Transport and Highways)",
+        "publisher": "Rajya Sabha",
+        "page": "https://www.data.gov.in/resource/stateut-wise-road-accident-fatalities-during-2018-and-2019-ministry-road-transport-and",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/dataurl27072020/RS_Session_250_AS81_1.csv",
+        "published": "2020-10-14",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "State/UT-wise Road Accident during 2018 and 2019 (From: Ministry of Road Transport and Highways)",
+        "publisher": "Rajya Sabha",
+        "page": "https://www.data.gov.in/resource/stateut-wise-road-accident-during-2018-and-2019-ministry-road-transport-and-highways",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/dataurl27072020/RS_Session_250_AS81_2.csv",
+        "published": "2020-10-14",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "Age Profile of Road Accident Related Deaths from 2016 to 2018",
+        "publisher": "Ministry of Road Transport and Highways",
+        "page": "https://www.data.gov.in/resource/age-profile-road-accident-related-deaths-2016-2018",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/dataurl04052020/Road-Accidents-2018-Table-2.7.csv",
+        "published": "2020-05-20",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "All India Level Place of Occurrence-wise Road Accident Cases, Persons Injured and Died during 2018",
+        "publisher": "National Crime Records Bureau (NCRB)",
+        "page": "https://www.data.gov.in/resource/all-india-level-place-occurrence-wise-road-accident-cases-persons-injured-and-died-2",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/dataurl20042020/NCRB-ADSI-2018-Table-1A.10.csv",
+        "published": "2020-05-15",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "State/UT/City and Place of Occurrence-wise Road Accident Deaths during 2018",
+        "publisher": "National Crime Records Bureau (NCRB)",
+        "page": "https://www.data.gov.in/resource/stateutcity-and-place-occurrence-wise-road-accident-deaths-during-2018",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/dataurl20042020/NCRB-ADSI-2018-Table-1A.11.csv",
+        "published": "2020-05-15",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "All India Level Place of Occurrence-wise Road Accident Cases, Persons Injured and Died during 2017",
+        "publisher": "National Crime Records Bureau (NCRB)",
+        "page": "https://www.data.gov.in/resource/all-india-level-place-occurrence-wise-road-accident-cases-persons-injured-and-died-1",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/dataurl20042020/NCRB-ADSI-2017-Table-1A.10.csv",
+        "published": "2020-05-15",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "State/UT/City and Place of Occurrence-wise Road Accident Deaths during 2017",
+        "publisher": "National Crime Records Bureau (NCRB)",
+        "page": "https://www.data.gov.in/resource/stateutcity-and-place-occurrence-wise-road-accident-deaths-during-2017",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/dataurl20042020/NCRB-ADSI-2017-Table-1A.11.csv",
+        "published": "2020-05-14",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "All India Level Place of Occurrence-wise Road Accident Cases, Persons Injured and Died during 2016",
+        "publisher": "National Crime Records Bureau (NCRB)",
+        "page": "https://www.data.gov.in/resource/all-india-level-place-occurrence-wise-road-accident-cases-persons-injured-and-died-0",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/dataurl18022020/NCRB_ADSI-2016_Table_1A.10.csv",
+        "published": "2020-04-13",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "State/UT/City and Place of Occurrence-wise Road Accident Deaths during 2015 and 2016",
+        "publisher": "National Crime Records Bureau (NCRB)",
+        "page": "https://www.data.gov.in/resource/stateutcity-and-place-occurrence-wise-road-accident-deaths-during-2015-and-2016",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/dataurl18022020/NCRB_ADSI-2016_Table_1A.11.csv",
+        "published": "2020-04-13",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "Number of Road Accident in Drunken Driving/Consumption of Alcohol & Drug in India including Uttar Pradesh from 2015 to 2017 (From: Ministry of Road Transport and Highways)",
+        "publisher": "Rajya Sabha",
+        "page": "https://www.data.gov.in/resource/number-road-accident-drunken-drivingconsumption-alcohol-drug-india-including-uttar-pradesh",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/dataurl14022020/RS_249_AU2490.csv",
+        "published": "2020-02-19",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "Major parameters of road accident statistics in 2017 vis-a-vis 2016",
+        "publisher": "Ministry of Road Transport and Highways",
+        "page": "https://www.data.gov.in/resource/major-parameters-road-accident-statistics-2017-vis-vis-2016",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/dataurl07032019/Road_Accidents_2017-Tables_2.1.csv",
+        "published": "2019-04-25",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "Long-run trend of major parameters of road accident statistics from 2005 to 2017",
+        "publisher": "Ministry of Road Transport and Highways",
+        "page": "https://www.data.gov.in/resource/long-run-trend-major-parameters-road-accident-statistics-2005-2017",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/dataurl07032019/Road_Accidents_2017-Tables_2.5.csv",
+        "published": "2019-04-25",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "State-wise Number of road accident fatalities in top 15 States and respective percentage shares in total fatalities during 2016 and 2017",
+        "publisher": "Ministry of Road Transport and Highways",
+        "page": "https://www.data.gov.in/resource/state-wise-number-road-accident-fatalities-top-15-states-and-respective-percentage-shares",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/dataurl07032019/Road_Accidents_2017-Tables_7.2.csv",
+        "published": "2019-04-25",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "Road accidents and accident rate of SRTUs during March 2015 and March 2016",
+        "publisher": "Ministry of Road Transport and Highways",
+        "page": "https://www.data.gov.in/resource/road-accidents-and-accident-rate-srtus-during-march-2015-and-march-2016",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/datafile/Annexure_V.csv",
+        "published": "2018-02-26",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "State/UT/City and Place of Occurrence-wise Road Accident Deaths during 2015",
+        "publisher": "National Crime Records Bureau (NCRB)",
+        "page": "https://www.data.gov.in/resource/stateutcity-and-place-occurrence-wise-road-accident-deaths-during-2015",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/datafile/Table1A.11_ADSI_2015.csv",
+        "published": "2017-02-09",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "All India level Place of Occurrence-wise Road Accident Cases, Persons Injured and Died during 2015",
+        "publisher": "National Crime Records Bureau (NCRB)",
+        "page": "https://www.data.gov.in/resource/all-india-level-place-occurrence-wise-road-accident-cases-persons-injured-and-died-during",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/datafile/Table1A.10_ADSI_2015.csv",
+        "published": "2017-02-09",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "All India level Road Accident Deaths in Type of Vehicle during 2000",
+        "publisher": "National Crime Records Bureau (NCRB)",
+        "page": "https://www.data.gov.in/resource/all-india-level-road-accident-deaths-type-vehicle-during-2000",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/dataurl29112016/Accidental_Deaths_Table_1.11_2000.csv",
+        "published": "2016-12-27",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "Total number of road accident & persons killed at all road crossing during 2014(From : Ministry of Road Transport and Highways)",
+        "publisher": "Rajya Sabha",
+        "page": "https://www.data.gov.in/resource/total-number-road-accident-persons-killed-all-road-crossing-during-2014from-ministry-road",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/dataurl08082016/rs_session_239_AU1697_1.1.csv",
+        "published": "2016-08-09",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "Accident prone black spots on national highways from 2011 to 2014 (From: Ministry of Road Transport and Highways)",
+        "publisher": "Rajya Sabha",
+        "page": "https://www.data.gov.in/resource/accident-prone-black-spots-national-highways-2011-2014-ministry-road-transport-and",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/dataurl28062016/rs_session-238_AU1864_1.1.csv",
+        "published": "2016-07-11",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "State/UT-wise details of road accident deaths by mode of transport during 2014",
+        "publisher": "National Crime Records Bureau (NCRB)",
+        "page": "https://www.data.gov.in/resource/stateut-wise-details-road-accident-deaths-mode-transport-during-2014",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/datafile/Details_of_road_accident_deaths_by_situation_state_2014.csv",
+        "published": "2015-09-01",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "State/UT-wise details of road accident deaths by mode of transport during 2013",
+        "publisher": "National Crime Records Bureau (NCRB)",
+        "page": "https://www.data.gov.in/resource/stateut-wise-details-road-accident-deaths-mode-transport-during-2013",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/datafile/Details_of_road_accident_deaths_by_situation_state_2013.csv",
+        "published": "2014-09-19",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      },
+      {
+        "title": "State/UT-wise details of road accident deaths by mode of transport during 2001-2012",
+        "publisher": "National Crime Records Bureau (NCRB)",
+        "page": "https://www.data.gov.in/resource/stateut-wise-details-road-accident-deaths-mode-transport-during-2001-2012",
+        "file": "https://www.data.gov.in/files/ogd20/ogdpv2dms/s3fs-public/datafile/Details_of_road_accident_deaths_by_situation_state.csv",
+        "published": "2013-10-10",
+        "licence": "Government Open Data Licence - India (stated in the portal footer)",
+        "probe": {
+          "status": 403,
+          "type": ""
+        },
+        "integrated": false,
+        "why": "file host answered HTTP 403; not bypassed"
+      }
+    ]
+  },
+  "primary": [
+    {
+      "id": "morth-raii-2024",
+      "title": "Road Accidents in India 2024",
+      "publisher": "Ministry of Road Transport and Highways (MoRTH), Transport Research Wing",
+      "sourceType": "primary (government publication)",
+      "url": "https://morth.gov.in/backend/documents/uploaded/1781177676_V1gUW8tJWT.pdf",
+      "format": "PDF, 266 pages",
+      "observation": "2020-2024",
+      "geography": "India: 36 states and UTs, 50 million-plus cities",
+      "coordinates": false,
+      "licence": "Not stated on the document. Treated as unresolved: the raw PDF is not redistributed; only the extracted statistics with citation are shipped.",
+      "tables": [
+        "5.1 accidents by state",
+        "5.6 deaths by state",
+        "6.2 million-plus cities",
+        "7.3 time of day"
+      ],
+      "accepted": {
+        "states": 36,
+        "cities": 50,
+        "timeBands": 9
+      },
+      "rejected": 0,
+      "sha256": "b45b0e4d8e14a8d4653790f9080a01b9b95b79008359ba93dc12497064be69b2",
+      "retrieved": "2026-12-20T11:35:29.758Z",
+      "limits": "Aggregates only. No coordinates, no individual crash or black-spot locations."
+    },
+    {
+      "id": "dataful-black-spots",
+      "title": "Black Spot MIS list (8,862 rows) republished by dataful.in",
+      "publisher": "dataful.in (secondary); original: MoRTH Black Spot MIS",
+      "sourceType": "secondary aggregator",
+      "url": "https://dataful.in/datasets/21559/",
+      "licence": "Custom licence (dataful.in terms); download needs an account",
+      "integrated": false,
+      "why": "Not downloaded or redistributed: gated download and a restrictive licence. Rows give chainage text, not coordinates."
+    }
+  ]
+}

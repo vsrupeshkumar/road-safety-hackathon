@@ -1358,3 +1358,30 @@
   padding: 0;
   background: none;
 }
+
+/* Evidence and data sources */
+.extraShell .evidence { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.extraShell .evidence h2 { font-size: 1.05rem; margin: 0 0 8px; }
+.extraShell .evidence .card { padding: 14px; }
+.extraShell .evTable { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.extraShell .evTable th, .extraShell .evTable td { text-align: right; padding: 6px 4px; border-bottom: 1px solid var(--line, #e3e3e3); }
+.extraShell .evTable th:first-child { text-align: left; }
+.extraShell .bars { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.extraShell .bars li { display: grid; grid-template-columns: minmax(70px, 34%) minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: .86rem; }
+.extraShell .barName { overflow-wrap: anywhere; }
+.extraShell .barTrack { background: color-mix(in srgb, currentColor 14%, transparent); border-radius: 4px; height: 10px; overflow: hidden; }
+.extraShell .barTrack i { display: block; height: 100%; background: #5b6b7c; border-radius: 4px; }
+.extraShell .bars li[data-mark] .barTrack i { background: #c2410c; }
+.extraShell .bars li[data-mark] .barName { font-weight: 700; }
+.extraShell .bars b { font-variant-numeric: tabular-nums; }
+.extraShell .kinds, .extraShell .srcList { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.extraShell .facts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; margin: 0 0 8px; }
+.extraShell .facts dt { font-weight: 700; margin-top: 6px; }
+.extraShell .facts dd { margin: 0; overflow-wrap: anywhere; }
+.extraShell .mono { font-family: ui-monospace, monospace; font-size: .74rem; }
+.extraShell .evLink { display: flex; gap: 8px; align-items: center; margin-top: 14px; padding: 12px 14px; border: 1px solid var(--line, #e3e3e3); border-radius: 12px; text-decoration: none; color: inherit; }
+@media (min-width: 900px) { .extraShell .extraMain:has(.evidence) { max-width: 820px; } }
+
+.extraShell .field label { margin: 0; line-height: 1.2; }
+.extraShell .field input { margin: 0; }
+.extraShell .field { gap: 6px; }

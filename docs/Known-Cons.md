@@ -133,3 +133,12 @@ Status key: `open` unless noted.
 - **R5** A case room is a conversation next to a hazard. It does not yet change the hazard's case status (sent, repair claimed, verified fixed).
 - **R6** The "agents talking to each other" room was left out on purpose. It gives a rider nothing.
 - **R7** The tab bar now has six tabs, which is tight on the narrowest phones.
+
+## Official data (D1-D6)
+
+- **D1. Aggregates only.** The official numbers are yearly state and city totals. There are no coordinates, so there is no black-spot map layer, no route scoring and no Road Safety Memory timeline from government data.
+- **D2. data.gov.in files refused automated downloads** (HTTP 403 or 405 on all 63 probed). We did not bypass this. A person can still download them in a browser.
+- **D3. Licence of the MoRTH PDF is unresolved.** Only extracted statistics are shipped.
+- **D4. Counts, not rates.** No population or traffic denominators, so states and cities cannot be ranked by risk.
+- **D5. The what-if planner still uses demonstration hazards.** It is not yet calibrated to official data.
+- **D6. Case rooms are not linked to official black spots.** There are no official black-spot records to link to.

@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react'
 import {
   Bell,
   CircleUser,
@@ -17,13 +18,19 @@ import { PreRide } from './PreRide.tsx'
 import { Procedure } from './Procedure.tsx'
 import { Rooms } from './Rooms.tsx'
 
-export type ExtraPage = 'account' | 'procedure' | 'preride' | 'notices' | 'plan' | 'rooms'
+const Evidence = lazy(() => import('./Evidence.tsx').then((m) => ({ default: m.Evidence })))
+const Sources = lazy(() => import('./Sources.tsx').then((m) => ({ default: m.Sources })))
+
+export type ExtraPage =
+  'account' | 'procedure' | 'preride' | 'notices' | 'plan' | 'rooms' | 'evidence' | 'sources'
 const tabs: [ExtraPage, string, string][] = [
   ['plan', 'What if', 'Plan'],
   ['rooms', 'Rooms', 'Rooms'],
   ['preride', 'Before you ride', 'Check'],
   ['notices', 'Notices', 'Alerts'],
   ['procedure', 'Emergency', 'Emergency'],
+  ['evidence', 'Evidence', 'Evidence'],
+  ['sources', 'Data sources', 'Sources'],
   ['account', 'Account', 'You'],
 ]
 export const extraPages = tabs.map(([id]) => id)
@@ -100,9 +107,18 @@ export function Extra({
           <Plan spots={spots} now={now} />
         ) : page === 'rooms' ? (
           <Rooms spots={spots} />
+        ) : page === 'evidence' || page === 'sources' ? (
+          <Suspense fallback={<p className="hint">Loading…</p>}>
+            {page === 'evidence' ? <Evidence /> : <Sources />}
+          </Suspense>
         ) : (
           <Notices />
         )}
+        {page === 'plan' || page === 'account' || page === 'rooms' ? (
+          <a className="evLink" href="#evidence">
+            <ShieldCheck /> Official road safety numbers for Tamil Nadu and Chennai
+          </a>
+        ) : null}
       </main>
       <nav className="tabBar" aria-label="Tabs">
         <button type="button" onClick={back}>
@@ -110,7 +126,7 @@ export function Extra({
           <span>Ride</span>
         </button>
         {tabs
-          .filter(([id]) => id !== 'procedure')
+          .filter(([id]) => !['procedure', 'evidence', 'sources'].includes(id))
           .map(([id, , short]) => {
             const Icon = icons[id as keyof typeof icons]
             return (
