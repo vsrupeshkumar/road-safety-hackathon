@@ -39,7 +39,7 @@ import { approachPoint, brakingAt, forecast, hazards, type Log, mergePack, pack 
 import { HazardDesk } from './HazardDesk.tsx'
 import { useCases } from './useCases.ts'
 import { useCaseHistory } from './useCaseHistory.ts'
-import { Extra } from './Extra.tsx'
+import { Extra, type ExtraPage, extraPages } from './Extra.tsx'
 import { Live, Weather } from './Live.tsx'
 import { CheckIn, Forecast, HazardInfo, Modal, Receipt, ReportForm, time } from './Panels.tsx'
 import { type Language, riderText, usePreference } from './preferences.ts'
@@ -113,9 +113,11 @@ function App() {
   const hashPage = () =>
     ({ '#ride': 0, '#hazards': 1, '#events': 2, '#live': 3 })[location.hash as '#ride'] ?? -1
   const [page, go] = useState(() => Math.max(0, hashPage()))
-  const extraOf = () =>
-    location.hash === '#account' ? 'account' : location.hash === '#procedure' ? 'procedure' : ''
-  const [extra, setExtra] = useState<'' | 'account' | 'procedure'>(extraOf)
+  const extraOf = (): '' | ExtraPage => {
+    const id = location.hash.slice(1)
+    return (extraPages as string[]).includes(id) ? (id as ExtraPage) : ''
+  }
+  const [extra, setExtra] = useState<'' | ExtraPage>(extraOf)
   const [site, setSite] = useState(() => hashPage() < 0 && !extraOf())
   const [theme, changeTheme] = usePreference('theme', ['day', 'night'] as const)
   const dark = theme === 'night'

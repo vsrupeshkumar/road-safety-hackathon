@@ -47,6 +47,7 @@ test('voice calls, trip score and evidence pack respond to the running replay', 
   await page.getByRole('button', { name: 'Build pack now' }).click()
   await expect(page.getByText(/Digest [0-9a-f]{16}/)).toBeVisible()
   const download = page.waitForEvent('download')
+  await page.getByText('Technical copy for an insurer').click()
   await page.getByRole('button', { name: 'Download JSON' }).click()
   expect((await download).suggestedFilename()).toMatch(/^roadrelay-evidence-[0-9a-f]{8}\.json$/)
 })

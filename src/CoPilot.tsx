@@ -1,9 +1,10 @@
 import { Download, Volume2, VolumeX } from 'lucide-react'
+import { ShareButton } from './ShareButton.tsx'
 import { useEffect, useRef, useState } from 'react'
 import { save as saveEntry, useAccount } from './account.ts'
 import { digest, dueCall, evidencePack, tripScore, voiceLine } from './copilot.ts'
 import { forecast, type Hazard, type Ride } from './engine.ts'
-import { evidenceEntry, tripEntry } from './history.ts'
+import { evidenceEntry, evidenceText, tripEntry } from './history.ts'
 import type { Language } from './preferences.ts'
 
 const voiceTag = { en: 'en-IN', hi: 'hi-IN', or: 'or-IN' } as const
@@ -174,10 +175,28 @@ export function CoPilot({
             <p className="live" role="status">
               Digest {pack.hash.slice(0, 16)}… · {pack.text.length.toLocaleString('en-IN')} bytes
             </p>
-            <button type="button" className="btn" onClick={save}>
-              <Download />
-              Download JSON
-            </button>
+            <ShareButton
+              label="Share ride record"
+              text={() => {
+                let events = 0
+                try {
+                  events = JSON.parse(pack.text).recentEvents.length
+                } catch {
+                  /* The count is optional. */
+                }
+                return evidenceText(pack.hash, events, Date.now())
+              }}
+            />
+            <details className="techCopy">
+              <summary>Technical copy for an insurer or the police</summary>
+              <p className="hint">
+                The full record as a file. Keep it unedited. The reference changes if it is.
+              </p>
+              <button type="button" className="btn" onClick={save}>
+                <Download />
+                Download JSON
+              </button>
+            </details>
             <button
               type="button"
               className="btn"

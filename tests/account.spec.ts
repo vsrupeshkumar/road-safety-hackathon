@@ -90,7 +90,8 @@ test('history follows a rider to a second phone, can be exported, and is erased 
   await expect(there.getByRole('listitem')).toHaveCount(2)
 
   const download = second.waitForEvent('download')
-  await button(second, /Download my data/).click()
+  await second.getByText('Your data and privacy').click()
+  await button(second, /Get a copy of my data/).click()
   const file = await download
   expect(file.suggestedFilename()).toBe('roadrelay-my-data.json')
   const text = await (await import('node:fs/promises')).readFile(

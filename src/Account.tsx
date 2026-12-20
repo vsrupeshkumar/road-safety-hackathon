@@ -1,4 +1,5 @@
 import { Download, Eye, EyeOff, LogOut } from 'lucide-react'
+import { ShareButton } from './ShareButton.tsx'
 import { type FormEvent, useCallback, useEffect, useId, useState } from 'react'
 import {
   type Entry,
@@ -16,7 +17,7 @@ import {
   useAccount,
 } from './account.ts'
 import type { Cases } from './cases.ts'
-import { caseEntry, kindLabel, summary } from './history.ts'
+import { caseEntry, diaryText, kindLabel, summary } from './history.ts'
 
 const minLength = 15
 
@@ -359,16 +360,27 @@ function History({ user }: { user: User }) {
         </button>
       )}
       <div className="historyTools">
+        <ShareButton
+          label="Share my ride diary"
+          text={() => diaryText(items, user.name, Date.now())}
+        />
         <button type="button" className="btn" onClick={backup}>
-          Back up my cases
-        </button>
-        <button type="button" className="btn" onClick={download}>
-          <Download /> Download my data
+          Save my cases here
         </button>
         <button type="button" className="btn" onClick={wipe}>
           {sure ? 'Press again to clear all history' : 'Clear history'}
         </button>
       </div>
+      <details className="techCopy">
+        <summary>Your data and privacy</summary>
+        <p className="hint">
+          You can take a full copy of what we hold, as a file. It is for you or a lawyer, not for
+          day-to-day use.
+        </p>
+        <button type="button" className="btn" onClick={download}>
+          <Download /> Get a copy of my data
+        </button>
+      </details>
       <p role="status" className="hint">
         {note}
       </p>

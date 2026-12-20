@@ -149,6 +149,19 @@ export async function save(entry: Entry): Promise<'saved' | 'waiting' | 'guest' 
 }
 
 let flushing = false
+let retry: ReturnType<typeof setTimeout> | undefined
+let tries = 0
+// Gives up after a few tries. The next sign-in, page load or "online" event starts it again.
+function later() {
+  if (retry || !outbox.length || tries >= 5) return
+  retry = setTimeout(
+    () => {
+      retry = undefined
+      void flush()
+    },
+    Math.min(30000, 2000 * 2 ** tries++),
+  )
+}
 async function flush() {
   if (flushing || !outbox.length) return
   flushing = true
@@ -156,13 +169,20 @@ async function flush() {
     for (const entry of [...outbox]) {
       const { status } = await call('POST', '/api/history', entry)
       if (status === 401) break
+      // Busy or broken on the server's side: keep the entry and try again soon.
+      if (status === 408 || status === 429 || status >= 500) {
+        later()
+        break
+      }
       // Saved, already there, or something the server will never accept: stop retrying it.
       outbox = outbox.filter((e) => e.id !== entry.id)
       writeOutbox(outbox)
+      tries = 0
       set({})
     }
   } catch {
-    /* Still offline. Try again on the next change. */
+    // The network dropped mid-way. The entries stay in the outbox.
+    later()
   } finally {
     flushing = false
   }

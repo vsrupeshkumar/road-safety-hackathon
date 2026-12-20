@@ -1,4 +1,5 @@
 import { Download, Send } from 'lucide-react'
+import { ShareButton } from './ShareButton.tsx'
 import { useState } from 'react'
 import {
   type CaseRec,
@@ -83,28 +84,46 @@ export function FixFirst({
         ))}
       </fieldset>
       <div className="fixTools">
-        <button
-          type="button"
-          className="btn"
+        <ShareButton
+          label="Share this list"
           disabled={!list.length}
-          onClick={() =>
-            download(
-              JSON.stringify(geojson(list, now, status), null, 2),
-              'roadrelay-hazards.geojson',
-              'application/geo+json',
-            )
+          text={() =>
+            `Roads to fix first (RoadRelay):\n${list
+              .slice(0, 5)
+              .map(
+                (x, i) =>
+                  `${i + 1}. ${x.hazard.kind} near ${sector(x.hazard.m)}, ${x.band} danger, ${x.hazard.count} riders`,
+              )
+              .join('\n')}\nRanked by danger to riders. Check on site before you act.`
           }
-        >
-          <Download /> GeoJSON
-        </button>
-        <button
-          type="button"
-          className="btn"
-          disabled={!list.length}
-          onClick={() => download(csv(list, status), 'roadrelay-hazards.csv', 'text/csv')}
-        >
-          <Download /> CSV
-        </button>
+        />
+        <details className="techCopy">
+          <summary>For the city's data team</summary>
+          <div className="row">
+            <button
+              type="button"
+              className="btn"
+              disabled={!list.length}
+              onClick={() =>
+                download(
+                  JSON.stringify(geojson(list, now, status), null, 2),
+                  'roadrelay-hazards.geojson',
+                  'application/geo+json',
+                )
+              }
+            >
+              <Download /> GeoJSON
+            </button>
+            <button
+              type="button"
+              className="btn"
+              disabled={!list.length}
+              onClick={() => download(csv(list, status), 'roadrelay-hazards.csv', 'text/csv')}
+            >
+              <Download /> CSV
+            </button>
+          </div>
+        </details>
         <button type="button" className="link" onClick={() => setSkew(skew + 8)}>
           Demo: skip 8 days{skew ? ` (+${skew})` : ''}
         </button>

@@ -105,3 +105,12 @@ Status key: `open` unless noted.
 2. **T2, D3** throttle the relay and bin hazards across segment edges.
 3. **E4, E5** fix the flaky test and run a security scan once a key exists.
 4. **C1** compare against the competitors once the list is known.
+
+## Batch 3 additions
+
+- **P1** The notice reader is rule-based and English only. Place extraction is a capitalised-phrase guess. A missing year is assumed.
+- **P2** Visibility is the rider's own judgement. Friction and reaction values are assumptions, not measurements. The speed cap is advice, not a limit.
+- **P3** Spoken advice depends on the voices the browser has. Sharing depends on the phone's share sheet or the clipboard.
+- **P4** The header Account button squeezes very narrow phones.
+- **P5** The drill "Export JSON" in the event log and "Save report file" in Exchange reports are still file-based.
+- **P6** No night/glare route scoring (VRU-Pulse) and no blind-spot warning (BlindGuard).

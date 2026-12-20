@@ -122,6 +122,17 @@ Limits, stated plainly:
 - The procedure and data notice have not been reviewed by a doctor or lawyer. The first-aid source is a UK charity page.
 - Accounts share one SQLite file with the relay, with no backup job. See [Known-Cons.md](docs/Known-Cons.md).
 
+## Before you ride, road notices and sharing
+
+- **Before you ride** (`#preride`): say how far you can see, get a speed cap from stopping distance, hear it in English or Hindi, share it.
+- **Road notices** (`#notices`): paste a traffic notice, see when it is in force and when it ends. Unclear dates are never used for warnings.
+- **Sharing, not files**: ride diary, ride record and the fix-first list share as plain messages. JSON, CSV and GeoJSON sit under "technical copy" disclosures.
+
+![Before you ride](docs/screens/v5-preride-desktop.png)
+![Road notices](docs/screens/v5-notices-phone.png)
+
+Competitor notes: [docs/Competitors-3.md](docs/Competitors-3.md).
+
 ## The decision engine in plain terms
 
 | Decision | Rule in this proof of concept |
