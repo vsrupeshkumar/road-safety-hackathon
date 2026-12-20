@@ -4,10 +4,26 @@ import { location as pin } from '../src/route.ts'
 const button = (p: Page, name: string | RegExp) =>
   p.getByRole('button', { name, exact: typeof name === 'string' })
 
+// Some headless builds have no motion sensor API at all. Real phones do. Give those
+// builds a stand-in so the test exercises the app's detection, not the browser.
+const motionStandIn = () => {
+  if (!('DeviceMotionEvent' in window)) {
+    class Stand extends Event {
+      accelerationIncludingGravity: unknown
+      constructor(type: string, init?: { accelerationIncludingGravity?: unknown }) {
+        super(type)
+        this.accelerationIncludingGravity = init?.accelerationIncludingGravity ?? null
+      }
+    }
+    Object.defineProperty(window, 'DeviceMotionEvent', { value: Stand, configurable: true })
+  }
+}
+
 test('a phone feels a bump while moving, then files it from the parked inbox to the group', async ({
   page,
 }) => {
   const [lat, lon] = pin(2800).split(', ').map(Number)
+  await page.addInitScript(motionStandIn)
   await page.addInitScript(
     ([latitude, longitude]) => {
       const w = window as unknown as { speed: number }
@@ -36,6 +52,7 @@ test('a phone feels a bump while moving, then files it from the parked inbox to 
   await button(page, 'Start GPS').click()
   await expect(page.getByText(/Nayapalli · /)).toBeVisible()
   await button(page, 'Detect bumps').click()
+  await expect(page.getByLabel('Bump detection')).toHaveAttribute('data-status', 'listening')
   await expect(page.getByText(/Listening\. Road noise/)).toBeVisible()
 
   // A smooth ride for two seconds, one hard jolt, then smooth again.
@@ -74,6 +91,7 @@ test('a phone feels a bump while moving, then files it from the parked inbox to 
 
 test('walking pace never makes a suggestion', async ({ page }) => {
   const [lat, lon] = pin(2800).split(', ').map(Number)
+  await page.addInitScript(motionStandIn)
   await page.addInitScript(
     ([latitude, longitude]) => {
       Object.defineProperty(navigator, 'geolocation', {

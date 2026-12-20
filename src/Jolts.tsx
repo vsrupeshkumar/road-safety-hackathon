@@ -111,7 +111,7 @@ export function Jolts({
     silent: 'No readings arrived. This device or browser is not sending motion data.',
   }
   return (
-    <section className="liveBox joltBox" aria-label="Bump detection">
+    <section className="liveBox joltBox" aria-label="Bump detection" data-status={status}>
       <div className="between">
         <h2 className="row">
           <Activity /> Bump detection
