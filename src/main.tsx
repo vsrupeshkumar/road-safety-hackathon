@@ -54,7 +54,9 @@ import './review.css'
 import './skin.css'
 import './overview.css'
 import './editorial.css'
+import './copilot.css'
 import { Overview } from './Overview.tsx'
+import { CoPilot, useVoice } from './CoPilot.tsx'
 
 const invite = invitation(location.hash)
 if (invite) history.replaceState(null, '', '#live')
@@ -111,6 +113,8 @@ function App() {
   const dark = theme === 'night'
   const [lang, setLang] = usePreference<Language>('language', ['en', 'hi', 'or'])
   const t = riderText[lang]
+  const [voice, setVoicePref] = usePreference('voice', ['off', 'on'] as const)
+  const heard = useVoice(r, now, lang, voice === 'on')
   const weather = useWeather(offline)
   const relay = useRelay(offline, now)
   useEffect(() => {
@@ -693,6 +697,15 @@ function App() {
         {page === 1 && <HazardDesk spots={spots} open={open} m={r.m} dark={dark} now={now} />}
         {page === 2 && (
           <>
+            <CoPilot
+              r={r}
+              spots={spots}
+              now={now}
+              lang={lang}
+              voice={voice === 'on'}
+              setVoice={(on) => setVoicePref(on ? 'on' : 'off')}
+              last={heard}
+            />
             {!!cases.length && (
               <section className="card log">
                 <h2 className="logTitle">Demo handoffs</h2>
