@@ -186,6 +186,7 @@ export function Overview({
           <a href="#evidence">Evidence</a>
           <a href="#architecture">Architecture</a>
           <a href="#limits">Limits</a>
+          <a href="#account">Account</a>
         </nav>
         <div className="ovTools">
           <button type="button" className="ovGhost" onClick={theme}>
