@@ -114,3 +114,12 @@ Status key: `open` unless noted.
 - **P4** The header Account button squeezes very narrow phones.
 - **P5** The drill "Export JSON" in the event log and "Save report file" in Exchange reports are still file-based.
 - **P6** No night/glare route scoring (VRU-Pulse) and no blind-spot warning (BlindGuard).
+
+## Batch 4 additions (app shell and what-if)
+
+- **W1** What-if uses one corridor (Baramunda to Vani Vihar, NH 16) and the hazards the app holds, which are demo data until real riders report. It compares choices. It does not forecast crashes.
+- **W2** How far a rider first notices a pothole, gravel or a crossing, and the headlight range at night, are written-down assumptions in `src/whatif.ts`.
+- **W3** There is no real A/B experiment on real riders yet. Variants here are what-if scenarios, not live tests. Real results need real users.
+- **W4** The tab bar covers the pages beside the ride. The ride screen keeps its own dock, so the two navigation styles still differ.
+- **W5** It is a web app that installs from the browser, not a native iOS or Android app.
+- **W6** No rooms yet (riders' room, case room). They need a shared server.

@@ -122,6 +122,18 @@ Limits, stated plainly:
 - The procedure and data notice have not been reviewed by a doctor or lawyer. The first-aid source is a UK charity page.
 - Accounts share one SQLite file with the relay, with no backup job. See [Known-Cons.md](docs/Known-Cons.md).
 
+## App shell and What if
+
+On a phone the pages beside the ride get a bottom tab bar (Ride, Plan, Check, Alerts, You) and an always-visible SOS. On a wide screen the same pages sit in a top bar.
+
+**What if** (`#plan`) puts up to four variants of the same ride side by side: time of day, road surface, speed, visibility, and how many of the worst hazards get repaired first. It shows the danger left, whether you could stop in time, and the ride time. It reuses the fix-first scoring and the pre-ride braking physics. It is a model of one corridor using demo hazards, not a crash forecast.
+
+![What if on a phone](docs/screens/v6-plan-iphone.png)
+![Night and wet](docs/screens/v6-plan-night-wet-pixel.png)
+![Dark mode](docs/screens/v6-plan-dark-iphone.png)
+![Before you ride](docs/screens/v6-check-iphone.png)
+![Emergency](docs/screens/v6-emergency-iphone.png)
+
 ## Before you ride, road notices and sharing
 
 - **Before you ride** (`#preride`): say how far you can see, get a speed cap from stopping distance, hear it in English or Hindi, share it.
