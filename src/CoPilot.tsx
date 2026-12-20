@@ -1,7 +1,9 @@
 import { Download, Volume2, VolumeX } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { save as saveEntry, useAccount } from './account.ts'
 import { digest, dueCall, evidencePack, tripScore, voiceLine } from './copilot.ts'
 import { forecast, type Hazard, type Ride } from './engine.ts'
+import { evidenceEntry, tripEntry } from './history.ts'
 import type { Language } from './preferences.ts'
 
 const voiceTag = { en: 'en-IN', hi: 'hi-IN', or: 'or-IN' } as const
@@ -62,6 +64,21 @@ export function CoPilot({
   const [note, setNote] = useState('')
   const { ahead } = forecast(r, now)
   const sample = voiceLine(r, ahead[0], lang)
+  const account = useAccount()
+  const [tripNote, setTripNote] = useState('')
+  const [packNote, setPackNote] = useState('')
+  async function keep(entry: ReturnType<typeof tripEntry>, say: (text: string) => void) {
+    const result = await saveEntry(entry)
+    say(
+      result === 'saved'
+        ? 'Saved to your history.'
+        : result === 'waiting'
+          ? 'Offline. It will upload when you reconnect.'
+          : result === 'guest'
+            ? 'Sign in on the Account page to keep it.'
+            : 'The server refused this entry.',
+    )
+  }
   async function build() {
     const text = JSON.stringify(evidencePack(r, spots, now, lang), null, 2)
     setPack({ text, hash: await digest(text) })
@@ -127,6 +144,20 @@ export function CoPilot({
             ))
           )}
         </ul>
+        <button
+          type="button"
+          className="btn"
+          disabled={items.length === 0}
+          onClick={() => keep(tripEntry(score, items.length, Date.now()), setTripNote)}
+        >
+          Save this trip
+        </button>
+        {(tripNote || !account.user) && (
+          <p className="live" role="status">
+            {tripNote || 'Not signed in. History is optional.'}{' '}
+            {!account.user && <a href="#account">Sign in</a>}
+          </p>
+        )}
         <p className="note">Illustrative formula. Not validated. Not for insurance.</p>
       </article>
       <article>
@@ -147,7 +178,21 @@ export function CoPilot({
               <Download />
               Download JSON
             </button>
+            <button
+              type="button"
+              className="btn"
+              onClick={() =>
+                keep(evidenceEntry(pack.hash, pack.text.length, Date.now()), setPackNote)
+              }
+            >
+              Save digest to history
+            </button>
           </>
+        )}
+        {packNote && (
+          <p className="live" role="status">
+            {packNote}
+          </p>
         )}
         <p className="note">
           Simulated telemetry. No video. The digest proves the file is unchanged, not that events

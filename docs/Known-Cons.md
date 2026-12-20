@@ -81,6 +81,23 @@ Status key: `open` unless noted.
 | N9 | No pedestrian features (school zones, walk check, dark spots), which PagPahiya has. | open |
 | N10 | Message to the city opens WhatsApp or copies text. It has no agency contact and cannot confirm it was sent. The person taps "I sent it". | open |
 
+## Added with accounts, history and procedure (2026-12-20)
+
+| # | Issue | Status |
+| --- | --- | --- |
+| A1 | No email verification, password reset or two-factor sign-in. A rider who forgets the password loses the history. | open |
+| A2 | The login throttle counts failures in memory. A server restart resets it, and several servers would each keep their own count. | open |
+| A3 | The password blocklist is a small built-in list. A real deployment needs a published breach list. | open |
+| A4 | Accounts and history share one SQLite file with the group relay. One disk, no replica, no backup job. | open |
+| A5 | The session cookie gets `Secure` only when the server sees HTTPS (directly or through `X-Forwarded-Proto`). A misconfigured proxy would send it without. | open |
+| A6 | There is no officer or admin role. An account can see only its own history, so history cannot yet feed the agency side (N5). | open |
+| A7 | History keeps digests and scores, not files. An evidence digest cannot rebuild the pack. | open |
+| A8 | History rows have no schema version. A later change to a row's shape needs a migration that does not exist yet. | open |
+| A9 | Password hashing uses 128 MiB each and at most two run at once. A burst of sign-ins gets a short "busy" reply. | open |
+| A10 | Procedure content comes from the Press Information Bureau and agency pages read on 2026-12-20, plus a UK charity page for first aid. It has not been reviewed by a doctor or a lawyer, and the helmet advice is deliberately left to the 112 call-taker. | open |
+| A11 | The data notice and the delete and export buttons follow my reading of the DPDP Act and Rules. No lawyer has checked them. | open |
+| A12 | The header gained an Account button. On the narrowest phones the weather icon is hidden to make room. | open |
+
 ## Suggested order of work
 
 0. **N4, N5** wire real riders into repair proof and add a shared case server.

@@ -28,6 +28,7 @@ import {
   Sun,
   Timer,
   TriangleAlert,
+  UserRound,
   Wifi,
   WifiOff,
   Zap,
@@ -37,6 +38,8 @@ import { createRoot } from 'react-dom/client'
 import { approachPoint, brakingAt, forecast, hazards, type Log, mergePack, pack } from './engine.ts'
 import { HazardDesk } from './HazardDesk.tsx'
 import { useCases } from './useCases.ts'
+import { useCaseHistory } from './useCaseHistory.ts'
+import { Extra } from './Extra.tsx'
 import { Live, Weather } from './Live.tsx'
 import { CheckIn, Forecast, HazardInfo, Modal, Receipt, ReportForm, time } from './Panels.tsx'
 import { type Language, riderText, usePreference } from './preferences.ts'
@@ -56,6 +59,7 @@ import './skin.css'
 import './overview.css'
 import './editorial.css'
 import './copilot.css'
+import './account.css'
 import { Overview } from './Overview.tsx'
 import { CoPilot, useVoice } from './CoPilot.tsx'
 
@@ -109,7 +113,10 @@ function App() {
   const hashPage = () =>
     ({ '#ride': 0, '#hazards': 1, '#events': 2, '#live': 3 })[location.hash as '#ride'] ?? -1
   const [page, go] = useState(() => Math.max(0, hashPage()))
-  const [site, setSite] = useState(() => hashPage() < 0)
+  const extraOf = () =>
+    location.hash === '#account' ? 'account' : location.hash === '#procedure' ? 'procedure' : ''
+  const [extra, setExtra] = useState<'' | 'account' | 'procedure'>(extraOf)
+  const [site, setSite] = useState(() => hashPage() < 0 && !extraOf())
   const [theme, changeTheme] = usePreference('theme', ['day', 'night'] as const)
   const dark = theme === 'night'
   const [lang, setLang] = usePreference<Language>('language', ['en', 'hi', 'or'])
@@ -127,7 +134,9 @@ function App() {
   useEffect(() => {
     const sync = () => {
       const n = hashPage()
-      setSite(n < 0)
+      const page = extraOf()
+      setExtra(page)
+      setSite(n < 0 && !page)
       if (n >= 0) go(n)
     }
     addEventListener('hashchange', sync)
@@ -142,6 +151,7 @@ function App() {
   const relayCount = relay.group?.queue.length ?? 0
   const spots = hazards(r.reports, now)
   const caseTools = useCases(spots, r.m, now, (key) => send({ type: 'resolve', key }))
+  useCaseHistory(caseTools.cases)
   const { ahead, tyre, margin, urgent: forecastUrgent } = forecast(r, now)
   const h = ahead[0]
   const matched = spots.find((item) => item.key === panel)
@@ -166,6 +176,7 @@ function App() {
       `${location.pathname}${location.search}#${['ride', 'hazards', 'events', 'live'][n]}`,
     )
     if (n === 0) upcoming(false)
+    setExtra('')
     setSite(false)
     go(n)
     show(false)
@@ -259,6 +270,15 @@ function App() {
         open={goto}
       />
     )
+  if (extra)
+    return (
+      <Extra
+        page={extra}
+        dark={dark}
+        theme={() => changeTheme(dark ? 'day' : 'night')}
+        back={() => goto(0)}
+      />
+    )
   return (
     <>
       <header>
@@ -303,6 +323,16 @@ function App() {
               {offline ? 'Offline' : rejected.size ? 'Review sync' : retry ? 'Retrying' : 'Online'}
               {pending.length + relayCount > 0 ? ` · ${pending.length + relayCount}` : ''}
               <ChevronDown />
+            </button>
+            <button
+              type="button"
+              className="icon"
+              aria-label="Account"
+              onClick={() => {
+                location.hash = 'account'
+              }}
+            >
+              <UserRound />
             </button>
             <button
               type="button"
@@ -696,7 +726,8 @@ function App() {
             </aside>
           </div>
         )}
-        {page === 1 && <HazardDesk
+        {page === 1 && (
+          <HazardDesk
             spots={spots}
             open={open}
             m={r.m}
@@ -704,7 +735,8 @@ function App() {
             now={now}
             wet={r.wet}
             caseTools={caseTools}
-          />}
+          />
+        )}
         {page === 2 && (
           <>
             <CoPilot

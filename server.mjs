@@ -1,5 +1,6 @@
 import { validDrill as valid } from './src/drill.mjs'
 import { createRelay, createWeather, isBusy } from './scripts/relay.mjs'
+import { createAccounts } from './scripts/accounts.mjs'
 import http, { createServer } from 'node:http'
 import { readFileSync, mkdirSync, statSync, createReadStream } from 'node:fs'
 import { join, resolve, extname, sep } from 'node:path'
@@ -22,25 +23,51 @@ const types = {
   '.mp4': 'video/mp4',
   '.pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
 }
-export function app(path, total, dir = 'dist') {
+export function app(path, total, dir = 'dist', options = {}) {
   if (!Number.isSafeInteger(total) || total <= 0) throw Error('Invalid route length')
   const db = new DatabaseSync(path)
   try {
-    return serve(db, total, resolve(dir))
+    return serve(db, total, resolve(dir), options)
   } catch (error) {
     db.close()
     throw error
   }
 }
 
-function serve(db, total, dir) {
+function serve(db, total, dir, options) {
   db.exec(
     'CREATE TABLE IF NOT EXISTS drills (id TEXT PRIMARY KEY, m INTEGER, at INTEGER, g REAL, lean REAL)',
   )
   const relay = createRelay(db, total)
+  const accounts = createAccounts(db, options.accounts)
   const weather = createWeather(fetch, db)
   const insert = db.prepare('INSERT OR IGNORE INTO drills VALUES (?,?,?,?,?)')
   const get = db.prepare('SELECT * FROM drills WHERE id=?')
+  // Reads one small JSON body. Refuses anything that is not JSON from this site.
+  async function readJson(req, limit) {
+    if (
+      !/^application\/json(?:\s*;\s*charset\s*=\s*(?:utf-8|"utf-8"))?$/i.test(
+        req.headers['content-type'] ?? '',
+      ) ||
+      req.headers['sec-fetch-site'] === 'cross-site'
+    )
+      throw Object.assign(new Error('JSON required'), { status: 415 })
+    const chunks = []
+    let bytes = 0
+    for await (const chunk of req.iterator({ destroyOnReturn: false })) {
+      bytes += chunk.length
+      if (bytes > limit) {
+        req.resume()
+        throw Object.assign(new Error('Too large'), { status: 413 })
+      }
+      chunks.push(chunk)
+    }
+    try {
+      return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks)))
+    } catch {
+      throw Object.assign(new Error('Bad JSON'), { status: 400 })
+    }
+  }
   const server = createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff')
     res.setHeader('Referrer-Policy', 'no-referrer')
@@ -67,30 +94,16 @@ function serve(db, total, dir) {
           return json(503, { error: 'Weather unavailable' })
         }
       }
+      if (
+        uri.startsWith('/api/auth/') ||
+        uri.startsWith('/api/account') ||
+        uri.startsWith('/api/history')
+      ) {
+        if (await accounts.handle(req, res, uri, { json, body: (limit) => readJson(req, limit) }))
+          return
+      }
       if ((uri === '/api/drills' || uri === '/api/relay') && req.method === 'POST') {
-        if (
-          !/^application\/json(?:\s*;\s*charset\s*=\s*(?:utf-8|"utf-8"))?$/i.test(
-            req.headers['content-type'] ?? '',
-          ) ||
-          req.headers['sec-fetch-site'] === 'cross-site'
-        )
-          return json(415, { error: 'JSON required' })
-        const chunks = []
-        let bytes = 0
-        for await (const chunk of req.iterator({ destroyOnReturn: false })) {
-          bytes += chunk.length
-          if (bytes > 1024) {
-            req.resume()
-            return json(413, { error: 'Too large' })
-          }
-          chunks.push(chunk)
-        }
-        let p
-        try {
-          p = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks)))
-        } catch {
-          return json(400, { error: 'Bad JSON' })
-        }
+        const p = await readJson(req, 1024)
         if (uri === '/api/relay') return relay.handle(p, json)
         if (!valid(p, total)) return json(422, { error: 'Invalid drill' })
         const args = [p.id, p.m, p.at, p.g, p.lean]
@@ -112,6 +125,12 @@ function serve(db, total, dir) {
       await pipeline(createReadStream(file), res)
     } catch (error) {
       if (res.headersSent || res.destroyed) return
+      if (error?.status === 503) {
+        res.setHeader('Retry-After', '1')
+        return json(503, { error: 'Busy. Try again in a moment.' })
+      }
+      if ([400, 413, 415].includes(error?.status))
+        return json(error.status, { error: error.message })
       if (isBusy(error)) {
         res.setHeader('Retry-After', '1')
         return json(503, { error: 'Unavailable' })
@@ -122,6 +141,7 @@ function serve(db, total, dir) {
   const cleanup = setInterval(() => {
     try {
       relay.expire()
+      accounts.expire()
     } catch (error) {
       console.error('Report expiry failed', error.code)
     }

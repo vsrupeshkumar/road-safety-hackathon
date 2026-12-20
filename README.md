@@ -93,6 +93,35 @@ Limits, stated plainly:
 - Cases are stored in one browser. There is no shared officer login or live sync.
 - Danger weights, deadlines and the NHAI assignment are assumptions, labelled in the app.
 
+## New: login, saved history and a sourced procedure
+
+Added after comparing RoadRelay with three more Theme 2 entries ([analysis](docs/Competitors-2.md)) and a request for an account, a proper database and a written procedure. Only the other entries' public README text was read, and the code here is written from scratch.
+
+**Optional account (`#account`).** Riding, the hazard desk, the group relay and Live GPS all work as a guest. An account only keeps your history so it follows you to another phone. Passwords are hashed with scrypt (N=2^17, r=8, p=1, per OWASP), need 15 or more characters and no symbol rules (NIST SP 800-63B-4). The session id is 256 random bits in an HttpOnly, SameSite=Strict cookie, and only its SHA-256 is stored. Failed logins are throttled. You can download everything we hold, delete single entries, clear history, or delete the account with your password.
+
+**History database.** Accounts, sessions and history live in the server's SQLite file. Four kinds are saved: trip score, evidence-pack digest (not the file), hazard-case status change, and procedure review. A save made offline waits in the phone's outbox and uploads on reconnect. It is dropped on sign-out so it can never upload under someone else.
+
+**Procedure (`#procedure`).** Three checklists: you see or have a crash, get a road hazard fixed, run a field test with riders. Every step cites a source that was opened on 2026-12-20 (Ministry of Home Affairs 112, Press Information Bureau on Section 134A, Rah-Veer and PM RAHAT, NHAI 1033, DPDP Act and Rules) or says "our own design choice". Checked steps stay on the phone. Full list and what was not verified: [docs/Procedure.md](docs/Procedure.md).
+
+<p>
+<img src="docs/screens/v4-account-gate.png" alt="Sign-in page with the note that no account is needed to ride" width="420">
+<img src="docs/screens/v4-account-history.png" alt="Signed-in page with saved trip, evidence and procedure history" width="420">
+</p>
+<p>
+<img src="docs/screens/v4-procedure.png" alt="Crash procedure with call buttons and cited steps" width="420">
+<img src="docs/screens/v4-account-gate-phone.png" alt="Sign-in page on a phone" width="170">
+<img src="docs/screens/v4-procedure-phone.png" alt="Procedure page on a phone" width="170">
+</p>
+
+Checked by `tests/accounts.test.mjs` (15 server tests), `tests/history.test.mjs`, `tests/procedure.test.mjs` and four browser tests in `tests/account.spec.ts`.
+
+Limits, stated plainly:
+
+- No email verification, password reset or two-factor sign-in. A forgotten password loses the history.
+- The login throttle is in memory and resets on restart. The password blocklist is small.
+- The procedure and data notice have not been reviewed by a doctor or lawyer. The first-aid source is a UK charity page.
+- Accounts share one SQLite file with the relay, with no backup job. See [Known-Cons.md](docs/Known-Cons.md).
+
 ## The decision engine in plain terms
 
 | Decision | Rule in this proof of concept |

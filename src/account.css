@@ -1,0 +1,510 @@
+/* Account and procedure pages. They borrow the ride workbench's paper, ink rules and square
+   corners. Loaded last, so each rule is scoped to these two pages. */
+.extraNav {
+  display: flex;
+  gap: 4px;
+}
+.extraNav a {
+  padding: 8px 14px;
+  border: 2px solid transparent;
+  font-weight: 700;
+}
+.extraNav a[aria-current="page"] {
+  border-color: var(--ink);
+  background: var(--warm);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.extraNav a:hover {
+  text-decoration: none;
+  background: var(--lift);
+}
+.extraNav + .tools .btn {
+  height: 38px;
+  white-space: nowrap;
+}
+
+.accountPage,
+.procedurePage {
+  display: grid;
+  gap: 18px;
+  padding: 28px 0 56px;
+}
+.accountPage h1,
+.procedurePage h1 {
+  font: 800 clamp(1.9rem, 4.2vw, 3rem) / 1.05 Manrope, sans-serif;
+  margin: 0;
+  max-width: 20ch;
+}
+.lede {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--muted);
+  line-height: 1.55;
+}
+.accountPage .card,
+.procedurePage .card {
+  padding: 22px;
+}
+.accountPage h2,
+.procedurePage h2 {
+  margin: 0 0 6px;
+  font-size: 1.25rem;
+}
+.accountPage p,
+.procedurePage p {
+  max-width: 62ch;
+}
+.hint {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+.problem {
+  margin: 0;
+  padding: 10px 12px;
+  border: 2px solid var(--red);
+  background: color-mix(in srgb, var(--red) 10%, var(--surface));
+  font-weight: 600;
+}
+
+/* Sign in and create account */
+.gate {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 24px;
+  align-items: start;
+}
+.gateForm {
+  display: grid;
+  gap: 16px;
+}
+.accountPage .seg,
+.procedurePage .seg {
+  border: 0;
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0;
+  background: none;
+}
+.accountPage .seg button,
+.procedurePage .seg button {
+  flex: 0 1 auto;
+  padding: 9px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--surface);
+  font-weight: 700;
+}
+.accountPage .seg button[aria-pressed="true"],
+.procedurePage .seg button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--surface);
+  box-shadow: none;
+}
+.gateForm .seg button {
+  flex: 1;
+}
+.field {
+  display: grid;
+  gap: 6px;
+}
+.field label {
+  font-weight: 700;
+}
+.field input {
+  min-height: 46px;
+  padding: 0 12px;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--surface);
+  width: 100%;
+}
+.field input:focus-visible,
+.check input:focus-visible,
+.accountPage button:focus-visible,
+.procedurePage button:focus-visible,
+.procedurePage a:focus-visible,
+.accountPage a:focus-visible {
+  outline: 3px solid var(--key);
+  outline-offset: 2px;
+}
+.reveal {
+  display: flex;
+  gap: 6px;
+}
+.reveal .icon {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+}
+.notice-box {
+  margin: 0;
+  padding: 14px 16px;
+  border: 2px solid var(--ink);
+  background: var(--lift);
+  display: grid;
+  gap: 10px;
+}
+.notice-box legend {
+  padding: 0 6px;
+  font-weight: 800;
+}
+.notice-box ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+.check {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-weight: 600;
+  cursor: pointer;
+}
+.check input {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  margin-top: 1px;
+}
+.gateSide {
+  padding: 4px 4px 4px 22px;
+  border-left: 4px solid var(--ink);
+  display: grid;
+  gap: 8px;
+}
+.gateSide h2 {
+  font-size: 1.5rem;
+  line-height: 1.15;
+}
+.gateSide h3 {
+  margin: 10px 0 0;
+  font-size: 1rem;
+}
+.gateSide ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+}
+.gateSide .btn {
+  justify-self: start;
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Signed in */
+.signed {
+  display: grid;
+  gap: 18px;
+}
+.who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: center;
+  justify-content: space-between;
+}
+.who h2 {
+  font-size: 1.6rem;
+}
+.who p {
+  margin: 0;
+}
+.historyHead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.historyHead h2 {
+  margin: 0;
+}
+.historyList {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  border-top: 2px solid var(--ink);
+}
+.historyList li {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--ink);
+}
+.historyList li > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.historyList li span,
+.historyList li time {
+  font-size: 0.85rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.tag {
+  justify-self: start;
+  padding: 3px 8px;
+  border: 2px solid var(--ink);
+  font-size: 0.78rem;
+  font-weight: 800;
+  background: var(--lift);
+}
+.tag[data-kind="trip"] {
+  background: var(--warm);
+}
+.tag[data-kind="evidence"] {
+  background: var(--mint);
+}
+.tag[data-kind="case"] {
+  background: color-mix(in srgb, var(--key) 18%, var(--surface));
+}
+.tag[data-kind="procedure"] {
+  background: color-mix(in srgb, var(--red) 14%, var(--surface));
+}
+.empty {
+  margin: 0 0 14px;
+  padding: 14px;
+  border: 2px dashed var(--ink);
+  color: var(--muted);
+}
+.historyTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+.historyTools .btn,
+.historyBox > .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.linkish {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 700;
+}
+.erase {
+  border-color: var(--red);
+}
+.erase form {
+  display: grid;
+  gap: 12px;
+  max-width: 420px;
+}
+
+/* Procedure */
+.numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.numbers li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.numbers .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+.numbers span {
+  font-size: 0.9rem;
+  color: var(--muted);
+  max-width: 22ch;
+}
+.procedureCard header {
+  margin-bottom: 8px;
+}
+.procedureCard header p {
+  margin: 0;
+  color: var(--muted);
+}
+.procedureCard .progress {
+  margin-top: 6px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: step;
+}
+.steps li {
+  position: relative;
+  padding: 16px 0 16px 46px;
+  border-top: 1px solid var(--ink);
+  counter-increment: step;
+}
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 16px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--ink);
+  background: var(--surface);
+  font-weight: 800;
+}
+.steps li[data-done="true"]::before {
+  background: var(--green);
+  color: var(--surface);
+}
+.steps li[data-done="true"] .check span {
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+  text-decoration-color: color-mix(in srgb, var(--ink) 45%, transparent);
+}
+.steps .check span {
+  font-size: 1.05rem;
+}
+.steps li > p {
+  margin: 6px 0 0;
+  line-height: 1.5;
+}
+.steps .from {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.steps .from a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.position {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-top: 10px;
+}
+.position .btn,
+.procedureTools .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.position .live {
+  margin: 0;
+  font: 600 0.9rem ui-monospace, Menlo, monospace;
+  overflow-wrap: anywhere;
+}
+.procedureTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  border-top: 2px solid var(--ink);
+  padding-top: 14px;
+}
+.procedureTools p {
+  margin: 0;
+  flex-basis: 100%;
+}
+.sourceList ul {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+}
+.sourceList li {
+  display: grid;
+  gap: 2px;
+  padding: 12px 0;
+  border-top: 1px solid var(--ink);
+  scroll-margin-top: 80px;
+}
+.sourceList li:target {
+  background: var(--warm);
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+.sourceList li a {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.sourceList li span {
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+.sourceList li p {
+  margin: 2px 0 0;
+  font-size: 0.92rem;
+}
+
+@media (max-width: 760px) {
+  .gate {
+    grid-template-columns: 1fr;
+  }
+  .gateSide {
+    border-left: 0;
+    border-top: 4px solid var(--ink);
+    padding: 18px 0 0;
+  }
+  .historyList li {
+    grid-template-columns: 1fr auto;
+  }
+  .historyList .tag {
+    grid-column: 1 / -1;
+  }
+  .extraNav a {
+    padding: 8px 10px;
+  }
+  .extraNav + .tools .btn {
+    display: none;
+  }
+}
+
+/* The Account button makes the header one icon wider. On phones the icons
+   and the network pill give back that width, so the header keeps the slack
+   it had before and the page never scrolls sideways. */
+@media (min-width: 378px) and (max-width: 455px) {
+  .bar .tools {
+    gap: 3px;
+  }
+  .bar .tools .icon {
+    width: 26px;
+  }
+  .bar .tools .network {
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 377px) {
+  .bar .tools .icon {
+    width: 23px;
+  }
+  .bar .tools .network {
+    padding-inline: 7px;
+  }
+  .bar .tools .weather svg {
+    display: none;
+  }
+}
