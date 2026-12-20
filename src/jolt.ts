@@ -68,8 +68,17 @@ export class JoltDetector {
   }
 }
 
-export type Detected = { id: string; at: number; m: number; kph: number; peak: number }
+export type Detected = {
+  id: string
+  /** Wall-clock observation time of the jolt, ms. Kept through review and filing. */
+  at: number
+  /** Corridor position from fixes near `at`, or null while pending or uncertain. */
+  m: number | null
+  kph: number
+  peak: number
+  located: 'pending' | 'nearest' | 'interpolated' | 'uncertain'
+}
 export const keepMs = 15 * 60000
-// A filed report is stamped when it is sent, so a detection older than the
-// 15-minute vote window would claim to be fresher than it is.
+// A filed bump keeps its observation time, so it ages from the moment it was felt.
+// The inbox drops it once that age reaches the 15-minute vote lifetime.
 export const fresh = (items: Detected[], now: number) => items.filter((d) => now - d.at < keepMs)

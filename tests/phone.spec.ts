@@ -19,6 +19,14 @@ async function mockWatch(page: Page) {
   await page.goto('/#live')
   await button(page, 'Start GPS').click()
 }
+// A parked phone: nine fixes, one a second, ending now. Enough for the 8 s dwell.
+const park = (page: Page) =>
+  page.evaluate(async (coords) => {
+    for (let i = 0; i < 10; i++) {
+      window.dispatchEvent(new CustomEvent('fix', { detail: { coords, timestamp: Date.now() } }))
+      if (i < 9) await new Promise((r) => setTimeout(r, 1000))
+    }
+  }, near)
 const fix = (page: Page, changes: Partial<typeof near> = {}) =>
   page.evaluate(
     (coords) => {
@@ -69,6 +77,7 @@ test('location message is a single expiring fix even while GPS keeps updating', 
 test('reject bad coordinates and prevent a report shifting to another segment', async ({
   page,
 }) => {
+  test.setTimeout(60000)
   await mockWatch(page)
   await button(page, 'Create group').click()
   await button(page, 'Close').click()
@@ -76,6 +85,9 @@ test('reject bad coordinates and prevent a report shifting to another segment', 
   await expect(page.getByText(/Invalid GPS/)).toBeVisible()
   await expect(button(page, 'Share location by SMS or QR')).toBeDisabled()
   await fix(page)
+  // One zero-speed fix has no dwell. Reporting stays locked until a stop is confirmed.
+  await expect(button(page, 'Report at my location')).toBeDisabled()
+  await park(page)
   await button(page, 'Report at my location').click()
   await fix(page, { speed: 12 })
   await expect(button(page, 'Pothole')).toBeDisabled()
@@ -115,8 +127,9 @@ test('a pasted invite cannot leak another server’s group ID to this relay', as
 })
 
 test('offline handoff removes the QR and SMS draft at report expiry', async ({ page, context }) => {
+  test.setTimeout(60000)
   await mockWatch(page)
-  await fix(page)
+  await park(page)
   await button(page, 'Create group').click()
   await button(page, 'Close').click()
   await context.setOffline(true)

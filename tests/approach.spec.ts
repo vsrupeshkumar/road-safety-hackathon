@@ -149,10 +149,8 @@ test('transient receiver error hides warnings and the first fresh fix restores t
   await page.clock.setFixedTime(new Date(now + 6000))
   await expect(page.getByText(/GPS delayed/)).toBeVisible()
   await expect(alert).toHaveCount(0)
-  await page.getByRole('button', { name: 'Report at my location' }).click()
-  await expect(page.getByText(/still parked in this segment/)).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Pothole', exact: true })).toBeEnabled()
-  await page.getByRole('button', { name: 'Close', exact: true }).click()
+  // Missing speed on a moving trace never unlocks a report, even after a delay.
+  await expect(page.getByRole('button', { name: 'Report at my location' })).toBeDisabled()
   await page.evaluate(() => {
     window.dispatchEvent(new Event('lost'))
   })

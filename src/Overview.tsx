@@ -184,6 +184,7 @@ export function Overview({
           <a href="#how">How it works</a>
           <a href="#live">Live status</a>
           <a href="#evidence">Evidence</a>
+          <a href="#lab">Relay lab</a>
           <a href="#architecture">Architecture</a>
           <a href="#limits">Limits</a>
           <a href="#preride">Before you ride</a>
@@ -208,8 +209,9 @@ export function Overview({
             </p>
             <h1>A pothole reported once is a warning given to every rider behind.</h1>
             <p className="ovSerif">
-              Three riders confirm it. The next rider is told how far they need to stop. No signal
-              needed.
+              Three riders confirm it. The next rider is told how far they need to stop. A phone
+              without signal keeps its warnings and hands its report on when it, or a nearby phone,
+              has data again.
             </p>
             <div className="ovActions">
               <button type="button" className="ovOpen big" onClick={() => open(0)}>
@@ -218,6 +220,9 @@ export function Overview({
               <button type="button" className="ovGhost" onClick={() => open(3)}>
                 Join a live group
               </button>
+              <a className="ovGhost" href="#lab">
+                Did the warning arrive in time?
+              </a>
               <a className="ovGhost" href={repo} target="_blank" rel="noreferrer">
                 Code on GitHub
               </a>

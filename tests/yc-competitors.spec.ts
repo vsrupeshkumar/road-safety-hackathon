@@ -28,6 +28,7 @@ const motionStandIn = () => {
 test('a phone feels a bump while moving, then files it from the parked inbox to the group', async ({
   page,
 }) => {
+  test.setTimeout(60000)
   const [lat, lon] = pin(2800).split(', ').map(Number)
   await page.addInitScript(motionStandIn)
   await page.addInitScript(
@@ -89,7 +90,8 @@ test('a phone feels a bump while moving, then files it from the parked inbox to 
   await page.evaluate(() => {
     ;(window as unknown as { speed: number }).speed = 0
   })
-  await expect(button(page, 'File as pothole')).toBeEnabled()
+  // The stop must hold for the 8 s dwell before the parked inbox can file.
+  await expect(button(page, 'File as pothole')).toBeEnabled({ timeout: 15000 })
   await button(page, 'File as pothole').click()
   await expect(item).toHaveCount(0)
   await expect(page.getByText(/1 queued|Pothole/).first()).toBeVisible()
@@ -174,10 +176,14 @@ test('fix-first list: rank, send, repair claim, three riders verify, warning sto
   await expect(row).toContainText(/Due /)
 
   // Escalation appears after the deadline.
-  // Medium band: 14 days. One skip is still on time, two is late.
+  // The band depends on the time of day (night raises the score): High is due in
+  // 7 days, Medium in 14. One 8-day skip is late for High and still on time for Medium.
+  const high = /High ·/.test((await row.textContent()) ?? '')
   await button(page, /Demo: skip 8 days/).click()
-  await expect(row).toContainText('On time')
-  await button(page, /Demo: skip 8 days/).click()
+  if (!high) {
+    await expect(row).toContainText('On time')
+    await button(page, /Demo: skip 8 days/).click()
+  }
   await expect(row).toContainText(/Overdue/)
   await expect(page.locator('.fixCard')).toContainText('Overdue')
 

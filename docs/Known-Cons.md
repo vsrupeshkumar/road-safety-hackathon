@@ -30,7 +30,7 @@ Status key: `open` unless noted.
 | --- | --- | --- |
 | D1 | Braking uses straight-line distance on one simplified carriageway. No slope, traffic or opposite carriageway, so a hazard on a service road could count as ahead. | open |
 | D2 | Fixed constants for every rider: 1.5 s reaction and 4.5 or 2.6 m/s². Real bikes, loads and tyres differ a lot. | open |
-| D3 | Hazards are binned into 50 m segments. Three riders seeing one pothole near a bin edge can split 2 and 1 and never confirm. | open |
+| D3 | Hazards are binned into 50 m segments. Three riders seeing one pothole near a bin edge can split 2 and 1 and never confirm. | partly addressed 2026-12-20: measured (fixed segments confirm 40 of 50 placements 5 m from an edge); bounded-span grouping in `src/cluster.ts` confirms 50 of 50 but is not live; the app now flags adjacent split segments as a possible single hazard, never as confirmed. |
 | D4 | A fixed pothole keeps warning until it ages out, and a real one nobody re-reports for an hour disappears. Nothing confirms repair. | open |
 | D5 | The 99% accuracy figures come from hazards I simulated. They show the engine matches its own rules, not reality. | open |
 | D6 | One route only: 6.5 km of NH 16. Adding a city means rebuilding the corridor and hospital data. | open |
@@ -64,7 +64,7 @@ Status key: `open` unless noted.
 | --- | --- | --- |
 | C1 | Crowdsourced hazard reports already exist (Waze and others). The differentiator is mainly offline relay, which is not yet shown to beat them. | open |
 | C2 | The voice, score and evidence features are simplified versions of common ideas and may read as add-ons. | open |
-| C3 | The winning-chance percentages in [Assessment.md](Assessment.md) are my own estimate, not data about other entries. | open |
+| C3 | The winning-chance percentages in [Assessment.md](Assessment.md) are my own estimate, not data about other entries. | partly addressed 2026-12-20: removed from the README; Assessment.md is kept as history. |
 
 ## Added with the competitor batch (2026-12-20)
 
@@ -72,7 +72,7 @@ Status key: `open` unless noted.
 | --- | --- | --- |
 | N1 | The bump detector (`src/jolt.ts`) has never run on a real road or phone. Thresholds (4× road noise, 3 m/s² minimum, 8 km/h, 1.5 s cooldown) are my starting values. BumpAhead reports 2 real rides. We have none. | open |
 | N2 | A detected bump can be filed only as pothole or loose gravel. There is no speed-breaker type, so a speed breaker would be filed wrongly or dismissed. | open |
-| N3 | A filed bump is stamped when it is sent, not when it was felt. The inbox drops entries after 15 minutes to limit this. | open |
+| N3 | A filed bump is stamped when it is sent, not when it was felt. The inbox drops entries after 15 minutes to limit this. | fixed 2026-12-20: a bump keeps the time it was felt and is placed at the GPS fix nearest that moment (or interpolated between two fixes); without a fix within 5 s it is marked location uncertain and cannot be filed. |
 | N4 | Clean passes that verify a repair come only from the replay rider and the "Simulate another rider" button. Real Live GPS riders do not add passes yet. | open |
 | N5 | Cases are stored in one browser. There is no shared case server, officer login or live sync, so a second phone cannot act as the agency. | open |
 | N6 | Danger weights (severity 4/3/2, night 1.5×, wet 1.4×), deadlines (7/14/30 days) and the NHAI assignment are assumptions, not validated. | open |
@@ -142,3 +142,28 @@ Status key: `open` unless noted.
 - **D4. Counts, not rates.** No population or traffic denominators, so states and cities cannot be ranked by risk.
 - **D5. The what-if planner still uses demonstration hazards.** It is not yet calibrated to official data.
 - **D6. Case rooms are not linked to official black spots.** There are no official black-spot records to link to.
+
+## Added with the motion gate and the warning-timing study (2026-12-20)
+
+| # | Problem | Status |
+| --- | --- | --- |
+| M1 | Reporting used to unlock on a single fix below 1 m/s, a missing speed counted as stopped, and a brief traffic stop unlocked it. | fixed 2026-12-20: `src/motion.ts` state machine with hysteresis, 8 s dwell (20 s position-only), re-check at submit; 12 unit tests. |
+| M2 | Even with forwarding, 91.8% of synthetic encounters get no timely warning: three distinct reports rarely exist in time. Participation is the binding limit. | open: finding, see README section 7. |
+| M3 | The shipped direction estimator is wrong on 6.8% of moving fixes at 20 m accuracy and 40 km/h (synthetic). A Kalman veto cuts this to 0.8% but is not switched on. | open |
+| M4 | Peer forwarding needs a second phone with data within 15 minutes; the synthetic gain (+1.79 points) depends on assumed peer presence (50%) and handling time (45–150 s). | open |
+| M5 | `?gps=test-parked` feeds a fixed simulated location for demos and tests. It is labelled on screen, but anyone can open it. Reports from it reach a real group if one is joined. | open |
+| M6 | Bounded-span grouping would change what the live server counts. Switching it on needs a migration and a field check. | open |
+
+## Issue to evidence
+
+| Issue | Evidence now in the repository | Command |
+| --- | --- | --- |
+| D3 boundary splits | `docs/results/corroboration.json`, `tests/contract.test.mjs` | `node --experimental-strip-types scripts/effectiveness.mjs` |
+| N3 / jolt time and place | `tests/motion.test.mjs` (jolt localisation) | `npm test` |
+| M1 missing speed, brief stops | `tests/motion.test.mjs`, `tests/phone.spec.ts`, `tests/live.spec.ts` | `npm test`, `npm run test:e2e` |
+| Duplicate reporting via retry and forwarding | `tests/contract.test.mjs`, `tests/effectiveness.test.mjs` (two paths, one vote) | `npm test` |
+| Lifetime boundary (15 min exclusive) | `tests/contract.test.mjs` | `npm test` |
+| C1 offline relay benefit | `docs/results/effectiveness.json` (synthetic, rules in docs/Effectiveness-Protocol.md) | `node --experimental-strip-types scripts/effectiveness.mjs` |
+| M3 direction under noise | `docs/results/research.json` | `node --experimental-strip-types scripts/research.mjs` |
+| N1 bump detector | `docs/results/research.json`, `docs/results/ml-synthetic.json` (synthetic only) | `python3 research/ml/train.py` |
+| E5 security scan | none: HawkScan still not run (no API key) | — |

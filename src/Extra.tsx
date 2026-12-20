@@ -19,16 +19,18 @@ import { Procedure } from './Procedure.tsx'
 import { Rooms } from './Rooms.tsx'
 
 const Evidence = lazy(() => import('./Evidence.tsx').then((m) => ({ default: m.Evidence })))
+const RelayLab = lazy(() => import('./RelayLab.tsx').then((m) => ({ default: m.RelayLab })))
 const Sources = lazy(() => import('./Sources.tsx').then((m) => ({ default: m.Sources })))
 
 export type ExtraPage =
-  'account' | 'procedure' | 'preride' | 'notices' | 'plan' | 'rooms' | 'evidence' | 'sources'
+  'account' | 'procedure' | 'preride' | 'notices' | 'plan' | 'rooms' | 'evidence' | 'sources' | 'lab'
 const tabs: [ExtraPage, string, string][] = [
   ['plan', 'What if', 'Plan'],
   ['rooms', 'Rooms', 'Rooms'],
   ['preride', 'Before you ride', 'Check'],
   ['notices', 'Notices', 'Alerts'],
   ['procedure', 'Emergency', 'Emergency'],
+  ['lab', 'Relay lab', 'Lab'],
   ['evidence', 'Evidence', 'Evidence'],
   ['sources', 'Data sources', 'Sources'],
   ['account', 'Account', 'You'],
@@ -107,9 +109,9 @@ export function Extra({
           <Plan spots={spots} now={now} />
         ) : page === 'rooms' ? (
           <Rooms spots={spots} />
-        ) : page === 'evidence' || page === 'sources' ? (
+        ) : page === 'evidence' || page === 'sources' || page === 'lab' ? (
           <Suspense fallback={<p className="hint">Loading…</p>}>
-            {page === 'evidence' ? <Evidence /> : <Sources />}
+            {page === 'evidence' ? <Evidence /> : page === 'lab' ? <RelayLab /> : <Sources />}
           </Suspense>
         ) : (
           <Notices />
@@ -126,7 +128,7 @@ export function Extra({
           <span>Ride</span>
         </button>
         {tabs
-          .filter(([id]) => !['procedure', 'evidence', 'sources'].includes(id))
+          .filter(([id]) => !['procedure', 'evidence', 'sources', 'lab'].includes(id))
           .map(([id, , short]) => {
             const Icon = icons[id as keyof typeof icons]
             return (

@@ -6,6 +6,8 @@ async function start(p: Page) {
   await expect(p.getByText('20.28775, 85.81232')).toBeVisible()
 }
 async function report(p: Page) {
+  // The labelled test-parked mode feeds one fix a second; the 8 s dwell must pass.
+  await expect(button(p, 'Report at my location')).toBeEnabled({ timeout: 15000 })
   await button(p, 'Report at my location').click()
   await button(p, 'Pothole').click()
 }
@@ -13,6 +15,7 @@ test('three separate phones, offline relay, no double vote on reconnect', async 
   browser,
   baseURL,
 }) => {
+  test.setTimeout(120000)
   const phones = await Promise.all(
     [390, 412, 375].map((width) =>
       browser.newContext({
@@ -30,13 +33,14 @@ test('three separate phones, offline relay, no double vote on reconnect', async 
       p.on('request', (r) => {
         if (r.url().endsWith('/api/relay')) payloads.push(r.postData() ?? '')
       })
-    await a.goto('/#live')
+    await a.goto('/?gps=test-parked#live')
+    await expect(a.getByText(/Test location · simulated parked phone/)).toBeVisible()
     await expect(button(a, 'Offline ready')).toBeVisible()
     await button(a, 'Create group').click()
     const link = await a.getByLabel('Private group link').inputValue()
     await button(a, 'Close').click()
     for (const p of [b, c]) {
-      await p.goto(link)
+      await p.goto(`/?gps=test-parked${new URL(link).hash}`)
       await button(p, 'Join this group').click()
       await expect(p.getByText('Connected', { exact: true })).toBeVisible()
     }
@@ -106,7 +110,10 @@ test('location consent, poor fixes, outside pilot, SMS draft, stale fix and stop
   ).toContain('19.07000,72.88000')
   await button(page, 'Close').click()
   await context.setGeolocation(near)
-  await expect(send).toBeEnabled()
+  // Browser emulation gives no speed and one fix. Unknown speed never unlocks a report.
+  await expect(page.getByText(/20\.28775, 85\.81232/)).toBeVisible()
+  await expect(send).toBeDisabled()
+  await expect(page.getByText(/Speed unavailable/).first()).toBeVisible()
   await page.clock.setFixedTime(new Date(Date.now() + 45000))
   await expect(page.getByText(/GPS reading expired/)).toBeVisible()
   await expect(send).toBeDisabled()
