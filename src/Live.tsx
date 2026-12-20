@@ -20,6 +20,7 @@ import {
   Check,
   Copy,
 } from 'lucide-react'
+import { Jolts } from './Jolts.tsx'
 import { MapView } from './Map.tsx'
 import { Modal, time } from './Panels.tsx'
 import { kinds, type Hazard } from './engine.ts'
@@ -413,6 +414,19 @@ export function Live({
                 {active ? 'Stop GPS' : 'Start GPS'}
               </button>
             </div>
+            <Jolts
+              active={active}
+              kph={typeof speed === 'number' ? speed * 3.6 : null}
+              m={onRoad?.m}
+              now={now}
+              canFile={!!group && !!onRoad && stopped && current(fix, Date.now())}
+              why={
+                !group
+                  ? 'Join or create a group to file a bump.'
+                  : blocked || 'Stop safely and wait for a fresh GPS fix to file a bump.'
+              }
+              file={submit}
+            />
             <section className="liveBox">
               {active && (
                 <>

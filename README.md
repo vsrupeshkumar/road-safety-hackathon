@@ -16,9 +16,9 @@ A pothole reported once becomes a warning for every rider behind. Three distinct
 | --- | --- | --- |
 | **Landing page** | Read the problem, try the safest-action advisor, the stopping-distance calculator and the hazard confidence ladder. All three run on the same engine as the ride. | `/` |
 | **Ride monitor** | Replay a ride on a local NH 16 map. See the next confirmed hazard, the braking margin, tyre pressure and rider checks. Compare 48 and 30 km/h on wet or dry roads. | `#ride` |
-| **Hazard desk** | See the reports behind each warning, add or clear reports, compare warnings, exchange evidence as a file. | `#hazards` |
+| **Hazard desk** | See the reports behind each warning, add or clear reports, compare warnings, exchange evidence as a file. **Fix-first** ranks confirmed hazards, tracks each as a case and exports an open feed. | `#hazards` |
 | **Event log** | Voice calls, trip score and evidence pack (new, below), then a searchable log you can export. | `#events` |
-| **Live GPS** | Optional phone GPS, a private rider group, and report forwarding by QR or SMS when offline. | `#live` |
+| **Live GPS** | Optional phone GPS, a private rider group, report forwarding by QR or SMS when offline, and **bump detection** from the phone's motion sensor. | `#live` |
 | **3D ride** | An opt-in 3D replay with helmet and external cameras. | tab, or `?view=3d` |
 
 ![Ride monitor on the NH 16 route map](docs/screens/v2-ride.png)
@@ -60,6 +60,38 @@ Limits:
 - The score formula is my own illustration. It is not validated, not Tesla's formula, and must not be used for insurance.
 - The pack has no video. The digest shows the file was not edited after it was built. It does not prove the events happened.
 - Telemetry is simulated until the field tests under [What needs field testing](#what-needs-field-testing) are done.
+
+## New: bump detection, fix-first list and proof of repair
+
+Added after comparing RoadRelay with three other Theme 2 entries ([analysis](docs/Competitors.md)). Only their public README text was read, and the code here is written from scratch.
+
+**Bump detection (Live GPS).** Turn on **Detect bumps** and the phone's motion sensor watches for a jolt much bigger than the last five seconds of road noise. It ignores anything below 8 km/h and counts a double hit once. Detected bumps wait in an inbox. While parked you can file one as a pothole or loose gravel, or dismiss it. Nothing leaves the phone until you file it.
+
+<p>
+<img src="docs/screens/v3-bumps-phone.png" alt="Bump detection on a phone, with a bump found at 29 km/h" width="260">
+<img src="docs/screens/v3-bumps-parked.png" alt="Filing buttons enabled once parked" width="260">
+</p>
+
+**Fix-first list (Hazard desk → Fix-first).** Confirmed hazards are ranked by severity × riders reporting × night or rain, and the breakdown is shown on every row. You can download the list as GeoJSON or CSV for a city's own systems, or copy a message to send yourself. The app never posts for you and has no link to any agency.
+
+**Proof of repair.** Each hazard becomes a case: Open → Sent → Repair claimed → Verified fixed. A repair claim is not proof. The case closes only after three different riders pass cleanly after the claim, and the warning stops then. A new report afterwards reopens it. Deadlines are 7, 14 or 30 days by band, and a late case shows an escalation. The scorecard counts open, overdue, verified fixed and reopened cases.
+
+![Fix-first list with a repair claimed and two of three clean passes, overdue](docs/screens/v3-fixfirst-proof.png)
+
+*A pothole whose repair was claimed. Two of three riders have passed cleanly, so it is still warning. The demo control skipped 16 days to show the overdue escalation.*
+
+![The pothole closed after a third clean pass](docs/screens/v3-fixfirst-closed.png)
+
+*After the third clean pass the case is closed and the pothole is gone from the list and the map. The scorecard shows 1 verified fixed.*
+
+Checked by `tests/jolt.test.mjs`, `tests/fixfirst.test.mjs` and four browser tests in `tests/yc-competitors.spec.ts` (bump detected while moving then filed after parking, walking pace ignored, the full case lifecycle with downloads, and the replay rider's pass counting).
+
+Limits, stated plainly:
+
+- The bump detector has never run on a real road. Its thresholds are starting values.
+- Clean passes come from the replay rider and a "Simulate another rider" button. Real Live GPS riders do not add passes yet.
+- Cases are stored in one browser. There is no shared officer login or live sync.
+- Danger weights, deadlines and the NHAI assignment are assumptions, labelled in the app.
 
 ## The decision engine in plain terms
 

@@ -39,7 +39,7 @@ Status key: `open` unless noted.
 
 | # | Issue | Status |
 | --- | --- | --- |
-| P1 | Reporting needs the phone handled while parked, which most riders will not do. | open |
+| P1 | Reporting needs the phone handled while parked, which most riders will not do. | partly addressed 2026-12-20: the bump inbox (N1) lets the phone notice bumps while riding. Filing still needs a stop. |
 | P2 | Calls at 400, 200 and 100 m for every hazard could become noise that riders switch off. | open |
 | P3 | Battery and data cost of continuous GPS, a service worker and speech on a budget phone is unmeasured. | open |
 | P4 | SMS forwarding needs manual sending, may cost money, and the rider with no signal may have no SMS route either. | open |
@@ -66,8 +66,24 @@ Status key: `open` unless noted.
 | C2 | The voice, score and evidence features are simplified versions of common ideas and may read as add-ons. | open |
 | C3 | The winning-chance percentages in [Assessment.md](Assessment.md) are my own estimate, not data about other entries. | open |
 
+## Added with the competitor batch (2026-12-20)
+
+| # | Issue | Status |
+| --- | --- | --- |
+| N1 | The bump detector (`src/jolt.ts`) has never run on a real road or phone. Thresholds (4× road noise, 3 m/s² minimum, 8 km/h, 1.5 s cooldown) are my starting values. BumpAhead reports 2 real rides. We have none. | open |
+| N2 | A detected bump can be filed only as pothole or loose gravel. There is no speed-breaker type, so a speed breaker would be filed wrongly or dismissed. | open |
+| N3 | A filed bump is stamped when it is sent, not when it was felt. The inbox drops entries after 15 minutes to limit this. | open |
+| N4 | Clean passes that verify a repair come only from the replay rider and the "Simulate another rider" button. Real Live GPS riders do not add passes yet. | open |
+| N5 | Cases are stored in one browser. There is no shared case server, officer login or live sync, so a second phone cannot act as the agency. | open |
+| N6 | Danger weights (severity 4/3/2, night 1.5×, wet 1.4×), deadlines (7/14/30 days) and the NHAI assignment are assumptions, not validated. | open |
+| N7 | Repair proof ignores how far a rider was from the spot. A rider on a parallel road could count as a clean pass in future Live GPS wiring. | open |
+| N8 | The demo "skip 8 days" control shifts only the deadline display. It does not change stored times. | open |
+| N9 | No pedestrian features (school zones, walk check, dark spots), which PagPahiya has. | open |
+| N10 | Message to the city opens WhatsApp or copies text. It has no agency contact and cannot confirm it was sent. The person taps "I sent it". | open |
+
 ## Suggested order of work
 
+0. **N4, N5** wire real riders into repair proof and add a shared case server.
 1. **F1, F2** make the new features real: tie voice to Live GPS and replace log-text parsing with structured events.
 2. **T2, D3** throttle the relay and bin hazards across segment edges.
 3. **E4, E5** fix the flaky test and run a security scan once a key exists.
