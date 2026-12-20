@@ -1,21 +1,39 @@
-import { Bell, CircleUser, Gauge, GitCompare, Moon, ShieldCheck, Siren, Sun } from 'lucide-react'
+import {
+  Bell,
+  CircleUser,
+  Gauge,
+  GitCompare,
+  MessagesSquare,
+  Moon,
+  ShieldCheck,
+  Siren,
+  Sun,
+} from 'lucide-react'
 import { Account } from './Account.tsx'
 import type { Hazard } from './engine.ts'
 import { Notices } from './Notices.tsx'
 import { Plan } from './Plan.tsx'
 import { PreRide } from './PreRide.tsx'
 import { Procedure } from './Procedure.tsx'
+import { Rooms } from './Rooms.tsx'
 
-export type ExtraPage = 'account' | 'procedure' | 'preride' | 'notices' | 'plan'
+export type ExtraPage = 'account' | 'procedure' | 'preride' | 'notices' | 'plan' | 'rooms'
 const tabs: [ExtraPage, string, string][] = [
   ['plan', 'What if', 'Plan'],
+  ['rooms', 'Rooms', 'Rooms'],
   ['preride', 'Before you ride', 'Check'],
   ['notices', 'Notices', 'Alerts'],
   ['procedure', 'Emergency', 'Emergency'],
   ['account', 'Account', 'You'],
 ]
 export const extraPages = tabs.map(([id]) => id)
-const icons = { plan: GitCompare, preride: ShieldCheck, notices: Bell, account: CircleUser }
+const icons = {
+  plan: GitCompare,
+  rooms: MessagesSquare,
+  preride: ShieldCheck,
+  notices: Bell,
+  account: CircleUser,
+}
 
 // The pages that sit beside the ride: planning before, help during a crash, and the account
 // after. On a phone they get a tab bar at the bottom and a quiet bar at the top; on a wide
@@ -80,6 +98,8 @@ export function Extra({
           <PreRide />
         ) : page === 'plan' ? (
           <Plan spots={spots} now={now} />
+        ) : page === 'rooms' ? (
+          <Rooms spots={spots} />
         ) : (
           <Notices />
         )}

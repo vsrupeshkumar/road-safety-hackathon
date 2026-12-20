@@ -123,3 +123,13 @@ Status key: `open` unless noted.
 - **W4** The tab bar covers the pages beside the ride. The ride screen keeps its own dock, so the two navigation styles still differ.
 - **W5** It is a web app that installs from the browser, not a native iOS or Android app.
 - **W6** No rooms yet (riders' room, case room). They need a shared server.
+
+## Batch 5 additions (rooms)
+
+- **R1** Rooms are not end-to-end encrypted. The server stores message text. Anyone with the invite link can read and write. The room code is only stored as a hash.
+- **R2** Roles in a case room (rider, civic officer, repair crew) are chosen by the writer. Nothing checks who they are. A real deployment needs verified officer and contractor accounts.
+- **R3** No moderation: no report button, no removal, no blocking. Rate limits (one message per 0.7 s, 20 a minute per device) are the only brake.
+- **R4** Messages arrive by polling every 4 seconds, not push, and a room keeps its latest 400 messages for seven days. There are no read receipts and no notifications when the app is closed.
+- **R5** A case room is a conversation next to a hazard. It does not yet change the hazard's case status (sent, repair claimed, verified fixed).
+- **R6** The "agents talking to each other" room was left out on purpose. It gives a rider nothing.
+- **R7** The tab bar now has six tabs, which is tight on the narrowest phones.

@@ -966,7 +966,7 @@
     inset: auto 0 0;
     z-index: 6;
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(6, 1fr);
     padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
     border-top: 1px solid var(--line);
     background: color-mix(in srgb, var(--surface) 84%, transparent);
@@ -1218,4 +1218,143 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
   }
+}
+
+/* Rooms. */
+.extraShell .roomHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.extraShell .roomHead h2 {
+  margin: 0 0 4px;
+}
+
+.extraShell .roomView,
+.extraShell .rooms .panel {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.extraShell .thread {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  max-height: 46vh;
+  min-height: 120px;
+  margin: 0;
+  padding: 10px;
+  overflow-y: auto;
+  list-style: none;
+  border-radius: 12px;
+  background: var(--wash);
+}
+
+.extraShell .thread li {
+  display: grid;
+  gap: 2px;
+  max-width: 86%;
+  padding: 8px 12px;
+  border-radius: 14px 14px 14px 4px;
+  background: var(--surface);
+}
+
+.extraShell .thread li[data-mine="true"] {
+  justify-self: end;
+  border-radius: 14px 14px 4px 14px;
+  background: color-mix(in srgb, var(--signal, #ee6a1f) 16%, var(--surface));
+}
+
+.extraShell .thread li.empty {
+  justify-self: center;
+  max-width: none;
+  background: none;
+  color: var(--muted);
+}
+
+.extraShell .thread .who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.extraShell .thread .who time {
+  margin-left: auto;
+  font-weight: 500;
+}
+
+.extraShell .thread .who em {
+  display: inline;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  white-space: normal;
+}
+
+.extraShell .thread .who em[data-role="officer"] {
+  background: #dfeaff;
+  color: #1d4ba8;
+}
+
+.extraShell .thread p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.extraShell .composer {
+  display: flex;
+  gap: 8px;
+}
+
+.extraShell .composer input {
+  flex: 1;
+  min-width: 0;
+}
+
+.extraShell .roomList {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.extraShell .roomList button {
+  display: grid;
+  width: 100%;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.extraShell .roomList button[aria-current="true"] {
+  border-color: var(--ink);
+}
+
+.extraShell .roomList span {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.extraShell .problem {
+  margin: 0;
+  color: var(--red);
+  font-size: 13.5px;
+}
+
+.extraShell .thread li[aria-hidden="true"] {
+  height: 0;
+  padding: 0;
+  background: none;
 }

@@ -1,6 +1,7 @@
 import { validDrill as valid } from './src/drill.mjs'
 import { createRelay, createWeather, isBusy } from './scripts/relay.mjs'
 import { createAccounts } from './scripts/accounts.mjs'
+import { createRooms } from './scripts/rooms.mjs'
 import http, { createServer } from 'node:http'
 import { readFileSync, mkdirSync, statSync, createReadStream } from 'node:fs'
 import { join, resolve, extname, sep } from 'node:path'
@@ -40,6 +41,7 @@ function serve(db, total, dir, options) {
   )
   const relay = createRelay(db, total)
   const accounts = createAccounts(db, options.accounts)
+  const rooms = createRooms(db)
   const weather = createWeather(fetch, db)
   const insert = db.prepare('INSERT OR IGNORE INTO drills VALUES (?,?,?,?,?)')
   const get = db.prepare('SELECT * FROM drills WHERE id=?')
@@ -102,6 +104,8 @@ function serve(db, total, dir, options) {
         if (await accounts.handle(req, res, uri, { json, body: (limit) => readJson(req, limit) }))
           return
       }
+      if (uri === '/api/rooms' && req.method === 'POST')
+        return rooms.handle(await readJson(req, 2048), json)
       if ((uri === '/api/drills' || uri === '/api/relay') && req.method === 'POST') {
         const p = await readJson(req, 1024)
         if (uri === '/api/relay') return relay.handle(p, json)
@@ -141,6 +145,7 @@ function serve(db, total, dir, options) {
   const cleanup = setInterval(() => {
     try {
       relay.expire()
+      rooms.expire()
       accounts.expire()
     } catch (error) {
       console.error('Report expiry failed', error.code)

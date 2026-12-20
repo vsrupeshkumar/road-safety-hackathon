@@ -134,6 +134,13 @@ On a phone the pages beside the ride get a bottom tab bar (Ride, Plan, Check, Al
 ![Before you ride](docs/screens/v6-check-iphone.png)
 ![Emergency](docs/screens/v6-emergency-iphone.png)
 
+## Rooms
+
+**Riders' room**: a shared chat for a ride group, joined from an invite link. **Case room**: one hazard, with a rider, a civic officer and a repair crew in the same thread. Roles are labelled as self-declared because nothing checks them. Rooms live on the RoadRelay server, are not encrypted, and last seven days after the last message.
+
+![Riders' room](docs/screens/v7-rooms-riders-iphone.png)
+![Case room](docs/screens/v7-rooms-case-iphone.png)
+
 ## Before you ride, road notices and sharing
 
 - **Before you ride** (`#preride`): say how far you can see, get a speed cap from stopping distance, hear it in English or Hindi, share it.
