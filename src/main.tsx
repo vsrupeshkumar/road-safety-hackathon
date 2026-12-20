@@ -36,6 +36,7 @@ import { type ReactNode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { approachPoint, brakingAt, forecast, hazards, type Log, mergePack, pack } from './engine.ts'
 import { HazardDesk } from './HazardDesk.tsx'
+import { useCases } from './useCases.ts'
 import { Live, Weather } from './Live.tsx'
 import { CheckIn, Forecast, HazardInfo, Modal, Receipt, ReportForm, time } from './Panels.tsx'
 import { type Language, riderText, usePreference } from './preferences.ts'
@@ -140,6 +141,7 @@ function App() {
   const [message, setMessage] = useState('')
   const relayCount = relay.group?.queue.length ?? 0
   const spots = hazards(r.reports, now)
+  const caseTools = useCases(spots, r.m, now, (key) => send({ type: 'resolve', key }))
   const { ahead, tyre, margin, urgent: forecastUrgent } = forecast(r, now)
   const h = ahead[0]
   const matched = spots.find((item) => item.key === panel)
@@ -694,7 +696,15 @@ function App() {
             </aside>
           </div>
         )}
-        {page === 1 && <HazardDesk spots={spots} open={open} m={r.m} dark={dark} now={now} />}
+        {page === 1 && <HazardDesk
+            spots={spots}
+            open={open}
+            m={r.m}
+            dark={dark}
+            now={now}
+            wet={r.wet}
+            caseTools={caseTools}
+          />}
         {page === 2 && (
           <>
             <CoPilot
