@@ -8,6 +8,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import {
   checkDownload,
   parseCities,
+  parseRoadUsers,
   parseStates,
   parseTimeBands,
   slice,
@@ -135,6 +136,9 @@ function transform() {
   const killed = parseStates(slice(text, /Table 5\.6:/, /Total \(all India\)/i))
   const cities = parseCities(slice(text, /Table 6\.2:/, /^\s+Total\s+[\d,]+\s+[\d,]+\s{2,}/))
   const time = parseTimeBands(slice(text, /Table 7\.3:/, /Total 24 hrs/))
+  const users = parseRoadUsers(
+    slice(text, /Table 4\.4:/, /^\s*Total\s+[\d,]+\s+[\d,]+\s+[\d.]+\s*$/),
+  )
   const bands = time.rows.filter((r) => !/^Total/.test(r.band))
   const timeTotal = time.rows.find((r) => /^Total/.test(r.band))
   const states = acc.rows.map((a) => {
@@ -172,13 +176,29 @@ function transform() {
       [0, 1].map((i) => cities.rows.reduce((s, r) => s + r.injured[i], 0)),
       cities.total?.injured,
     ],
+    [
+      'Road-user deaths 2023-24 sum to the published total',
+      [0, 1].map((i) => users.rows.reduce((s, r) => s + r.killed[i], 0)),
+      users.total,
+    ],
+    [
+      'Road-user deaths 2024 equal the state deaths total for 2024',
+      [users.total?.[1]],
+      [killed.total?.[4]],
+    ],
   ].map(([name, got, want]) => ({
     name,
     got,
     want,
     ok: Boolean(want) && JSON.stringify(got) === JSON.stringify(want),
   }))
-  const rejected = [...acc.rejected, ...killed.rejected, ...cities.rejected, ...time.rejected]
+  const rejected = [
+    ...users.rejected,
+    ...acc.rejected,
+    ...killed.rejected,
+    ...cities.rejected,
+    ...time.rejected,
+  ]
   const sums = read('data/registry/checksums.json', {})[REPORT.id] || {}
   const data = {
     version: 1,
@@ -199,6 +219,7 @@ function transform() {
       timeBands: bands,
       timeTotal: timeTotal?.years,
     },
+    roadUsers: { years: [2023, 2024], rows: users.rows, total: users.total },
     states,
     cities: { years: [2023, 2024], rows: cities.rows, total: cities.total },
     checks,

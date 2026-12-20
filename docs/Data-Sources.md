@@ -7,9 +7,9 @@ What RoadRelay uses, what it found but could not use, and why. Checked on 2026-1
 - Publisher: Ministry of Road Transport and Highways, Transport Research Wing. Primary source.
 - URL: https://morth.gov.in/backend/documents/uploaded/1781177676_V1gUW8tJWT.pdf (PDF, 266 pages)
 - SHA-256 of the downloaded file: `b45b0e4d8e14a8d4653790f9080a01b9b95b79008359ba93dc12497064be69b2`
-- Tables read: 5.1 (accidents by state), 5.6 (deaths by state), 6.2 (50 million-plus cities, 2023 and 2024), 7.3 (time of day).
-- Kept: 36 states and UTs, 50 cities, 9 time bands. Rejected rows: 0.
-- Checks (all pass, shown on the Data sources page): state accidents and deaths sum to the published All-India totals for each of 2020-2024; time bands sum to the 24-hour total; city accidents, deaths and injured sum to the published totals.
+- Tables read: 4.4 (deaths by road user, India), 5.1 (accidents by state), 5.6 (deaths by state), 6.2 (50 million-plus cities, 2023 and 2024), 7.3 (time of day).
+- Kept: 36 states and UTs, 50 cities, 9 time bands, 9 road-user categories. Rejected rows: 0.
+- Checks (8, all pass, shown on the Data sources page): state accidents and deaths sum to the published All-India totals for each of 2020-2024; time bands sum to the 24-hour total; city accidents, deaths and injured sum to the published totals.
 - Licence: **not stated on the document.** The raw PDF is not committed (`data/raw/` is git-ignored). Only the extracted numbers are shipped, with citation. Treat redistribution as unresolved until MoRTH confirms.
 - Limits: yearly aggregates only. No coordinates, no individual crash or black-spot locations, no rates (no population or vehicle denominators were loaded).
 

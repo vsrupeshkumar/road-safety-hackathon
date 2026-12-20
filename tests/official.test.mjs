@@ -4,6 +4,7 @@ import test from 'node:test'
 import {
   checkDownload,
   parseCities,
+  parseRoadUsers,
   parseStates,
   parseTimeBands,
   sumYears,
@@ -90,4 +91,30 @@ test('registry records unresolved licences and blocked downloads instead of hidi
   assert.ok(r.primary.every((p) => p.licence))
   assert.ok(r.discovered.resources.every((x) => 'probe' in x && x.integrated === false))
   assert.match(JSON.stringify(r.primary), /not redistributed/)
+})
+
+test('road-user deaths: multi-line "Others" row is read and the rows reconcile', () => {
+  const lines = [
+    ' Pedestrians                                                        35,221                 36,526         3.7',
+    ' % share in total                                                     20.4                   20.6',
+    ' Others (other motor vehicles, animal drawn vehicle,',
+    '                                                                    11,738                 11,890         1.3',
+    ' cycle rickshaws, hand carts, & other persons)',
+    ' Total                                                             46,959                 48,416         3.1',
+  ]
+  const r = parseRoadUsers(lines)
+  assert.equal(r.rows.length, 2)
+  assert.deepEqual(r.total, [46959, 48416])
+  assert.deepEqual(
+    [0, 1].map((i) => r.rows.reduce((s, x) => s + x.killed[i], 0)),
+    r.total,
+  )
+})
+
+test('snapshot: two-wheeler and pedestrian deaths match the published table', () => {
+  const d = JSON.parse(readFileSync('data/processed/official.json', 'utf8'))
+  const get = (n) => d.roadUsers.rows.find((r) => r.name === n).killed[1]
+  assert.equal(get('Two-wheelers'), 81780)
+  assert.equal(get('Pedestrians'), 36526)
+  assert.equal(d.roadUsers.total[1], 177175)
 })

@@ -37,7 +37,10 @@
 }
 body {
   background-color: var(--lift);
-  background-image: radial-gradient(color-mix(in srgb, var(--ink) 7%, transparent) 1px, transparent 1px);
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--ink) 7%, transparent) 1px,
+    transparent 1px
+  );
   background-size: 5px 5px;
 }
 .side,
@@ -64,7 +67,9 @@ body {
 }
 .btn {
   border-color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--ink), 3px 3px 0 var(--ink);
+  box-shadow:
+    inset 0 0 0 1px var(--ink),
+    3px 3px 0 var(--ink);
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   font-size: 0.84rem;
   letter-spacing: 0;
@@ -78,7 +83,9 @@ body {
   color: #151412;
 }
 .dock {
-  box-shadow: inset 0 0 0 2px var(--ink), 4px 4px 0 var(--ink);
+  box-shadow:
+    inset 0 0 0 2px var(--ink),
+    4px 4px 0 var(--ink);
   backdrop-filter: none;
   background: var(--surface);
 }
