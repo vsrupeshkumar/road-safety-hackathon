@@ -51,6 +51,7 @@ import { RideStory } from './RideStory.tsx'
 import { Practice } from './Practice.tsx'
 import './studio.css'
 import './review.css'
+import './skin.css'
 const invite = invitation(location.hash)
 if (invite) history.replaceState(null, '', '#live')
 

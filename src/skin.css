@@ -1,0 +1,193 @@
+/* Visual identity layer. Loaded last so it re-skins every screen from one place.
+   Ink navy for structure, saffron only for the live warning and primary action,
+   India green only for safe or online status. Chrome stays quiet; the road is the hero. */
+:root {
+  --ink: #0c1424;
+  --muted: #566176;
+  --line: #dde2ea;
+  --surface: #ffffff;
+  --lift: #f2f4f7;
+  --key: #1b2740;
+  --wash: #e8ecf2;
+  --signal: #ee6a1f;
+  --track: #ee6a1f;
+  --green: #138a36;
+  --mint: #e4f3e8;
+  --amber: #9a4210;
+  --warm: #fff3e8;
+  --amberLine: #f6d4b8;
+  --red: #b3261e;
+  --frame: 0 1px 2px #0c14240f, 0 8px 24px #0c142414;
+  --display: Manrope, Inter, Indic, sans-serif;
+}
+:root[data-theme="night"] {
+  --ink: #eef2f9;
+  --muted: #9aa8bf;
+  --surface: #111b2e;
+  --lift: #0a111e;
+  --line: #24324a;
+  --key: #ffa066;
+  --wash: #1b2a45;
+  --green: #5fd68a;
+  --mint: #12301f;
+  --amber: #ffbf8a;
+  --warm: #33261b;
+  --amberLine: #5c3d26;
+}
+
+/* Type: one confident display voice for headings and figures */
+h1,
+h2,
+h3,
+.brand,
+.journey,
+.gap,
+.speed b {
+  font-family: var(--display);
+}
+.brand {
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+.journey {
+  font-weight: 800;
+  letter-spacing: -0.045em;
+}
+
+/* Dock: frosted glass with line icons, replacing the gradient app tiles */
+.dock {
+  --glass: rgba(255, 255, 255, 0.78);
+  --edge: #ffffffcc;
+  --label: #14203a;
+  padding: 7px;
+  border-radius: 22px;
+  gap: 2px;
+  box-shadow:
+    inset 0 0 0 1px #ffffff55,
+    0 0 0 1px #0c14241a,
+    0 14px 40px #0c142430;
+  backdrop-filter: blur(30px) saturate(150%);
+}
+[data-theme="night"] .dock,
+body:has(.roadScene) .dock {
+  --glass: rgba(14, 22, 38, 0.52);
+  --label: #f4f7fc;
+  box-shadow:
+    inset 0 0 0 1px #ffffff26,
+    0 0 0 1px #0c142466,
+    0 14px 40px #0c142455;
+}
+.dock button {
+  width: 72px;
+  padding: 8px 0 7px;
+  border-radius: 15px;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--label) 72%, transparent);
+  transition:
+    background 0.18s,
+    color 0.18s;
+}
+.dock button:hover {
+  color: var(--label);
+  background: color-mix(in srgb, var(--label) 8%, transparent);
+}
+.dock button[aria-current] {
+  color: var(--label);
+  background: color-mix(in srgb, var(--label) 14%, transparent);
+}
+.dock [aria-current] span:last-child::before {
+  display: none;
+}
+.dock button:last-child::before {
+  opacity: 0.18;
+}
+.dock .tile,
+.dock .tile[data-tile] {
+  width: 26px;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+}
+.dock .tile::before {
+  display: none;
+}
+.dock .tile svg {
+  width: 100%;
+  height: 100%;
+  filter: none;
+  stroke-width: 1.8;
+}
+@media (hover: hover) and (min-width: 881px) and (prefers-reduced-motion: no-preference) {
+  .dock button .tile {
+    transform: none;
+  }
+}
+@media (max-width: 880px) {
+  .dock {
+    border-radius: 20px;
+    padding: 5px;
+  }
+  .dock button {
+    width: auto;
+    padding: 7px 0 6px;
+  }
+  .dock .tile,
+  .dock .tile[data-tile] {
+    width: 24px;
+  }
+}
+
+/* The road: a cool, graded scene instead of a warm cartoon wash */
+.roadScene {
+  background: #aab6c6;
+}
+.roadScene canvas.street {
+  filter: saturate(0.74) contrast(1.07) brightness(0.97) hue-rotate(-4deg);
+}
+:root .roadScene::after {
+  background:
+    linear-gradient(180deg, #0c142455, transparent 22%, transparent 62%, #0c1424b0),
+    radial-gradient(ellipse at 50% 45%, transparent 52%, #0c142440);
+}
+
+/* Panels: hairline-bordered glass with one tight radius, no coloured fills */
+.replay:has(.roadScene) .side {
+  border-radius: 20px;
+  border: 1px solid #ffffff2b;
+  background: rgba(10, 17, 30, 0.66);
+  backdrop-filter: blur(30px) saturate(140%);
+  box-shadow:
+    0 24px 60px #0a111e55,
+    inset 0 1px 0 #ffffff1f;
+}
+.roadScene .mapSwitch,
+.roadScene .mapTools button,
+.roadScene .routeInset {
+  border: 1px solid #ffffff3d;
+  box-shadow: 0 6px 20px #0c142433;
+}
+.player {
+  border: 1px solid #ffffff22;
+  box-shadow: 0 10px 30px #0c14243d;
+}
+.sim {
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.btn {
+  border-radius: 12px;
+  font-weight: 650;
+}
+
+/* Phones: content scrolls under the dock, so it needs a firmer surface to keep labels legible */
+@media (max-width: 880px) {
+  body:has(.roadScene) .dock,
+  [data-theme="night"] .dock {
+    --glass: rgba(12, 20, 36, 0.92);
+  }
+  .dock {
+    --glass: rgba(255, 255, 255, 0.92);
+  }
+}
