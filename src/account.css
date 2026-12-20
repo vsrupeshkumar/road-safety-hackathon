@@ -287,7 +287,6 @@
   border-radius: 999px;
   background: none;
   color: var(--muted);
-  white-space: nowrap;
   font:
     600 13px Inter,
     sans-serif;
@@ -902,4 +901,36 @@
   .bar .tools .weather svg {
     display: none;
   }
+}
+
+@media (min-width: 421px) {
+  .extraShell .seg button {
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 420px) {
+  .extraShell .seg {
+    max-width: 100%;
+  }
+
+  .extraShell .seg button {
+    white-space: normal;
+    min-width: 0;
+  }
+}
+
+.extraShell .procedureCard,
+.extraShell .procedureCard .steps,
+.extraShell .procedureCard .steps > li {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.extraShell .procedureCard {
+  overflow-wrap: anywhere;
+}
+
+.extraShell .steps .from em {
+  display: inline;
+  white-space: normal;
 }
