@@ -56,3 +56,12 @@ See [Known-Cons.md](Known-Cons.md) for the full list.
 Nothing here makes RoadRelay a likely winner on its own. BumpAhead has the one thing judges can't argue with, real rides. RoadNexus has the most complete officer workflow. PagPahiya covers pedestrians and the broadest agency process. RoadRelay's honest position is offline relay plus a low-cost, video-free repair loop, and its biggest risk is that all of it is still simulation.
 
 The most valuable next steps, in order: ride a real stretch with the bump detector and report the results whatever they are; wire real riders' clean passes into the repair proof; add a shared case server so a second phone can play the officer; then add pedestrian features.
+
+## Engineering responses added on 20 Dec 2026
+
+| Competitor strength | What changed in RoadRelay | Evidence | Still missing |
+| --- | --- | --- | --- |
+| BumpAhead: real rides with precision and recall | A bump keeps the time and place it was felt; an offline Random Forest / XGBoost pipeline with grouped splits is ready for labelled rides; the shipped detector is compared with wavelet and MAD detectors | `tests/motion.test.mjs`, `docs/results/research.json`, `research/ml` | Any real ride. Synthetic results say nothing about real potholes. |
+| RoadNexus: complete officer workflow, but offline submission excluded | Measured what offline forwarding buys: +1.79 points of warnings before the braking point over ordinary delivery, with locked seeds and declared rules | `docs/results/effectiveness.json`, Relay lab (`#lab`) | A shared case server and officer login (N5). |
+| PagPahiya: pedestrians and measured repair proof | A blind-crossing scenario is in the replay set and direction-aware warnings cut wrong alerts by 7.3 points against plain proximity | Relay lab preset 13, `docs/results/effectiveness.json` | Pedestrian-side features (N9). |
+| All three: a cleaner story of how a report becomes trusted | Stop-confirmed reporting, exact 15-minute vote lifetime tests, one vote per observation however many paths it takes | `tests/contract.test.mjs` | Defence against one person with several profiles (T1). |

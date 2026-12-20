@@ -8,7 +8,7 @@ RoadRelay is a web app that turns one rider's pothole report into a warning for 
 
 > **Read this first.** The ride monitor, hazard desk and event log run on a **simulation**: fictional telemetry, hazards, response units and hospital capacity. **Live GPS** is the only part that reads real phone location. No emergency service is connected. The pilot corridor is 6.5 km of NH 16 in Bhubaneswar, Odisha. Never operate the app while riding. In an emergency in India, call [112](https://112.gov.in/).
 
-[16-second film](docs/RoadRelay-Film.mp4) · [Captioned demo](docs/RoadRelay-Demo.mp4) · [One-page idea](docs/RoadRelay-Idea.pdf) · [8-slide pitch](docs/RoadRelay-Pitch.pptx) · [Relay lab results](docs/results/effectiveness.json) · [Effectiveness protocol](docs/Effectiveness-Protocol.md) · [All known problems](docs/Known-Cons.md) · [Data sources](docs/Data-Sources.md) · [Deployment](docs/Deployment.md) · [Validation](docs/Validation.md)
+[16-second film](docs/RoadRelay-Film.mp4) · [Captioned demo](docs/RoadRelay-Demo.mp4) · [One-page idea](docs/RoadRelay-Idea.pdf) · [8-slide pitch](docs/RoadRelay-Pitch.pptx) · [Relay lab results](docs/results/effectiveness.json) · [Effectiveness protocol](docs/Effectiveness-Protocol.md) · [Pilot plan](docs/Pilot.md) · [All known problems](docs/Known-Cons.md) · [Data sources](docs/Data-Sources.md) · [Deployment](docs/Deployment.md) · [Validation](docs/Validation.md)
 
 ## Contents
 
