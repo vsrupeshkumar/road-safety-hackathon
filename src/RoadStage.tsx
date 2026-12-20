@@ -1,10 +1,10 @@
-import { hazardDistance } from './route.ts'
+import { Box, Camera, CloudRain, Hospital, Route, Sun, Timer, TriangleAlert } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { Timer, Box, Camera, Hospital, Route, TriangleAlert, Sun, CloudRain } from 'lucide-react'
-import { RouteInset } from './RouteInset.tsx'
-import { MapView } from './Map.tsx'
 import { brakingAt, type Hazard, type Ride } from './engine.ts'
-import type { Frame, createScene } from './scene/render.ts'
+import { MapView } from './Map.tsx'
+import { RouteInset } from './RouteInset.tsx'
+import { hazardDistance } from './route.ts'
+import type { createScene, Frame } from './scene/render.ts'
 
 function Street({
   ride,
@@ -129,7 +129,10 @@ export function RoadStage({
   spots: Hazard[]
   select: (h: Hazard) => void
 }) {
-  const [mode, setMode] = useState<'ride' | 'route' | 'hospitals' | 'fallback'>('ride')
+  const [mode, setMode] = useState<'ride' | 'route' | 'hospitals' | 'fallback'>(
+    // The flat map is the default. The 3D scene is opt-in: the tab, or ?view=3d.
+    new URLSearchParams(location.search).get('view') === '3d' ? 'ride' : 'route',
+  )
   const [camera, change] = useState(0)
   const fail = useRef(() => setMode('fallback'))
   const next = spots.find((h) => h.confirmed && h.m > Math.round(ride.m))

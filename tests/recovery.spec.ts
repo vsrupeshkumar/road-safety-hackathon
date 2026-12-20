@@ -17,7 +17,7 @@ async function load(page: Page, state: unknown) {
     },
     { key, state },
   )
-  await page.goto('/')
+  await page.goto('/#ride')
 }
 const saved = (page: Page): Promise<Ride> =>
   page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? 'null'), key)
@@ -78,7 +78,7 @@ test('permanent rejection and wrong receipt cannot block newer handoffs or lose 
 test('a tyre hold opens inspection and repeated speed comparisons preserve the ride', async ({
   page,
 }) => {
-  await page.goto('/')
+  await page.goto('/#ride')
   const button = (name: string | RegExp) => page.getByRole('button', { name })
   await button('Trip forecast').click()
   await button('Simulate a slow leak').click()

@@ -1,6 +1,6 @@
-import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { brakeFrame, reactionSeconds, stopping } from '../src/engine.ts'
+import { test } from 'node:test'
+import { advise, brakeFrame, reactionSeconds, safeSpeed, stopping } from '../src/engine.ts'
 
 test('every replay speed ends at the forecast distance with no reverse motion', () => {
   for (const wet of [false, true]) {
@@ -46,4 +46,20 @@ test('the dashboard and braking margin use the same gap between metre marks', as
   assert.equal(margin, 420)
   assert.equal(brakingAt(48, true, gap).reserve, margin)
   assert.equal(hazardDistance(0.7), '<1 m')
+})
+
+test('advice slows the rider only as far as needed and never recommends an unsafe speed', () => {
+  for (const wet of [false, true]) {
+    for (let gap = 0; gap <= 400; gap += 7) {
+      const to = safeSpeed(wet, gap)
+      assert.ok(stopping(to, wet) <= Math.floor(gap) || to === 0)
+      if (to < 120) assert.ok(stopping(to + 1, wet) > Math.floor(gap))
+    }
+  }
+  assert.deepEqual(advise(48, true, null), { kind: 'clear' })
+  assert.equal(advise(0, false, 80).kind, 'stopped')
+  assert.equal(advise(48, false, 200).kind, 'continue')
+  const slow = advise(48, true, 40)
+  assert.equal(slow.kind, 'slow')
+  assert.ok(slow.to < 48 && slow.shortfall > 0)
 })

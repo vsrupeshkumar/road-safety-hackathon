@@ -11,7 +11,7 @@ test('offline helmet and practice work with Space, preserving route, speed and s
   })
   await page.setViewportSize({ width: 1024, height: 720 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/')
+  await page.goto('/?view=3d#ride')
   await expect(button(page, 'Offline ready')).toBeVisible()
   await context.setOffline(true)
   await page.reload()
@@ -49,7 +49,7 @@ test('practice at phone widths handles early and missed taps and a lost graphics
 }) => {
   await page.setViewportSize({ width: 320, height: 640 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/')
+  await page.goto('/?view=3d#ride')
   await button(page, 'Brake practice').click()
   await expect(button(page, 'Start practice')).toBeEnabled()
   const drill = page.getByRole('dialog')

@@ -1,56 +1,60 @@
-import { useState, useEffect, type ReactNode } from 'react'
-import { createRoot } from 'react-dom/client'
 import {
-  Search,
-  Sun,
-  Moon,
-  SkipForward,
-  Wifi,
-  WifiOff,
+  Activity,
+  AlertOctagon,
+  ArrowRight,
+  ArrowUpRight,
+  AudioLines,
+  ChartSpline,
+  ChevronDown,
+  ChevronRight,
+  Clock3,
+  CloudCheck,
+  Disc3,
+  Download,
+  FileClock,
   HelpCircle,
   MapPin,
-  ChartSpline,
-  Zap,
-  ChevronDown,
+  Moon,
   Motorbike,
-  Activity,
-  TriangleAlert,
-  Timer,
-  ArrowRight,
-  ChevronRight,
-  Play,
   Pause,
-  RotateCcw,
-  Disc3,
-  ShieldCheck,
-  CloudCheck,
-  Download,
+  Play,
   Plus,
   Radio,
-  Clock3,
-  ArrowUpRight,
-  FileClock,
+  RotateCcw,
   Route,
-  AudioLines,
-  AlertOctagon,
+  Search,
+  ShieldCheck,
+  SkipForward,
+  Sun,
+  Timer,
+  TriangleAlert,
+  Wifi,
+  WifiOff,
+  Zap,
 } from 'lucide-react'
-import { approachPoint, brakingAt, hazards, forecast, pack, mergePack, type Log } from './engine.ts'
+import { type ReactNode, useEffect, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import { approachPoint, brakingAt, forecast, hazards, type Log, mergePack, pack } from './engine.ts'
 import { HazardDesk } from './HazardDesk.tsx'
-import { RoadStage } from './RoadStage.tsx'
-import { useRide } from './useRide.ts'
-import { km, hazardDistance, range, sector, lengthM } from './route.ts'
-import { CheckIn, Modal, HazardInfo, Forecast, ReportForm, Receipt, time } from './Panels.tsx'
 import { Live, Weather } from './Live.tsx'
+import { CheckIn, Forecast, HazardInfo, Modal, Receipt, ReportForm, time } from './Panels.tsx'
+import { type Language, riderText, usePreference } from './preferences.ts'
+import { RoadStage } from './RoadStage.tsx'
 import { invitation, useRelay, useWeather } from './relay.ts'
-import { usePreference, riderText, type Language } from './preferences.ts'
+import { hazardDistance, km, lengthM, range, sector } from './route.ts'
+import { useRide } from './useRide.ts'
 import './style.css'
 import { Instrument } from './Instrument.tsx'
 import './map.css'
 import { Dock, pages } from './Dock.tsx'
-import { RideStory } from './RideStory.tsx'
 import { Practice } from './Practice.tsx'
+import { RideStory } from './RideStory.tsx'
 import './studio.css'
 import './review.css'
+import './skin.css'
+import './overview.css'
+import { Overview } from './Overview.tsx'
+
 const invite = invitation(location.hash)
 if (invite) history.replaceState(null, '', '#live')
 
@@ -98,7 +102,10 @@ function App() {
     now,
   } = useRide()
   const [pendingInvite, setPendingInvite] = useState(invite)
-  const [page, go] = useState(location.hash === '#live' ? 3 : 0)
+  const hashPage = () =>
+    ({ '#ride': 0, '#hazards': 1, '#events': 2, '#live': 3 })[location.hash as '#ride'] ?? -1
+  const [page, go] = useState(() => Math.max(0, hashPage()))
+  const [site, setSite] = useState(() => hashPage() < 0)
   const [theme, changeTheme] = usePreference('theme', ['day', 'night'] as const)
   const dark = theme === 'night'
   const [lang, setLang] = usePreference<Language>('language', ['en', 'hi', 'or'])
@@ -111,6 +118,15 @@ function App() {
       .querySelector('meta[name="theme-color"]')
       ?.setAttribute('content', dark ? '#0f1725' : '#ffffff')
   }, [theme, dark])
+  useEffect(() => {
+    const sync = () => {
+      const n = hashPage()
+      setSite(n < 0)
+      if (n >= 0) go(n)
+    }
+    addEventListener('hashchange', sync)
+    return () => removeEventListener('hashchange', sync)
+  }, [])
   const [timeline, upcoming] = useState(false)
   const [panel, set] = useState('')
   const [filter, filterBy] = useState('All')
@@ -137,8 +153,13 @@ function App() {
   }
   const goto = (n: number) => {
     if (n === 3 && r.playing) send({ type: 'play' })
-    history.replaceState(null, '', location.pathname + (n === 3 ? '#live' : ''))
+    history.replaceState(
+      null,
+      '',
+      `${location.pathname}${location.search}#${['ride', 'hazards', 'events', 'live'][n]}`,
+    )
     if (n === 0) upcoming(false)
+    setSite(false)
     go(n)
     show(false)
     window.scrollTo(0, 0)
@@ -219,6 +240,18 @@ function App() {
   }
   const warn = tyre?.risk && !stopped
   const urgent = forecastUrgent && !stopped && !warn
+  if (site)
+    return (
+      <Overview
+        r={r}
+        spots={spots}
+        now={now}
+        offline={offline}
+        dark={dark}
+        theme={() => changeTheme(dark ? 'day' : 'night')}
+        open={goto}
+      />
+    )
   return (
     <>
       <header>
@@ -227,7 +260,11 @@ function App() {
             type="button"
             className="brand"
             aria-label="RoadRelay home"
-            onClick={() => goto(0)}
+            onClick={() => {
+              history.replaceState(null, '', `${location.pathname}#overview`)
+              setSite(true)
+              window.scrollTo(0, 0)
+            }}
           >
             <img src="./mark.svg" alt="" />
             RoadRelay
@@ -762,6 +799,8 @@ function App() {
                 ? () => {
                     send({ type: 'seek', m: approachPoint(r, matched) })
                     close()
+                    // The flat map is the default view. This action asks for the 3D approach.
+                    history.replaceState(null, '', `${location.pathname}?view=3d${location.hash}`)
                     goto(0)
                   }
                 : undefined

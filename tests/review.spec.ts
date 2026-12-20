@@ -12,7 +12,7 @@ test('offline comparison shares the wet surface and holds the replay at the sele
     if (m.type() === 'error' && m.text().includes('Shader Error')) errors.push(m.text())
   })
   await page.setViewportSize({ width: 1280, height: 835 })
-  await page.goto('/')
+  await page.goto('/?view=3d#ride')
   await expect(button(page, 'Offline ready')).toBeVisible()
   await context.setOffline(true)
   await page.reload()
@@ -48,7 +48,7 @@ test('route overview, desk filters and map pin lead to the same offline replay',
   context,
 }) => {
   await page.setViewportSize({ width: 1366, height: 768 })
-  await page.goto('/')
+  await page.goto('/?view=3d#ride')
   await expect(button(page, 'Offline ready')).toBeVisible()
   await context.setOffline(true)
   await button(page, 'Open route map near Nayapalli').click()

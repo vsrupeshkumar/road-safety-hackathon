@@ -7,7 +7,7 @@ test('3D replay moves offline, changes perspective and keeps distance across map
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/')
+  await page.goto('/?view=3d#ride')
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   await expect(button('Offline ready')).toBeVisible()
   await context.setOffline(true)
@@ -46,7 +46,7 @@ test('3D replay moves offline, changes perspective and keeps distance across map
 test('a lost WebGL context falls back to the working route with controls intact', async ({
   page,
 }) => {
-  await page.goto('/')
+  await page.goto('/?view=3d#ride')
   await expect(page.locator('.loadingStreet')).toHaveCount(0)
   await page.locator('.street').dispatchEvent('webglcontextlost')
   await expect(page.getByRole('status')).toContainText('3D unavailable')
@@ -56,7 +56,7 @@ test('a lost WebGL context falls back to the working route with controls intact'
 })
 
 test('short phone layouts keep both ride actions clear of bottom navigation', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/?view=3d#ride')
   for (const [width, height] of [
     [320, 640],
     [375, 667],
@@ -79,7 +79,7 @@ test('offline film can seek and exit without changing distance and respects redu
   context,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/')
+  await page.goto('/?view=3d#ride')
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   await expect(button('Offline ready')).toBeVisible()
   await context.setOffline(true)
@@ -106,7 +106,7 @@ test('offline film can seek and exit without changing distance and respects redu
 test('the dock clears playback and offline controls on small and large desktops', async ({
   page,
 }) => {
-  await page.goto('/')
+  await page.goto('/?view=3d#ride')
   await expect(page.getByRole('button', { name: 'Offline ready' })).toBeVisible()
   for (const width of [881, 900, 1000, 1001, 1024, 1221, 1366, 1440]) {
     await page.setViewportSize({ width, height: 720 })

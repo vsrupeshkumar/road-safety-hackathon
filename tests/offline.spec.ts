@@ -104,7 +104,7 @@ test('repairs an evicted map, rejects a mixed update and keeps open tabs and pen
     const address = server.address()
     if (!address || typeof address === 'string') throw Error('Local server unavailable')
     const origin = `http://127.0.0.1:${address.port}/`
-    await page.goto(origin)
+    await page.goto(`${origin}#ride`)
     await page.evaluate(async () => {
       await caches.open('roadrelay-unrelated')
       localStorage.setItem('pending', 'unsent')
@@ -146,7 +146,7 @@ test('repairs an evicted map, rejects a mixed update and keeps open tabs and pen
     await page.close()
     await other.close()
     const fresh = await context.newPage()
-    await fresh.goto(origin)
+    await fresh.goto(`${origin}#ride`)
     await expect(fresh.locator('p')).toHaveText('C')
     expect(await fresh.evaluate(() => localStorage.getItem('pending'))).toBe('unsent')
     const keys = await fresh.evaluate(() => caches.keys())
