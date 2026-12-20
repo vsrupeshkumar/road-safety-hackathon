@@ -5,3 +5,4 @@ playwright-report/
 .data/
 *.log
 .DS_Store
+data/raw/

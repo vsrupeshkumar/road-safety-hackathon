@@ -1,21 +1,46 @@
-import { Bell, CircleUser, Gauge, GitCompare, Moon, ShieldCheck, Siren, Sun } from 'lucide-react'
+import { Suspense, lazy } from 'react'
+import {
+  Bell,
+  CircleUser,
+  Gauge,
+  GitCompare,
+  MessagesSquare,
+  Moon,
+  ShieldCheck,
+  Siren,
+  Sun,
+} from 'lucide-react'
 import { Account } from './Account.tsx'
 import type { Hazard } from './engine.ts'
 import { Notices } from './Notices.tsx'
 import { Plan } from './Plan.tsx'
 import { PreRide } from './PreRide.tsx'
 import { Procedure } from './Procedure.tsx'
+import { Rooms } from './Rooms.tsx'
 
-export type ExtraPage = 'account' | 'procedure' | 'preride' | 'notices' | 'plan'
+const Evidence = lazy(() => import('./Evidence.tsx').then((m) => ({ default: m.Evidence })))
+const Sources = lazy(() => import('./Sources.tsx').then((m) => ({ default: m.Sources })))
+
+export type ExtraPage =
+  'account' | 'procedure' | 'preride' | 'notices' | 'plan' | 'rooms' | 'evidence' | 'sources'
 const tabs: [ExtraPage, string, string][] = [
   ['plan', 'What if', 'Plan'],
+  ['rooms', 'Rooms', 'Rooms'],
   ['preride', 'Before you ride', 'Check'],
   ['notices', 'Notices', 'Alerts'],
   ['procedure', 'Emergency', 'Emergency'],
+  ['evidence', 'Evidence', 'Evidence'],
+  ['sources', 'Data sources', 'Sources'],
   ['account', 'Account', 'You'],
 ]
 export const extraPages = tabs.map(([id]) => id)
-const icons = { plan: GitCompare, preride: ShieldCheck, notices: Bell, account: CircleUser }
+const icons = {
+  plan: GitCompare,
+  rooms: MessagesSquare,
+  preride: ShieldCheck,
+  notices: Bell,
+  account: CircleUser,
+}
 
 // The pages that sit beside the ride: planning before, help during a crash, and the account
 // after. On a phone they get a tab bar at the bottom and a quiet bar at the top; on a wide
@@ -80,9 +105,20 @@ export function Extra({
           <PreRide />
         ) : page === 'plan' ? (
           <Plan spots={spots} now={now} />
+        ) : page === 'rooms' ? (
+          <Rooms spots={spots} />
+        ) : page === 'evidence' || page === 'sources' ? (
+          <Suspense fallback={<p className="hint">Loading…</p>}>
+            {page === 'evidence' ? <Evidence /> : <Sources />}
+          </Suspense>
         ) : (
           <Notices />
         )}
+        {page === 'plan' || page === 'account' || page === 'rooms' ? (
+          <a className="evLink" href="#evidence">
+            <ShieldCheck /> Official road safety numbers for Tamil Nadu and Chennai
+          </a>
+        ) : null}
       </main>
       <nav className="tabBar" aria-label="Tabs">
         <button type="button" onClick={back}>
@@ -90,7 +126,7 @@ export function Extra({
           <span>Ride</span>
         </button>
         {tabs
-          .filter(([id]) => id !== 'procedure')
+          .filter(([id]) => !['procedure', 'evidence', 'sources'].includes(id))
           .map(([id, , short]) => {
             const Icon = icons[id as keyof typeof icons]
             return (

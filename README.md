@@ -31,6 +31,14 @@ On a phone the same screens reflow to a single column:
 <img src="docs/screens/feature-copilot-mobile.png" alt="Event log co-pilot cards on a 390 px phone" width="260">
 </p>
 
+## Official data (new)
+
+RoadRelay now ships real government statistics. The **Evidence** page (`#evidence`) shows Tamil Nadu 2020-2024, states compared, Chennai and other big cities, and accidents by time of day, all from the Ministry of Road Transport and Highways report *Road Accidents in India 2024*. The **Data sources** page (`#sources`) shows the licence position, SHA-256, record counts and six reconciliation checks against the published totals. A reproducible pipeline (`npm run data:all`) downloads, validates and rebuilds the snapshot, and keeps the last good one if anything fails.
+
+What it does not do: there are no official coordinates, so there is no black-spot map and no government-based route score. 63 data.gov.in files were found but their server refused automated downloads, and we did not bypass that. See [docs/Data-Sources.md](docs/Data-Sources.md) and the D1-D6 limits in [docs/Known-Cons.md](docs/Known-Cons.md).
+
+![Evidence](docs/screens/v8-evidence-iphone.png)
+
 ## New: voice calls, trip score and evidence pack
 
 I looked at what YC-backed companies solve for drivers in the US and kept the parts that fit Indian two-wheeler riding. Only the public company descriptions on ycombinator.com were read. Nothing was copied.
@@ -133,6 +141,13 @@ On a phone the pages beside the ride get a bottom tab bar (Ride, Plan, Check, Al
 ![Dark mode](docs/screens/v6-plan-dark-iphone.png)
 ![Before you ride](docs/screens/v6-check-iphone.png)
 ![Emergency](docs/screens/v6-emergency-iphone.png)
+
+## Rooms
+
+**Riders' room**: a shared chat for a ride group, joined from an invite link. **Case room**: one hazard, with a rider, a civic officer and a repair crew in the same thread. Roles are labelled as self-declared because nothing checks them. Rooms live on the RoadRelay server, are not encrypted, and last seven days after the last message.
+
+![Riders' room](docs/screens/v7-rooms-riders-iphone.png)
+![Case room](docs/screens/v7-rooms-case-iphone.png)
 
 ## Before you ride, road notices and sharing
 

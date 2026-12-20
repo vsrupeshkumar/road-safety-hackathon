@@ -114,7 +114,7 @@ function App() {
     ({ '#ride': 0, '#hazards': 1, '#events': 2, '#live': 3 })[location.hash as '#ride'] ?? -1
   const [page, go] = useState(() => Math.max(0, hashPage()))
   const extraOf = (): '' | ExtraPage => {
-    const id = location.hash.slice(1)
+    const id = location.hash.slice(1).split('=')[0]
     return (extraPages as string[]).includes(id) ? (id as ExtraPage) : ''
   }
   const [extra, setExtra] = useState<'' | ExtraPage>(extraOf)
