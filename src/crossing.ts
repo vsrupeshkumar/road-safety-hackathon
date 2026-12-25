@@ -11,7 +11,7 @@ import type { Kind } from './engine.ts'
 import { lengthM } from './route.ts'
 
 export const siteSchema = 'roadrelay.site/1' as const
-export const policyVersion = 'crossing-policy/1'
+export const policyVersion = 'crossing-policy/2'
 export const corridorId = 'nh16-bhubaneswar'
 /** Changes whenever the mapped centreline or its zero point changes. */
 export const geometryVersion = `nh16-centreline/1:${lengthM}`
@@ -178,9 +178,13 @@ export type CrossingState = Readonly<{
   episodes: readonly Episode[]
   /** The same for confirmed groups. */
   groups: readonly Episode[]
+  /** The travel direction the reviews rely on, and one that may replace it. */
+  heading: Heading
 }>
+export type Heading = Readonly<{ dir: Direction; candidate: Direction; fixes: number }>
 export const initialState = (highWaterMs = 0): CrossingState => ({
   track: [], highWaterMs, lastFix: null, episodes: [], groups: [],
+  heading: { dir: 0, candidate: 0, fixes: 0 },
 })
 
 export const crossingSettings = {
@@ -201,7 +205,33 @@ export const crossingSettings = {
   /** Clock jitter below this is not a rollback. */
   rollbackToleranceMs: 1000,
   segmentHalfM: 25,
+  /** A new travel direction counts for a review only after this many fixes in a row agree.
+   * One noisy estimate must not turn a record for the other side into an alert. */
+  steadyFixes: 3,
+  /** A fix stamped further ahead of the phone's clock than this is ignored. */
+  futureFixMs: 3000,
 } as const
+
+/** One direction estimate per fix. The known direction stays until another one has been seen
+ * steadyFixes times in a row. An estimate of 0 supports no direction and restarts the count. */
+function steady(h: Heading, seen: Direction): Heading {
+  if (!seen || seen === h.dir) return { dir: h.dir, candidate: 0, fixes: 0 }
+  const fixes = seen === h.candidate ? h.fixes + 1 : 1
+  return fixes >= crossingSettings.steadyFixes ? { dir: seen, candidate: 0, fixes: 0 } : { dir: h.dir, candidate: seen, fixes }
+}
+
+/** The newest revision of each site. A caller may pass two versions of one record, and an
+ * old one must not speak for a withdrawn one. At equal revisions the withdrawal counts. */
+function newest(sites: readonly SiteReview[]) {
+  const best = new Map<unknown, SiteReview>()
+  for (const s of sites) {
+    const held = best.get(s?.siteId)
+    // Validated only here, when an id appears twice. A damaged copy never hides a good one.
+    if (!held || !isReview(held) || (isReview(s) && (s.revision > held.revision || (s.revision === held.revision && s.state === 'withdrawn'))))
+      best.set(s?.siteId, s)
+  }
+  return best.size === sites.length ? sites : [...best.values()]
+}
 
 export const siteText = 'Blind crossing ahead. View may be blocked.'
 export const siteSource = 'Offline site review · simulation'
@@ -223,7 +253,9 @@ const rank: Record<string, number> = {
   passed: 9, 'beyond-horizon': 10,
 }
 
-function considerSite(site: SiteReview, m: number, accuracy: number, dir: Direction, nowMs: number, highWaterMs: number): Candidate {
+/** sinceFixM is how far the rider may have gone since the last fix. During a gap it can only
+ * take "ahead" away. It never claims that the site has been passed. */
+function considerSite(site: SiteReview, m: number, accuracy: number, dir: Direction, sinceFixM: number, nowMs: number, highWaterMs: number): Candidate {
   const now = reviewStatus(site, nowMs)
   // Any clock step back, however small, must not revive a review that was seen to expire.
   const status = now === 'valid' && highWaterMs >= site.expiresAtMs ? 'expired' : now
@@ -241,11 +273,12 @@ function considerSite(site: SiteReview, m: number, accuracy: number, dir: Direct
   // accuracy widens it. Adding a 25 m half-segment here would count the extent twice.
   const { near, far } = interval(site, m, dir)
   if (far < -accuracy) return out({ state: 'suppressed', reason: 'passed', siteId }, span)
-  if (near <= accuracy) return out({ state: 'nearby', reason: 'site-close', siteId, gapM: Math.max(0, near) }, span)
-  return out({ state: 'ahead', reason: 'site-ahead', siteId, gapM: near, expiresAtMs: site.expiresAtMs }, near)
+  const left = near - sinceFixM
+  if (left <= accuracy) return out({ state: 'nearby', reason: 'site-close', siteId, gapM: Math.max(0, left) }, span)
+  return out({ state: 'ahead', reason: 'site-ahead', siteId, gapM: left, expiresAtMs: site.expiresAtMs }, near)
 }
 
-function decideSite(input: CrossingInput, state: CrossingState, track: Reading[], rolledBack: boolean) {
+function decideSite(input: CrossingInput, state: CrossingState, track: Reading[], rolledBack: boolean, dir: Direction) {
   const end = track.at(-1)
   const none = (reason: Extract<SiteDecision, { state: 'suppressed' }>['reason']) =>
     ({ best: { state: 'suppressed', reason } as SiteDecision, all: [] as Candidate[] })
@@ -258,9 +291,11 @@ function decideSite(input: CrossingInput, state: CrossingState, track: Reading[]
   if (!input.fix && !fresh(seen, input.nowMs)) return none('gps-stale')
   if (!(seen.accuracy >= 0 && seen.accuracy <= crossingSettings.maxAccuracyM)) return none('gps-coarse')
   if (!fresh(end, input.nowMs)) return none('gps-stale')
-  const { dir, m } = estimate(track, input.nowMs)
+  const { m } = estimate(track, input.nowMs)
+  const { accuracy, speed, t } = end as Reading
+  const sinceFixM = (Math.max(0, speed ?? 0) * Math.max(0, input.nowMs - t)) / 1000
   const all = input.sites
-    .map((s) => considerSite(s, m, (end as Reading).accuracy, dir, input.nowMs, state.highWaterMs))
+    .map((s) => considerSite(s, m, accuracy, dir, sinceFixM, input.nowMs, state.highWaterMs))
     .sort((a, b) => a.rank - b.rank || a.gap - b.gap || (a.siteId < b.siteId ? -1 : 1))
   return { best: all[0].decision, all }
 }
@@ -295,11 +330,14 @@ function sameCrossing(c: CommunityDecision, s: SiteDecision, all: Candidate[], s
 }
 
 /** Brings the approaches up to date and says whether a new one begins with ahead.
- * over tells if an approach has ended, or undefined when the phone cannot tell now. */
+ * over tells if an approach has ended, or undefined when the phone cannot tell now. An
+ * approach that ended starts again only when the phone is sure of its direction. */
 function follow(
   previous: readonly Episode[], over: (e: Episode) => boolean | undefined,
-  ahead: Pick<Episode, 'id' | 'm' | 'crossing'> | null, nowMs: number,
+  ahead: Pick<Episode, 'id' | 'm' | 'crossing'> | null, nowMs: number, sure = true,
 ): { episodes: Episode[]; begins: boolean } {
+  // A broken clock says nothing about time, so it must not end or forget an approach.
+  if (!Number.isFinite(nowMs)) return { episodes: [...previous], begins: false }
   const episodes = previous
     .filter((e) => nowMs - e.seenAtMs < crossingSettings.forgetMs)
     .map((e) => {
@@ -311,20 +349,27 @@ function follow(
   const known = episodes.find((e) => e.id === ahead.id)
   const others = episodes.filter((e) => e !== known)
   // Ahead again soon after an end is noise at the horizon or a quick turn. It stays silent.
+  if (known?.endedAtMs != null && !sure) return { episodes, begins: false }
   if (known && (known.endedAtMs === null || nowMs - known.endedAtMs < crossingSettings.rearmMs))
     return { episodes: [...others, { ...known, endedAtMs: null }], begins: false }
   return { episodes: [...others, { ...ahead, startedAtMs: nowMs, seenAtMs: nowMs, endedAtMs: null }], begins: true }
 }
 
-export function decideCrossing(input: CrossingInput, previous: CrossingState): { decision: CrossingDecision; next: CrossingState } {
+export function decideCrossing(given: CrossingInput, previous: CrossingState): { decision: CrossingDecision; next: CrossingState } {
+  // One fix stamped in the future would block every later one, so it is left out.
+  const early = !!given.fix && given.fix.t - given.nowMs > crossingSettings.futureFixMs
+  const input: CrossingInput = { ...given, sites: newest(given.sites), fix: early ? null : given.fix }
   // A clock that is not a number cannot support a review either.
   const rolledBack = !(input.nowMs >= previous.highWaterMs - crossingSettings.rollbackToleranceMs)
   // Copied, so a caller that reuses one fix object cannot change the history.
   const fix = input.fix && { ...input.fix }
   const track = fix ? record([...previous.track], fix) : [...previous.track]
   const community = decideCommunity(input, track)
-  const { best: site, all } = decideSite(input, previous, track, rolledBack)
   const { dir: direction, m } = estimate(track, input.nowMs)
+  const heading = fix ? steady(previous.heading, direction) : previous.heading
+  // Reviews and the end of an approach need a direction that was seen several times.
+  const sure = direction === heading.dir ? direction : 0
+  const { best: site, all } = decideSite(input, previous, track, rolledBack, sure)
 
   const advisories: Advisory[] = []
   const merged = sameCrossing(community, site, all, input.sites)
@@ -359,8 +404,8 @@ export function decideCrossing(input: CrossingInput, previous: CrossingState): {
   const forGroup = follow(previous.groups, (e) => {
     if (!end || !fresh(end, input.nowMs)) return undefined
     const gap = (e.m as number) - m
-    return Math.abs(gap) > outside || (direction !== 0 && gap * direction < -(crossingSettings.segmentHalfM + end.accuracy))
-  }, community.state === 'ahead' ? { id: community.key, m: community.m, crossing: community.kind === 'Blind crossing' } : null, input.nowMs)
+    return Math.abs(gap) > outside || (sure !== 0 && gap * sure < -(crossingSettings.segmentHalfM + end.accuracy))
+  }, community.state === 'ahead' ? { id: community.key, m: community.m, crossing: community.kind === 'Blind crossing' } : null, input.nowMs, sure !== 0)
   // Both sources say the same words about a crossing. Whichever came first has said them,
   // even if it is only nearby by now. One group alert can stand for one reviewed site.
   let groups = forGroup.episodes
@@ -400,6 +445,7 @@ export function decideCrossing(input: CrossingInput, previous: CrossingState): {
       lastFix: fix ?? previous.lastFix,
       episodes: forSite.episodes,
       groups,
+      heading,
     },
   }
 }

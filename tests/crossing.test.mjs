@@ -129,7 +129,7 @@ test('coarse, malformed and far-future fixes are refused with a stable reason', 
   for (const accuracy of [NaN, -1, Infinity]) assert.equal(last([[0, 3700, { accuracy }]]).site.reason, 'gps-coarse')
   for (const m of [NaN, Infinity]) assert.equal(last([[0, m]]).site.state, 'suppressed')
   const fix = { t: T + 60000, m: 3700, accuracy: 8, speed: 10 }
-  assert.equal(decideCrossing({ nowMs: T, fix, road: 'matched', corridorId, community: [], sites: [site] }, initialState()).decision.site.reason, 'gps-stale')
+  assert.equal(decideCrossing({ nowMs: T, fix, road: 'matched', corridorId, community: [], sites: [site] }, initialState()).decision.site.reason, 'gps-missing')
   // A coarse fix from a minute ago is no longer the reason. There is simply no position.
   assert.equal(last([[0, 3700, { accuracy: 60 }], [60, null]]).site.reason, 'gps-stale')
   assert.equal(last([[0, 3700, { accuracy: 60 }], [1, null]]).site.reason, 'gps-coarse')
@@ -403,6 +403,61 @@ test('property: one crossing gives one alert in noisy rides, whatever arrives fi
     assert.ok(n <= 1, `seed ${seed}: ${n} alerts`)
     if (siteAt === 0) assert.equal(n, 1, `seed ${seed}`)
   }
+})
+
+// ---------------------------------------------------------------- found by the second independent review
+/** Straight rides with receiver noise that is new every second. */
+function noisyRides(n, kph, o) {
+  const r = rng(77)
+  const bell = () => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r())
+  return Array.from({ length: n }, () => {
+    const v = (kph[0] + (kph[1] - kph[0]) * r()) / 3.6
+    const accuracy = Math.round(6 + 19 * r())
+    return drive(Array.from({ length: Math.ceil(1200 / v) }, (_, s) => [s, 3300 + v * s + (bell() * accuracy) / 2, { speed: v }]), { ...o, accuracy })
+  })
+}
+test('a record for the other direction almost never alerts, also in slow traffic', () => {
+  // Policy 1 alerted wrongly in 11% of rides at 25 to 50 km/h and in 59% at 10 to 25 km/h.
+  const other = { sites: [{ ...site, direction: -1 }] }
+  const wrong = (rides) => rides.filter((f) => alerts(f).length).length / rides.length
+  assert.ok(wrong(noisyRides(400, [25, 50], other)) <= 0.005)
+  assert.ok(wrong(noisyRides(400, [10, 25], other)) <= 0.02)
+  // The right direction still gets its alert, once, in every ride.
+  for (const kph of [[25, 50], [10, 25]]) assert.ok(noisyRides(200, kph, {}).every((f) => alerts(f).length === 1))
+})
+
+test('a group that was passed is not announced again after one misread direction', () => {
+  const repeats = noisyRides(400, [12, 18], { sites: [], community: [group()] }).filter((f) => alerts(f).length > 1).length
+  assert.equal(repeats, 0)
+})
+
+test('during a GPS gap ahead ends before the rider can have reached the crossing', () => {
+  // 20 m/s, last fix 70 m before the interval, then nothing.
+  const frames = drive([...settle(3830, 20), [10, null], [11, null], [12, null], [13, null]], { speed: 20 })
+  assert.deepEqual(frames.slice(-5).map((f) => f.site.reason), ['site-ahead', 'site-ahead', 'site-ahead', 'site-ahead', 'site-close'])
+  assert.deepEqual(frames.slice(-5).map((f) => Math.round(f.site.gapM)), [70, 50, 30, 10, 0])
+})
+
+test('with two versions of one record only the newest speaks', () => {
+  const gone = { ...site, revision: 2, state: 'withdrawn' }
+  for (const sites of [[site, gone], [gone, site], [{ ...site, revision: 2 }, gone]]) assert.equal(last(settle(3700), { sites }).site.reason, 'review-withdrawn')
+})
+
+test('one fix from the future or one broken clock value does not end or repeat the alert', () => {
+  let state = initialState()
+  let told = 0
+  let ahead = 0
+  for (let i = 0; i < 60; i++) {
+    const t = T + i * 1000
+    const nowMs = i === 20 ? NaN : i === 25 ? Infinity : t
+    const fix = { t: i === 5 ? t + 3_600_000 : t, m: 3300 + 10 * i, accuracy: 8, speed: 10 }
+    const r = decideCrossing({ nowMs, fix, road: 'matched', corridorId, community: [], sites: [site] }, state)
+    state = r.next
+    told += r.decision.announce.length
+    if (r.decision.site.state === 'ahead') ahead++
+  }
+  assert.equal(told, 1)
+  assert.ok(ahead > 35)
 })
 
 test('a group alert stands for one reviewed crossing, not for the next one', () => {

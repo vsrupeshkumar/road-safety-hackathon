@@ -2,8 +2,10 @@
 // replaced. Everything here is an isolated rehearsal. It has its own storage key and never
 // touches the live group, repair cases or Live GPS.
 //
-// Rules: revisions only go up, a withdrawal is a stored record (so an old pack cannot bring
-// the review back), an import is all or nothing, and equal identical records are harmless.
+// Rules: revisions only go up, an import is all or nothing, and equal identical records are
+// harmless. A withdrawal is a stored record, and no file can undo it. Revision numbers alone
+// cannot protect it, because two phones that edit apart both count up. Only a person on this
+// phone can review the site again. A new record for the same place needs a new siteId.
 // The checksum finds accidental damage. It says nothing about who made the file.
 import {
   corridorId, geometryVersion, isReview, reviewErrors, reviewLimits, reviewStatus, siteSchema, type SiteReview,
@@ -58,7 +60,7 @@ const digest = (p: Omit<SitePack, 'checksum'>) =>
 export type Refusal =
   | 'too-large' | 'not-json' | 'bad-pack' | 'checksum' | 'wrong-corridor' | 'wrong-geometry' | 'empty-pack'
   | 'too-many-sites' | 'duplicate-site' | 'invalid-review' | 'draft-in-pack' | 'future-review' | 'stale-revision'
-  | 'conflicting-revision' | 'not-installed' | 'already-withdrawn' | 'expired-review' | 'revision-exhausted' | 'bad-clock'
+  | 'conflicting-revision' | 'withdrawn-here' | 'not-installed' | 'already-withdrawn' | 'expired-review' | 'revision-exhausted' | 'bad-clock'
 export type Transition =
   | { ok: true; store: SiteStore; changed: string[]; unchanged: string[] }
   | { ok: false; reason: Refusal; siteId?: string; detail?: string[] }
@@ -67,7 +69,7 @@ const refuse = (reason: Refusal, siteId?: string, detail?: string[]): Transition
 const goodClock = (now: number) => Number.isSafeInteger(now) && now > 0
 
 /** Accept every record or none of them. */
-export function ingest(store: SiteStore, sites: readonly unknown[], nowMs: number): Transition {
+export function ingest(store: SiteStore, sites: readonly unknown[], nowMs: number, from: 'file' | 'this-phone' = 'file'): Transition {
   if (!goodClock(nowMs)) return refuse('bad-clock')
   if (!sites.length) return refuse('empty-pack')
   if (sites.length > reviewLimits.maxSites) return refuse('too-many-sites')
@@ -95,6 +97,7 @@ export function ingest(store: SiteStore, sites: readonly unknown[], nowMs: numbe
       unchanged.push(siteId)
       continue
     }
+    if (from === 'file' && held?.state === 'withdrawn' && input.state !== 'withdrawn') return refuse('withdrawn-here', siteId)
     records.set(siteId, tidy(input))
     changed.push(siteId)
   }
@@ -125,7 +128,7 @@ export function installDraft(store: SiteStore, nowMs: number): Transition {
   const review: SiteReview = { ...store.draft, state: 'reviewed', revision: nextRevision(store, store.draft.siteId) }
   if (review.revision >= reviewLimits.maxRevision) return refuse('revision-exhausted', review.siteId)
   if (nowMs >= review.expiresAtMs) return refuse('expired-review', review.siteId)
-  const result = ingest(store, [review], nowMs)
+  const result = ingest(store, [review], nowMs, 'this-phone')
   return result.ok ? { ...result, store: { ...result.store, draft: null } } : result
 }
 
@@ -220,9 +223,10 @@ export function createRepository(getStorage: () => StorageLike, key = storeKey) 
       const raw = storage.getItem(key)
       const main = read(raw)
       if (main) return { store: main, status: 'ready' }
-      const copy = read(storage.getItem(mirror))
+      const second = storage.getItem(mirror)
+      const copy = read(second)
       if (copy) return { store: copy, status: 'recovered' }
-      return { store: emptyStore(), status: raw === null ? 'empty' : 'corrupt' }
+      return { store: emptyStore(), status: raw === null && second === null ? 'empty' : 'corrupt' }
     } catch {
       return { store: emptyStore(), status: 'unavailable' }
     }

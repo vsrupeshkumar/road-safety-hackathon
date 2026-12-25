@@ -1,4 +1,12 @@
-# Crossing Check protocol (declared before the held-out run)
+# Crossing Check protocol
+
+There were two trials. **Trial 2 is the current result.** Its rules are in the
+[last section](#trial-2-declared-before-its-run). It keeps everything below unless it says otherwise.
+
+Trial 1 tested the first policy. Two independent reviews then found defects in that policy and a
+weak baseline. The text of trial 1 is left as it was declared, with its later notes.
+
+# Trial 1 (declared before its held-out run)
 
 Version `crossing-trial/1`, world `crossing-world/1`, policy `crossing-policy/1`.
 
@@ -209,8 +217,8 @@ node --experimental-strip-types scripts/crossing-evaluation.mjs --quick    # tun
 node --experimental-strip-types scripts/crossing-evaluation.mjs --replay <seed> <index> <rider>
 ```
 
-Results: `docs/results/crossing-evaluation.json`. The interface uses the shorter
-`src/data/crossing-evaluation.json`. Both are byte-identical on every run of the same sources.
+Results of trial 1: `docs/results/trial-1/`. To repeat it, check out commit `c41dbd3`. The commands above now
+run trial 2.
 
 ## Changes after the held-out run
 
@@ -220,7 +228,7 @@ alert twice. Independent boundary tests written at the same time found the cause
 record that touch but do not overlap). The defects were fixed. No setting of the trial, no
 assumption and no gate was changed, and the seeds are the same.
 
-The first run is kept in `docs/results/first-run/crossing-evaluation.json`. The rerun gives 0
+The first run is kept in `docs/results/trial-1/first-run.json`. The rerun gives 0
 repeats, so gate 1 passes. Timely, late, missed and false alert counts are the same in both runs.
 Gate 3 fails in both. Because the seeds had been seen, the rerun is a repair check and not a new
 independent confirmation. The fix also lowered the number of alerts, in arm D too: D 1,496 to 1,467,
@@ -250,4 +258,78 @@ and got the same counts. It also found the points below. The text above is left 
 - **The ambiguous road flag** is made from the true position, not from the noisy fix. The reviewer
   reran E with the noisy position: 1,983 timely, 2,299 false alerts instead of 2,360.
 
-Repeat it with `npm run crossing:posthoc`. Result: `docs/results/crossing-posthoc.json`.
+Result: `docs/results/trial-1/later-comparison.json`.
+
+# Trial 2 (declared before its run)
+
+Version `crossing-trial/2`, world `crossing-world/1`, policy `crossing-policy/2`. Declared on
+25 December 2026. This section, the code and the tests are committed before the new seeds are run.
+
+## Why a second trial
+
+A second independent review attacked the policy of trial 1. It found cases that the trial could not
+show, because the trial had no slow riders:
+
+- A record for the other direction gave an alert in 11% of straight rides at 25 to 50 km/h and in 59%
+  at 10 to 25 km/h. One wrong direction estimate was enough.
+- After a rider had passed, one wrong estimate could announce the same group again.
+- In a GPS gap "ahead" could stay on the screen after the crossing had been passed.
+- Two versions of one record, a fix stamped in the future or a broken clock value could give a wrong result.
+
+These are defects, so the policy was changed. Results on the old seeds cannot judge a new policy fairly.
+So trial 2 uses new seeds that nobody has run.
+
+## What changed in the policy
+
+1. A review uses a new travel direction only after three fixes in a row agree. Until then it says
+   "direction uncertain" and gives no alert. The group warning on the screen is not touched. A group that
+   was already passed is announced again only when the direction is sure.
+2. During a GPS gap the distance shrinks with the last known speed. "Ahead" ends when the rider could have
+   arrived.
+3. Only the newest revision of a record speaks. Fixes from the future and broken clock values are ignored.
+
+The number three was taken from the reviewer's test of 1, 2 and 3 fixes on separate random rides, not
+from a held-out seed.
+
+## What changed in the trial
+
+- New arm **N** (N2 without data): arm S with one direction check. It compares the last fix with one at
+  least 5 s older, and hides a place once it is reached. It has no uncertainty margin, no parallel road check
+  and no merging with group reports. **E against N is now the test of question 3.** E against S stays for
+  comparison.
+- New seeds: 20270201, 20270202, 20270203, 20270204, 20270205, 20270206. 200 scenarios each.
+- The parallel road flag now comes from the last measured position. Before, it came from the true one.
+- A slow traffic run: the first 200 scenarios with every speed at 45%, about 11 to 23 km/h. It is reported
+  beside the main result and has no gate.
+- "Still shown at the braking point" is counted beside "timely".
+- All encounters that are not scored are counted in the result.
+- The intervals by crossing are quoted beside the intervals by scenario.
+
+The world, the survey and its mistakes, the reports, the scoring, the statistics and the gates are the
+same. The added false alerts may still be at most 0.5 per 100 traversals.
+
+## What the tuning seed already showed
+
+On the 200 tuning scenarios at 100% assumed coverage, of 675 blind crossings:
+
+| Arm | Timely | False alerts per 100 traversals |
+| --- | --- | --- |
+| D | 46 | 11.1 |
+| E | 350 | 41.1 |
+| S | 393 | 239.6 |
+| N | 349 | 53.1 |
+
+- We expect gate 3 to fail again against D. Most false alerts come from wrong records, and a policy cannot
+  know that a record is wrong.
+- E had 12 fewer false alerts per 100 than N in this world. In the eight other worlds the difference went
+  from 4.2 fewer to 4.6 more. So we do **not** expect a general advantage of E over N.
+- At slow speed E had 29.4 false alerts per 100 traversals and N had 56.1.
+
+## Limits that remain
+
+The limits of trial 1 still hold. Also: crossing x14 lies too close to the end of the corridor to be scored
+for timing. At crossings with a usable record nearly every arm that uses it is timely, so the gain mostly
+measures how many crossings have a usable record.
+
+Results: `docs/results/crossing-evaluation.json`. The interface uses the shorter
+`src/data/crossing-evaluation.json`. Both are byte-identical on every run of the same sources.

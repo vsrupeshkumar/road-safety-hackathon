@@ -82,7 +82,7 @@ function run(argv) {
   const r = result(c)
   if (o.json) return json(r)
   const cut = c.inputs.recipientOfflineFromMs
-  print(`${c.id}: ${c.title}`)
+  print(`${c.id}, title in the file: "${c.title}"`)
   print(`Synthetic replay, ${policyVersion}. Phone data: ${cut === null ? 'connected' : `off from ${seconds(cut)}`}. Road match: ${c.inputs.road}.`)
   print()
   // One line per message. A step that only changes a reason code does not start a new one.
@@ -194,6 +194,7 @@ function edges(argv) {
   const c = readCase(single(o.values))
   const n = Number(o.report ?? 3)
   if (!Number.isSafeInteger(n) || n < 1) throw new Unusable('--report needs a whole number from 1')
+  if (!c.inputs.reports[n - 1]) throw new Unusable(`This case has ${c.inputs.reports.length} reports, so there is no report ${n}`)
   const side = ({ uploadMs, replay: r }) => ({
     uploadMs, serverQuorumMs: r.serverQuorumMs, clientQuorumMs: r.clientQuorumMs,
     firstAheadMs: r.community.firstAheadMs, brakeAtMs: r.community.brakeAtMs,
@@ -209,6 +210,12 @@ function edges(argv) {
       print(`  upload ${s.uploadMs} ms: server ${seconds(s.serverQuorumMs)}, phone ${seconds(s.clientQuorumMs)}, first ahead ${seconds(s.firstAheadMs)}, margin ${seconds(s.marginMs)}, ${s.outcome}`)
   }
 }
+
+// A reader that stops early, such as head, is not a problem. A full disk is.
+process.stdout.on('error', (error) => {
+  if (error.code !== 'EPIPE') process.stderr.write(`Output cannot be written (${error.code})\n`)
+  process.exit(error.code === 'EPIPE' ? 0 : 2)
+})
 
 const [command, ...rest] = process.argv.slice(2)
 const commands = { run, verify, record, edges }

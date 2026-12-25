@@ -65,7 +65,7 @@ const shape = <T extends object>(fields: { [K in keyof T]-?: Check<T[K]> }): Che
   if (typeof x !== 'object' || x === null || Array.isArray(x)) return bad(path || 'case', 'an object')
   const extra = Object.keys(x).find((k) => !Object.hasOwn(fields, k))
   const at = (k: string) => (path ? `${path}.${k}` : k)
-  if (extra !== undefined) throw new Refused(path.startsWith('expected') ? 'bad-expected' : 'unknown-field', `${at(extra.slice(0, 40))}: unknown field`)
+  if (extra !== undefined) throw new Refused(path.startsWith('expected') ? 'bad-expected' : 'unknown-field', `${at(extra.slice(0, 40).replace(/[^\w-]/g, '?'))}: unknown field`)
   const out: Record<string, unknown> = {}
   for (const k of Object.keys(fields) as (keyof T & string)[]) {
     const value = fields[k]((x as Record<string, unknown>)[k], at(k))
@@ -111,12 +111,16 @@ const rider = shape<RiderPlan>({
   pollPhaseMs: whole(0, pollMs - 1),
   speech: optional(oneOf('available', 'muted', 'unsupported')),
 })
-const label = text(200)
+/** One line of plain text. Control, invisible and direction-changing characters could forge
+ * a line in a terminal, so they are refused. */
+const plain = /^[^\p{Cc}\p{Cf}\p{Zl}\p{Zp}]*$/u
+const label = text(200, plain)
+const empty = (check: Check<string>): Check<string> => (x, path) => (x === '' ? '' : check(x, path))
 const count = whole(0, caseLimits.maxReports)
 const result = number(-caseLimits.maxScenarioMs * 2, caseLimits.maxScenarioMs * 2)
 const step = shape<Step>({
   atMs: time, community: label, communityCount: count, site: label, siteId: orNull(label),
-  evidence: (x, path) => (x === '' ? '' : label(x, path)), text: orNull(label),
+  evidence: empty(label), text: orNull(label), source: orNull(label), alert: empty(label), gapM: list(metres, 0, 2),
 })
 const expected = shape<CaseExpectation>({
   policy: label,
@@ -133,7 +137,7 @@ const wholeCase = shape<CrossingCase>({
   schema: oneOf(caseSchema),
   id: text(64, /^[a-z0-9][a-z0-9-]*$/),
   title: label,
-  provenance: text(400),
+  provenance: text(400, plain),
   // Leaves room for the scenario and a clock shift inside the range of a date.
   epochMs: whole(caseLimits.maxClockShiftMs + 1, 8_600_000_000_000_000),
   inputs: shape<CrossingCase['inputs']>({

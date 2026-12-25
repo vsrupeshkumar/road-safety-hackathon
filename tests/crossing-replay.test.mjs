@@ -163,8 +163,12 @@ test('the first difference names the earliest decision and field', () => {
     return firstDifference(e, actual)
   }
   assert.equal(change(() => {}), null)
-  assert.deepEqual(change((e) => (e.steps[2].site = 'passed')), { atMs: 274000, field: 'site', expected: 'passed', actual: 'site-ahead' })
+  assert.deepEqual(change((e) => (e.steps[3].site = 'passed')), { atMs: 274000, field: 'site', expected: 'passed', actual: 'site-ahead' })
   assert.deepEqual(change((e) => (e.steps[1].atMs -= 1000)), { atMs: 270000, field: 'atMs', expected: 270000, actual: 271000 })
+  // An alert that is missing, a wrong distance or another source text is found too.
+  assert.equal(change((e) => (e.steps[1].alert = '')).field, 'alert')
+  assert.equal(change((e) => (e.steps[1].gapM = [90])).field, 'gapM')
+  assert.equal(change((e) => (e.steps[1].source = 'Detected pedestrian')).field, 'source')
   assert.equal(change((e) => e.steps.pop()).field, 'steps')
   assert.equal(change((e) => (e.marginMs += 0.001)).field, 'marginMs')
   assert.equal(change((e) => (e.policy = 'crossing-policy/0')).field, 'policy')
@@ -202,6 +206,9 @@ test('malformed cases are refused with the field that is wrong', () => {
   assert.equal(refuse((c) => (c.schema = 'roadrelay.crossing-case/2')), 'wrong-schema schema')
   assert.equal(refuse((c) => (c.note = 'x')), 'unknown-field note')
   assert.equal(refuse((c) => (c.id = '../x')), 'bad-field id')
+  // Characters that could clear a terminal or turn the reading direction round.
+  for (const x of ['a\u001b[2Jb', 'a\nb', 'a\u202eb', 'a\u200bb']) assert.equal(refuse((c) => (c.title = x)), 'bad-field title')
+  assert.equal(refuse((c) => (c['a\u001bb'] = 1)), 'unknown-field a?b')
   assert.equal(refuse((c) => (c.epochMs = 1.5)), 'bad-field epochMs')
   assert.equal(refuse((c) => (c.epochMs = 0)), 'bad-field epochMs')
   assert.equal(refuse((c) => delete c.truth), 'bad-field truth')

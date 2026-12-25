@@ -79,7 +79,7 @@
   },
   "truth": {"hazards":[{"id":"h1","kind":"Blind crossing","m":2120,"onset":0}]},
   "expected": {
-    "policy": "crossing-policy/1",
+    "policy": "crossing-policy/2",
     "steps": [
       {
         "atMs": 240000,
@@ -88,7 +88,10 @@
         "site": "beyond-horizon",
         "siteId": "demo-crossing-2100",
         "evidence": "",
-        "text": null
+        "text": null,
+        "source": null,
+        "alert": "",
+        "gapM": []
       },
       {
         "atMs": 264000,
@@ -97,7 +100,22 @@
         "site": "site-ahead",
         "siteId": "demo-crossing-2100",
         "evidence": "reviewed-site",
-        "text": "Blind crossing ahead. View may be blocked."
+        "text": "Blind crossing ahead. View may be blocked.",
+        "source": "Offline site review · simulation",
+        "alert": "reviewed-site",
+        "gapM": [499.6]
+      },
+      {
+        "atMs": 265000,
+        "community": "no-confirmed-group",
+        "communityCount": 2,
+        "site": "site-ahead",
+        "siteId": "demo-crossing-2100",
+        "evidence": "reviewed-site",
+        "text": "Blind crossing ahead. View may be blocked.",
+        "source": "Offline site review · simulation",
+        "alert": "",
+        "gapM": [493.8]
       },
       {
         "atMs": 324000,
@@ -106,7 +124,10 @@
         "site": "site-close",
         "siteId": "demo-crossing-2100",
         "evidence": "",
-        "text": null
+        "text": null,
+        "source": null,
+        "alert": "",
+        "gapM": []
       },
       {
         "atMs": 330000,
@@ -115,7 +136,10 @@
         "site": "passed",
         "siteId": "demo-crossing-2100",
         "evidence": "",
-        "text": null
+        "text": null,
+        "source": null,
+        "alert": "",
+        "gapM": []
       },
       {
         "atMs": 390000,
@@ -124,7 +148,10 @@
         "site": "beyond-horizon",
         "siteId": "demo-crossing-2100",
         "evidence": "",
-        "text": null
+        "text": null,
+        "source": null,
+        "alert": "",
+        "gapM": []
       }
     ],
     "serverQuorumMs": null,

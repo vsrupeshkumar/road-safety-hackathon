@@ -13,7 +13,7 @@ import { policyVersion } from '../src/crossing.ts'
 import { conditions, deliveries, runScenario, summarise } from '../src/effectiveness.ts'
 import { batchRanges, fixtureVersion, generate } from '../src/presets.ts'
 import {
-  comparisons, failures, gapTable, recordTable, statsSettings, summariseComparison, compare,
+  burden, comparisons, failures, gapTable, recordTable, statsSettings, summariseComparison, compare, timing,
 } from '../src/evaluate/crossingStats.ts'
 import {
   armKeys, armOf, decide, lockedD, observe, runTrial, trialSettings, trialVersion, truthOf, verdict,
@@ -22,13 +22,14 @@ import {
   installed, makeInventory, makeScenario, makeSurvey, worldAssumptions, worldSeeds, worldVersion,
 } from '../src/evaluate/crossingWorld.ts'
 
-const heldOut = [20270101, 20270102, 20270103, 20270104, 20270105, 20270106]
+const heldOut = [20270201, 20270202, 20270203, 20270204, 20270205, 20270206]
 const lockedSeeds = [20261219, 20261220, 20261221, 20261222, 20261223, 20261224]
 const tuningSeed = 20261225
 const perSeed = 200
 const chunk = 50
 const otherWorlds = 8
 const otherScenarios = 60
+const slowFactor = 0.45
 const workers = 2
 const command = 'node --experimental-strip-types scripts/crossing-evaluation.mjs'
 
@@ -39,6 +40,13 @@ const survey = makeSurvey(inventory)
 const range = (from, to) => Array.from({ length: to - from }, (_, i) => from + i)
 const jobs = {
   trial: ({ seed, from, to }) => range(from, to).map((i) => runTrial(makeScenario(inventory, seed, i), inventory, survey)),
+  // The same rides at 45% of the speed, about 11 to 23 km/h. Riders who turn round keep theirs.
+  slow: ({ seed, from, to }) =>
+    range(from, to).map((i) => {
+      const s = makeScenario(inventory, seed, i)
+      for (const { rider } of s.journeys) if (!rider.trace) rider.kph *= slowFactor
+      return runTrial(s, inventory, survey, ['D', 'E:100', 'S:100', 'N:100'])
+    }),
   // The original experiment again, and arm D of this one on the same scenarios.
   locked: ({ seed, count }) =>
     range(0, count).map((i) => {
@@ -60,9 +68,9 @@ const jobs = {
   other: ({ k, seed, count }) => {
     const inv = makeInventory(worldSeeds.inventory + 1000 * k)
     const sur = makeSurvey(inv, worldSeeds.survey + 1000 * k, worldSeeds.coverage + 1000 * k)
-    const rs = range(0, count).map((i) => runTrial(makeScenario(inv, seed, i), inv, sur, ['D', 'E:100', 'S:100']))
+    const rs = range(0, count).map((i) => runTrial(makeScenario(inv, seed, i), inv, sur, ['D', 'E:100', 'S:100', 'N:100']))
     const pick = (x) => ({ timelyBlindCrossings: x.timelyBlindCrossings, falseAlerts: x.falseAlerts })
-    return { world: k, scenarios: count, 'E-minus-D': pick(compare(rs, 'E:100', 'D')), 'E-minus-S': pick(compare(rs, 'E:100', 'S:100')) }
+    return { world: k, scenarios: count, 'E-minus-D': pick(compare(rs, 'E:100', 'D')), 'E-minus-S': pick(compare(rs, 'E:100', 'S:100')), 'E-minus-N': pick(compare(rs, 'E:100', 'N:100')) }
   },
 }
 if (!isMainThread) parentPort.on('message', ({ id, name, input }) => parentPort.postMessage({ id, output: jobs[name](input) }))
@@ -106,9 +114,9 @@ function replayOne(seed, index, rider) {
   console.table(result.encounters.filter((e) => e.rider === rider).map((e) => ({
     hazard: e.hazard, kind: e.kind, m: truth.places.find((p) => p.id === e.hazard).m, record: e.gap,
     'brake at s': e.brakeAtMs === null ? 'unavailable' : Math.round((e.brakeAtMs - startAt) / 100) / 10,
-    ...Object.fromEntries(['D', 'E:100', 'S:100', 'D2', 'E2:100', 'S2:100'].map((a) => [a, e.outcome[a] + (e.firstMs[a] === undefined ? '' : ` @${(e.firstMs[a] - startAt) / 1000}s`)])),
+    ...Object.fromEntries(['D', 'E:100', 'S:100', 'N:100', 'D2', 'E2:100', 'S2:100', 'N2:100'].map((a) => [a, e.outcome[a] + (e.firstMs[a] === undefined ? '' : ` @${(e.firstMs[a] - startAt) / 1000}s`)])),
   })))
-  for (const key of ['D', 'E:100', 'S:100', 'D2', 'E2:100', 'S2:100']) {
+  for (const key of ['D', 'E:100', 'S:100', 'N:100', 'D2', 'E2:100', 'S2:100', 'N2:100']) {
     const { arm, link } = armOf[key]
     console.log(`\n${key}  [s from start, true m] what is shown -> how it is scored; * starts an alert`)
     const locked = new Map()
@@ -143,10 +151,18 @@ async function main(mode) {
   const lockedCount = mode === 'held-out' ? perSeed : 20
   const locks = lockedSeeds.map((seed) => ({ name: 'locked', input: { seed, count: lockedCount } }))
   const others = mode === 'quick' ? [] : range(1, otherWorlds + 1).map((k) => ({ name: 'other', input: { k, seed: seeds[0], count: otherScenarios } }))
-  const outputs = await runAll([...trials, ...locks, ...others])
+  const slows = mode === 'quick' ? [] : range(0, perSeed / chunk).map((c) => ({ name: 'slow', input: { seed: seeds[0], from: c * chunk, to: (c + 1) * chunk } }))
+  const outputs = await runAll([...trials, ...locks, ...others, ...slows])
   const results = outputs.slice(0, trials.length).flat()
   const locked = outputs.slice(trials.length, trials.length + locks.length).flat()
-  const worlds = outputs.slice(trials.length + locks.length)
+  const worlds = outputs.slice(trials.length + locks.length, trials.length + locks.length + others.length)
+  const slowRuns = outputs.slice(trials.length + locks.length + others.length).flat()
+  const slowBlind = slowRuns.flatMap((r) => r.encounters).filter((e) => e.kind === 'Blind crossing')
+  const slowTraffic = {
+    note: `The same rides of the first seed at ${100 * slowFactor}% of the speed. Connected phones, 100% assumed coverage. The receiver noise is new every second, which is hard on slow riders.`,
+    scenarios: slowRuns.length,
+    arms: Object.fromEntries(['D', 'E:100', 'S:100', 'N:100'].map((a) => [a[0], { timing: timing(slowBlind, a), alerts: burden(slowRuns, a) }])),
+  }
 
   const parts = comparisons.map((c) => summariseComparison(results, c))
   const traversals = results.flatMap((r) => r.traversals)
@@ -170,7 +186,7 @@ async function main(mode) {
       const x = p[`E${off}-minus-${o}${off}`]
       return { supportedInThisSimulation: x.supported, ...x.conditions }
     }
-    return { comparison: p.id, [`E${off} against D${off}`]: against('D'), [`E${off} against S${off}`]: against('S') }
+    return { comparison: p.id, [`E${off} against D${off}`]: against('D'), [`E${off} against S${off}`]: against('S'), [`E${off} against N${off}`]: against('N') }
   })
   const out = {
     metric: 'crossing-check',
@@ -184,12 +200,14 @@ async function main(mode) {
     scenarios: results.length,
     traversals: traversals.length,
     decisionsPerArm: add(results, (r) => r.ticks),
-    encountersNotScored: { lessThan500mRidden: add(traversals, (t) => t.truncated) },
+    encountersNotScored: Object.fromEntries([['lessThan500mRidden', 'short'], ['riderReallyOnTheParallelRoad', 'beside']].map(([name, k]) =>
+      [name, { all: add(traversals, (t) => t[k].all), blindCrossings: add(traversals, (t) => t[k].blindCrossings) }])),
     arms: {
       D: 'Community warning only (unchanged policy)',
       E: 'D plus installed site reviews, decideCrossing()',
       S: 'D plus a static alert for the nearest valid record within 300 m. Same records as E',
-      'D2, E2, S2': 'The same on a phone that lost data at the cut and keeps its last snapshot',
+      N: 'S with one direction check: the last fix against one at least 5 s older. Hidden once the place is reached',
+      'D2, E2, S2, N2': 'The same on a phone that lost data at the cut and keeps its last snapshot',
     },
     assumptions: { world: worldAssumptions, participation: batchRanges, scoring: trialSettings, statistics: statsSettings },
     inventory,
@@ -197,12 +215,13 @@ async function main(mode) {
     comparisons: parts,
     zeroCoverage: { decisionsCompared: 2 * add(results, (r) => r.ticks), differencesBetweenEandD: zero },
     recordState: gapTable(results, 'E:100'),
-    falseAlertsPerRecord: recordTable(results, survey, ['E:100', 'S:100']),
+    falseAlertsPerRecord: recordTable(results, survey, ['E:100', 'S:100', 'N:100']),
     perSeed: seeds.map((seed) => {
       const x = compare(results.filter((r) => r.seed === seed), 'E:100', 'D')
       return { seed, 'E-minus-D': { timelyBlindCrossings: x.timelyBlindCrossings, falseAlerts: x.falseAlerts } }
     }),
     otherWorlds: { note: 'Different inventory and survey, connected phones, 100% assumed coverage. Shows how much one fixed world matters.', seed: seeds[0], worlds },
+    slowTraffic: mode === 'quick' ? null : slowTraffic,
     gates: {
       label: 'Internal engineering gates. Our own design choices, not a standard.',
       gate1_noLeaksNoRepeats: { decisionsUsingAnUnusableRecord: leaks, repeatedAlertsForOneMatchedApproach: repeats, arms: reviewArms, pass: leaks === 0 && repeats === 0 },
@@ -217,7 +236,7 @@ async function main(mode) {
   }
 
   const summary = {
-    ...Object.fromEntries(['metric', 'provenance', 'protocol', 'command', 'versions', 'seeds', 'scenarios', 'traversals', 'arms'].map((k) => [k, out[k]])),
+    ...Object.fromEntries(['metric', 'provenance', 'protocol', 'command', 'versions', 'seeds', 'scenarios', 'traversals', 'encountersNotScored', 'arms', 'slowTraffic'].map((k) => [k, out[k]])),
     comparisons: parts.map((p) => ({
       ...p,
       timing: { blindCrossings: p.timing.blindCrossings, reviewedSites: p.timing.reviewedSites, unreviewedSites: p.timing.unreviewedSites, otherHazards: p.timing.otherHazards },
@@ -237,6 +256,7 @@ async function main(mode) {
       const b = p.alerts[a]
       return [a, {
         'blind crossings': t.eligible, timely: t.timely, late: t.late, missed: t.missed, 'timely %': t.timelyPer100,
+        'at braking': t.timelyAndStillShownAtBraking,
         'timely reviewed': `${p.timing.reviewedSites[a].timely}/${p.timing.reviewedSites[a].eligible}`,
         'median lead s': t.medianLeadS, 'p10 s': t.p10LeadS, early: t.impracticallyEarly, abstained: t.abstained,
         'other timely': `${p.timing.otherHazards[a].timely}/${p.timing.otherHazards[a].eligible}`,
@@ -249,13 +269,18 @@ async function main(mode) {
     }
   }
   console.log('\nFalse alerts of E:100 from reviews:', parts[0].alerts.E.falseFromReviews, 'by kind:', parts[0].alerts.E.falseByKind)
+  if (slowRuns.length) {
+    console.log('\nSlow traffic')
+    console.table(Object.fromEntries(Object.entries(slowTraffic.arms).map(([a, x]) => [a, { eligible: x.timing.eligible, timely: x.timing.timely, 'timely %': x.timing.timelyPer100, false: x.alerts.falseAlerts, 'false/100': x.alerts.falsePer100Traversals, 'wrong direction': x.alerts.falseByKind['wrong-direction'] }])))
+  }
+  console.log('Not scored:', out.encountersNotScored)
   console.log('\nE by state of the record')
   console.table(out.recordState)
   console.log('False alerts by record')
   console.table(out.falseAlertsPerRecord.map(({ falseAlerts, ...x }) => ({ ...x, ...falseAlerts })))
   if (worlds.length) {
     console.log('Other synthetic worlds')
-    console.table(worlds.map((w) => ({ world: w.world, 'E-D timely pp': w['E-minus-D'].timelyBlindCrossings.estimate, 'E-D false/100': w['E-minus-D'].falseAlerts.estimate, 'E-S timely pp': w['E-minus-S'].timelyBlindCrossings.estimate, 'E-S false/100': w['E-minus-S'].falseAlerts.estimate })))
+    console.table(worlds.map((w) => ({ world: w.world, 'E-D timely pp': w['E-minus-D'].timelyBlindCrossings.estimate, 'E-D false/100': w['E-minus-D'].falseAlerts.estimate, 'E-S timely pp': w['E-minus-S'].timelyBlindCrossings.estimate, 'E-S false/100': w['E-minus-S'].falseAlerts.estimate, 'E-N timely pp': w['E-minus-N'].timelyBlindCrossings.estimate, 'E-N false/100': w['E-minus-N'].falseAlerts.estimate })))
   }
   console.log('Internal engineering gates')
   console.dir(out.gates, { depth: 6 })

@@ -2,7 +2,7 @@
 import { test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -41,7 +41,7 @@ test('run explains a case, and --json gives the same facts', () => {
   assert.match(r.out, /Rider sees 271\.000 s to 322\.000 s: "Blind crossing ahead\. View may be blocked\." \[reviewed-site, demo-crossing-3900\]/)
   assert.match(r.out, /most at once: 2 of 3 needed/)
   const j = JSON.parse(cli('run', fixture('third-report-2000ms'), '--json').out)
-  assert.deepEqual([j.schema, j.policy, j.serverQuorumMs, j.clientQuorumMs, j.communityFirstAheadMs, j.outcome], ['roadrelay.crossing-result/1', 'crossing-policy/1', 182000, 240000, 274000, 'timely'])
+  assert.deepEqual([j.schema, j.policy, j.serverQuorumMs, j.clientQuorumMs, j.communityFirstAheadMs, j.outcome], ['roadrelay.crossing-result/1', 'crossing-policy/2', 182000, 240000, 274000, 'timely'])
   assert.deepEqual(j.announcements, [{ atMs: 274000, evidence: 'community' }])
   assert.equal(j.configuration.quorum, 3)
   const quiet = cli('run', fixture('reverse-approach')).out
@@ -58,14 +58,21 @@ test('changing an input changes the output and fails verification', () => {
 
 test('an altered expectation reports the first decision that differs', () => {
   const file = altered('both-sources', (c) => {
-    c.expected.steps[2].evidence = 'community'
-    c.expected.steps[3].site = 'passed'
+    c.expected.steps[3].evidence = 'community'
+    c.expected.steps[4].site = 'passed'
     c.expected.outcome = 'late'
   })
   const r = cli('verify', fixtures, file, '--json')
   assert.equal(r.code, 1)
   const different = JSON.parse(r.out).results.filter((x) => x.status !== 'same')
   assert.deepEqual(different.map((x) => x.difference), [{ atMs: 274000, field: 'evidence', expected: 'community', actual: 'community+reviewed-site' }])
+})
+
+test('a reader that stops early is fine, and a full disk is never a changed result', () => {
+  const sh = (command) => spawnSync('bash', ['-c', `set -o pipefail; ${command}`], { encoding: 'utf8', cwd: root })
+  const node = `"${process.execPath}" --no-warnings --experimental-strip-types scripts/check-crossing.mjs`
+  assert.equal(sh(`${node} verify examples/crossing/fixtures | head -c 5; exit \${PIPESTATUS[0]}`).status, 0)
+  if (existsSync('/dev/full')) assert.equal(sh(`${node} verify examples/crossing/fixtures > /dev/full`).status, 2)
 })
 
 test('unusable input and commands exit with 2', () => {

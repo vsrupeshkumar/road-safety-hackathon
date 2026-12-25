@@ -64,7 +64,7 @@
   },
   "truth": {"hazards":[{"id":"h1","kind":"Blind crossing","m":3920,"onset":0}]},
   "expected": {
-    "policy": "crossing-policy/1",
+    "policy": "crossing-policy/2",
     "steps": [
       {
         "atMs": 240000,
@@ -73,7 +73,10 @@
         "site": "wrong-corridor",
         "siteId": null,
         "evidence": "",
-        "text": null
+        "text": null,
+        "source": null,
+        "alert": "",
+        "gapM": []
       }
     ],
     "serverQuorumMs": null,

@@ -286,7 +286,7 @@ export function CrossingSite({
             <div><dt>Last change received</dt><dd>{store.lastSyncMs === null ? 'None yet' : dateTime(store.lastSyncMs)}</dd></div>
             <div><dt>Newer version elsewhere</dt><dd>No way to know until a pack is imported</dd></div>
           </dl>
-          <p className="cxNote">An offline phone cannot learn about a withdrawal it has not received. That is why every review expires.</p>
+          <p className="cxNote">An offline phone cannot learn about a withdrawal it has not received. That is why every review expires. Clearing the rehearsal data also forgets withdrawals.</p>
         </div>
       </div>
     </section>

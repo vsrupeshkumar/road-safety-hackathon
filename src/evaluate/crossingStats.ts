@@ -15,12 +15,12 @@ function quantile(xs: number[], q: number) {
   return s[Math.floor(q * (s.length - 1))]
 }
 
-export type Comparison = { id: string; link: 'online' | 'offline'; coverage: Coverage; D: ArmKey; E: ArmKey; S: ArmKey }
+export type Comparison = { id: string; link: 'online' | 'offline'; coverage: Coverage; D: ArmKey; E: ArmKey; S: ArmKey; N: ArmKey }
 export const comparisons: Comparison[] = [
-  { id: 'connected-100', link: 'online', coverage: 100, D: 'D', E: 'E:100', S: 'S:100' },
-  { id: 'connected-50', link: 'online', coverage: 50, D: 'D', E: 'E:50', S: 'S:50' },
-  { id: 'disconnected-100', link: 'offline', coverage: 100, D: 'D2', E: 'E2:100', S: 'S2:100' },
-  { id: 'disconnected-50', link: 'offline', coverage: 50, D: 'D2', E: 'E2:50', S: 'S2:50' },
+  { id: 'connected-100', link: 'online', coverage: 100, D: 'D', E: 'E:100', S: 'S:100', N: 'N:100' },
+  { id: 'connected-50', link: 'online', coverage: 50, D: 'D', E: 'E:50', S: 'S:50', N: 'N:50' },
+  { id: 'disconnected-100', link: 'offline', coverage: 100, D: 'D2', E: 'E2:100', S: 'S2:100', N: 'N2:100' },
+  { id: 'disconnected-50', link: 'offline', coverage: 50, D: 'D2', E: 'E2:50', S: 'S2:50', N: 'N2:50' },
 ]
 const isBlind = (e: Encounter) => e.kind === 'Blind crossing'
 const scored = (e: Encounter) => e.brakeAtMs !== null
@@ -39,6 +39,7 @@ export function timing(encounters: readonly Encounter[], arm: ArmKey) {
     medianLeadS: r2(leads.length ? (quantile(leads, 0.5) as number) / 1000 : null),
     p10LeadS: r2(leads.length ? (quantile(leads, 0.1) as number) / 1000 : null),
     // Separate flags. They never change the outcome above.
+    timelyAndStillShownAtBraking: known.filter((e) => e.outcome[arm] === 'timely' && e.shownAtBrake[arm]).length,
     abstained: known.filter((e) => e.abstained[arm]).length,
     impracticallyEarly: leads.filter((x) => x > trialSettings.earlyMs).length,
   }
@@ -149,7 +150,7 @@ export function summariseComparison(results: readonly TrialResult[], c: Comparis
     unreviewedSites: all.filter((e) => isBlind(e) && !e.reviewed[c.coverage]),
     otherHazards: all.filter((e) => !isBlind(e)),
   }
-  const names = ['D', 'E', 'S'] as const
+  const names = ['D', 'E', 'S', 'N'] as const
   const label = (n: (typeof names)[number]) => (c.link === 'offline' ? `${n}2` : n)
   return {
     id: c.id, recipient: c.link === 'online' ? 'connected' : 'disconnected', assumedCoveragePercent: c.coverage,
@@ -159,6 +160,7 @@ export function summariseComparison(results: readonly TrialResult[], c: Comparis
     alerts: Object.fromEntries(names.map((n) => [label(n), burden(results, c[n])])),
     [`${label('E')}-minus-${label('D')}`]: compare(results, c.E, c.D),
     [`${label('E')}-minus-${label('S')}`]: compare(results, c.E, c.S),
+    [`${label('E')}-minus-${label('N')}`]: compare(results, c.E, c.N),
   }
 }
 

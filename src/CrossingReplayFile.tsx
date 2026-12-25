@@ -9,6 +9,7 @@ type Result =
   | { state: 'match' | 'no-answer'; title: string; run: Replay }
   | { state: 'different'; title: string; run: Replay; first: Difference }
   | { state: 'refused'; reason: string; detail: string }
+  | { state: 'not-saved'; detail: string }
 
 const outcomeWords = { timely: 'Advisory in time', late: 'Advisory too late', missed: 'No advisory', unavailable: 'Timing not available' }
 // Values from a file are shown as text, shortened, and never as markup or links.
@@ -47,15 +48,23 @@ export function CrossingReplayFile({ c, both, say }: { c: CrossingCase; both: Re
           : r.state === 'refused' ? 'Replay file refused.' : 'Replay file recomputed.',
     )
   }
+  const save = () => {
+    try {
+      download('roadrelay-crossing-replay.json', exportCase({ ...c, expected: expectation(both) }))
+    } catch (error) {
+      setResult({ state: 'not-saved', detail: error instanceof RangeError ? error.message : 'The browser refused the download.' })
+      say('Replay file not saved.')
+    }
+  }
   return (
     <section className="cxFiles" aria-labelledby="cxFilesTitle">
       <h2 id="cxFilesTitle">Do not trust this page. Check it.</h2>
       <p className="cxLead">
         Save the run you see above and open it in another browser. That browser works the answer out again from the inputs
-        and compares every decision. The file holds made-up data only: no account, no invite code, no real position.
+        and compares every change on the screen, every alert and the distances. The file holds made-up data only: no account, no invite code, no real position.
       </p>
       <div className="cxRow">
-        <button type="button" className="btn" onClick={() => download('roadrelay-crossing-replay.json', exportCase({ ...c, expected: expectation(both) }))}>
+        <button type="button" className="btn" onClick={save}>
           <Download aria-hidden="true" /> Export replay file
         </button>
         <label className="btn cxFile">
@@ -65,7 +74,12 @@ export function CrossingReplayFile({ c, both, say }: { c: CrossingCase; both: Re
       </div>
       {result ? (
         <div className="cxVerdict cxChecked" data-tone={result.state === 'match' ? 'warned' : 'silent'} data-result={result.state}>
-          {result.state === 'refused' ? (
+          {result.state === 'not-saved' ? (
+            <>
+              <strong>No file was saved</strong>
+              <p>{result.detail}</p>
+            </>
+          ) : result.state === 'refused' ? (
             <>
               <strong>This file was not accepted</strong>
               <p>Reason: {result.reason}{result.detail ? `, ${result.detail}` : ''}</p>
@@ -75,7 +89,7 @@ export function CrossingReplayFile({ c, both, say }: { c: CrossingCase; both: Re
               <strong>
                 {result.state === 'match' ? 'Same result, worked out again here' : result.state === 'different' ? 'This file does not match its own inputs' : 'Worked out here. The file had no answer to compare'}
               </strong>
-              <p className="cxFileTitle">{result.title}</p>
+              <p className="cxFileTitle">Title in the file: “{result.title}”</p>
               {result.state === 'different' ? (
                 <dl className="cxFacts">
                   <div><dt>First difference at</dt><dd>{result.first.atMs === null ? 'the summary' : exact(result.first.atMs)}</dd></div>

@@ -84,7 +84,7 @@
     ]
   },
   "expected": {
-    "policy": "crossing-policy/1",
+    "policy": "crossing-policy/2",
     "steps": [
       {
         "atMs": 240000,
@@ -93,7 +93,10 @@
         "site": "beyond-horizon",
         "siteId": "demo-crossing-3900",
         "evidence": "",
-        "text": null
+        "text": null,
+        "source": null,
+        "alert": "",
+        "gapM": []
       },
       {
         "atMs": 271000,
@@ -102,7 +105,22 @@
         "site": "site-ahead",
         "siteId": "demo-crossing-3900",
         "evidence": "reviewed-site",
-        "text": "Blind crossing ahead. View may be blocked."
+        "text": "Blind crossing ahead. View may be blocked.",
+        "source": "Offline site review · simulation",
+        "alert": "reviewed-site",
+        "gapM": [498.6]
+      },
+      {
+        "atMs": 272000,
+        "community": "no-confirmed-group",
+        "communityCount": 2,
+        "site": "site-ahead",
+        "siteId": "demo-crossing-3900",
+        "evidence": "reviewed-site",
+        "text": "Blind crossing ahead. View may be blocked.",
+        "source": "Offline site review · simulation",
+        "alert": "",
+        "gapM": [490.4]
       },
       {
         "atMs": 322000,
@@ -111,7 +129,22 @@
         "site": "site-ahead",
         "siteId": "demo-crossing-3945",
         "evidence": "reviewed-site",
-        "text": "Blind crossing ahead. View may be blocked."
+        "text": "Blind crossing ahead. View may be blocked.",
+        "source": "Offline site review · simulation",
+        "alert": "reviewed-site",
+        "gapM": [43.6]
+      },
+      {
+        "atMs": 323000,
+        "community": "no-confirmed-group",
+        "communityCount": 2,
+        "site": "site-ahead",
+        "siteId": "demo-crossing-3945",
+        "evidence": "reviewed-site",
+        "text": "Blind crossing ahead. View may be blocked.",
+        "source": "Offline site review · simulation",
+        "alert": "",
+        "gapM": [40.8]
       },
       {
         "atMs": 326000,
@@ -120,7 +153,10 @@
         "site": "site-close",
         "siteId": "demo-crossing-3945",
         "evidence": "",
-        "text": null
+        "text": null,
+        "source": null,
+        "alert": "",
+        "gapM": []
       },
       {
         "atMs": 331000,
@@ -129,7 +165,10 @@
         "site": "passed",
         "siteId": "demo-crossing-3945",
         "evidence": "",
-        "text": null
+        "text": null,
+        "source": null,
+        "alert": "",
+        "gapM": []
       },
       {
         "atMs": 382000,
@@ -138,7 +177,10 @@
         "site": "beyond-horizon",
         "siteId": "demo-crossing-3945",
         "evidence": "",
-        "text": null
+        "text": null,
+        "source": null,
+        "alert": "",
+        "gapM": []
       }
     ],
     "serverQuorumMs": null,

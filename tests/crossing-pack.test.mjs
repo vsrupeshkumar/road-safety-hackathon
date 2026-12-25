@@ -139,7 +139,7 @@ test('property: any order with duplicates ends at the newest revisions, and noth
       let store = emptyStore()
       for (const record of shuffle([...all, ...all], r)) {
         const before = freeze(structuredClone(store))
-        const result = ingest(before, [record], T)
+        const result = ingest(before, [record], T, 'this-phone')
         const held = before.records.find((x) => x.siteId === record.siteId)
         if (!held || record.revision > held.revision) assert.ok(result.ok && result.changed.length === 1)
         else if (record.revision === held.revision) assert.ok(result.ok && result.unchanged.length === 1)
@@ -194,6 +194,18 @@ test('property: after a withdrawal no older pack gives an advisory again', () =>
     }
     assert.equal(ride(store), 0)
   }
+})
+
+test('no file undoes a withdrawal, also when another phone counted further', () => {
+  // Phones A and B start equal. B edits twice and exports revision 3. A withdraws as revision 2.
+  const b = file(installed({ ...site, revision: 3 }))
+  const a = withdraw(installed(), id, T).store
+  assert.deepEqual([importPack(a, b, T).reason, states(a)], ['withdrawn-here', [`${id}@2:withdrawn`]])
+  // A withdrawal with a higher number may still arrive, and a person here may review it again.
+  assert.ok(importPack(a, file(installed({ ...site, revision: 4, state: 'withdrawn' })), T).ok)
+  assert.deepEqual(states(installDraft(saveDraft(a, draftFrom(site, a)).store, T).store), [`${id}@3:reviewed`])
+  // The same crossing can come back in a file under a new id.
+  assert.ok(importPack(a, file(installed({ ...site, siteId: `${id}-b` })), T).ok)
 })
 
 // ---------------------------------------------------------------- files
@@ -324,8 +336,12 @@ test('a damaged main copy is recovered, and the next write repairs it', () => {
     assert.deepEqual([repo.load().status, states(repo.load().store)], ['recovered', [`${id}@2:withdrawn`]])
   }
   assert.equal(repo.commitNow((s) => importPack(s, file(installed()), T)).reason, 'stale-revision')
-  assert.ok(repo.commitNow((s) => ingest(s, [{ ...site, revision: 3 }], T)).ok)
+  assert.ok(repo.commitNow((s) => ingest(s, [{ ...site, revision: 3 }], T, 'this-phone')).ok)
   assert.equal(repo.load().status, 'ready')
+  // Records are gone and the second copy is unreadable. That is damage, not a new phone.
+  disk.map.delete(repo.key)
+  disk.map.set(`${repo.key}:mirror`, '{torn')
+  assert.equal(repo.load().status, 'corrupt')
 })
 
 test('when both copies are damaged nothing is written until a reset', () => {

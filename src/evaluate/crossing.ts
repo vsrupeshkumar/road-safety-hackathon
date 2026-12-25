@@ -286,6 +286,11 @@ export type Step = {
   siteId: string | null
   evidence: string
   text: string | null
+  source: string | null
+  /** Alerts that begin on this decision. */
+  alert: string
+  /** Distance of each advisory when the step begins, metres. A new value starts no step. */
+  gapM: number[]
 }
 export type CaseExpectation = {
   policy: string
@@ -306,9 +311,11 @@ const stepOf = (f: Frame): Step => ({
   siteId: ('siteId' in f.decision.site && f.decision.site.siteId) || null,
   evidence: f.decision.advisories.map((a) => a.evidence.join('+')).join(', '),
   text: f.decision.advisories.map((a) => a.text).join(' ') || null,
+  source: f.decision.advisories.map((a) => a.source).join(', ') || null,
+  alert: f.decision.announce.join(', '),
+  gapM: f.decision.advisories.map((a) => Math.round(a.gapM * 10) / 10),
 })
-const { atMs: _at, ...template } = { atMs: 0, community: '', communityCount: 0, site: '', siteId: '', evidence: '', text: '' }
-const stepFields = Object.keys(template) as Exclude<keyof Step, 'atMs'>[]
+const stepFields = ['community', 'communityCount', 'site', 'siteId', 'evidence', 'text', 'source', 'alert'] as const satisfies (keyof Step)[]
 export function steps(frames: Frame[]): Step[] {
   const out: Step[] = []
   for (const s of frames.map(stepOf)) {
@@ -341,8 +348,9 @@ export function firstDifference(expected: CaseExpectation, actual: CaseExpectati
     if (!e || !a) return { atMs: (e ?? a).atMs, field: 'steps', expected: e ?? null, actual: a ?? null }
     if (e.atMs !== a.atMs) return { atMs: Math.min(e.atMs, a.atMs), field: 'atMs', expected: e.atMs, actual: a.atMs }
     for (const k of stepFields) if (e[k] !== a[k]) return { atMs: a.atMs, field: k, expected: e[k], actual: a[k] }
+    if (JSON.stringify(e.gapM) !== JSON.stringify(a.gapM)) return { atMs: a.atMs, field: 'gapM', expected: e.gapM, actual: a.gapM }
   }
-  const extra = Object.keys(expected.steps[0] ?? {}).find((k) => k !== 'atMs' && !(stepFields as string[]).includes(k))
+  const extra = Object.keys(expected.steps[0] ?? {}).find((k) => k !== 'atMs' && k !== 'gapM' && !(stepFields as readonly string[]).includes(k))
   if (extra) return { atMs: expected.steps[0].atMs, field: extra, expected: 'unknown field', actual: null }
   for (const k of ['serverQuorumMs', 'clientQuorumMs', 'communityFirstAheadMs', 'siteFirstAheadMs', 'brakeAtMs', 'marginMs', 'outcome'] as const)
     if (expected[k] !== actual[k]) return { atMs: null, field: k, expected: expected[k], actual: actual[k] }

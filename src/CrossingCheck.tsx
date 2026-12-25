@@ -135,7 +135,9 @@ export function CrossingCheck() {
   const answer = answerFor(both, alone)
 
   const reviewed = store.records.filter((r) => r.state === 'reviewed')
-  const canExpire = inputs.expiredAt !== null || reviewed.some((r) => reviewStatus(r, now) === 'valid')
+  const anyValid = reviewed.some((r) => reviewStatus(r, now) === 'valid')
+  // A longer review can arrive while the clock stands at an old expiry. Then nothing is expired.
+  const expired = inputs.expiredAt !== null && !anyValid
   const cutPoll = inputs.disconnected ? frameAt(both.frames, approachMs).snapshotPollMs : null
 
   const changes = [
@@ -202,13 +204,13 @@ export function CrossingCheck() {
             onClick={() => change({ disconnected: !inputs.disconnected })}
           />
           <Challenge
-            on={inputs.expiredAt !== null} title="Expire the review" disabled={!canExpire}
+            on={expired} title="Expire the review" disabled={!expired && !anyValid}
             effect={
-              inputs.expiredAt !== null
+              expired
                 ? `On. The clock is at the expiry, ${dateTime(now)}.`
-                : canExpire ? 'Off. The review is still valid.' : 'Needs a valid review on this phone first.'
+                : anyValid ? 'Off. The review is still valid.' : 'Needs a valid review on this phone first.'
             }
-            onClick={() => change({ expiredAt: inputs.expiredAt === null ? Math.max(...reviewed.map((r) => r.expiresAtMs)) : null })}
+            onClick={() => change({ expiredAt: expired ? null : Math.max(...reviewed.map((r) => r.expiresAtMs)) })}
           />
         </div>
         <div className="cxChanged">

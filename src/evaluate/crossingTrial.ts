@@ -7,7 +7,8 @@
 // Arms on the same observations:
 //   D  community policy alone          E  D plus the installed reviews, decideCrossing()
 //   S  D plus a static alert: nearest valid record within 300 m, no direction logic
-// D2, E2, S2 are the same policies on a phone that lost its data connection at the cut.
+//   N  S with one plain direction check, hidden once the place is reached
+// D2, E2, S2, N2 are the same policies on a phone that lost its data connection at the cut.
 import { fresh, prioritize, record, type Reading } from '../approach.ts'
 import {
   corridorId, crossingSettings, decideCrossing, initialState,
@@ -24,7 +25,7 @@ import {
   installed, type Coverage, type CrossingScenario, type Inventory, type Journey, type SurveyEntry,
 } from './crossingWorld.ts'
 
-export const trialVersion = 'crossing-trial/1'
+export const trialVersion = 'crossing-trial/2'
 export const trialSettings = {
   /** The simple baseline, same radius as condition B of the locked experiment. */
   staticRadiusM: 300,
@@ -82,6 +83,8 @@ export function observe(
     return x
   }
   const lastBeforeCut = previousPoll(rider, cutMs - 1)
+  // The map matcher sees the last measured position, never the true one.
+  let measured = Number.NaN
   const ticks = tickTimes(rider).map((t): Tick => {
     const m = trueM(rider, t)
     const k = Math.round((t - rider.startAt) / 1000)
@@ -89,15 +92,17 @@ export function observe(
     const now = at(poll)
     const seen = !rider.outages.some(([a, b]) => t >= a && t < b) && traceHasReading(rider, t)
     const online = now.map((x) => x.spot)
+    const noisy = m + (rider.noiseM[k % rider.noiseM.length] ?? 0)
+    if (seen) measured = noisy
     return {
       nowMs: s.epochMs + t,
       fix: seen
         ? {
-            t: s.epochMs + t, m: m + (rider.noiseM[k % rider.noiseM.length] ?? 0), accuracy: rider.accuracy,
+            t: s.epochMs + t, m: noisy, accuracy: rider.accuracy,
             speed: rider.speedKnown ? rider.kph / 3.6 : null,
           }
         : null,
-      road: parallel && j.ambiguityDetected && m >= parallel.fromM && m <= parallel.toM ? 'ambiguous' : 'matched',
+      road: parallel && j.ambiguityDetected && measured >= parallel.fromM && measured <= parallel.toM ? 'ambiguous' : 'matched',
       online,
       // src/relay.ts drops a whole group when its oldest vote reaches 15 minutes.
       offline:
@@ -110,7 +115,7 @@ export function observe(
 }
 
 // ------------------------------------------------------------------ policies
-export type Arm = 'D' | 'E' | 'S'
+export type Arm = 'D' | 'E' | 'S' | 'N'
 export type Link = 'online' | 'offline'
 /** One thing the phone displays. A merged advisory has two keys and counts once. */
 export type Claim = { keys: string[]; kind: Kind; parts: { lo: number; hi: number }[]; siteId?: string }
@@ -157,18 +162,26 @@ const run = (o: Observation, link: Link, sites: readonly SiteReview[]): Shown[] 
     return shownOf(decision, sites)
   })
 }
-/** The baseline: no map matching, direction or uncertainty. It alerts once per record. */
-function addStatic(o: Observation, community: readonly Shown[], sites: readonly SiteReview[]): Shown[] {
+/** The baselines. S: no map matching, direction or uncertainty. N adds one direction check:
+ * the last fix against a fix at least 5 s older, and the place must still be in front.
+ * Both alert once per record. */
+function addStatic(o: Observation, community: readonly Shown[], sites: readonly SiteReview[], directional = false): Shown[] {
   let last: Reading | null = null
+  let fixes: Reading[] = []
   const alerted = new Set<string>()
   return o.ticks.map((tick, i) => {
     last = tick.fix ?? last
     const here = last
     const shown = community[i]
+    if (tick.fix) fixes = [...fixes, tick.fix]
+    fixes = fixes.filter((f) => tick.nowMs - f.t <= 9000)
+    const before = here && fixes.findLast((f) => here.t - f.t >= 5000)
+    const dir = here && before ? Math.sign(here.m - before.m) : 0
+    const fits = (r: SiteReview, m: number) => !directional || (r.direction === dir && (dir > 0 ? r.fromM > m : r.toM < m))
     const near =
       here && fresh(here, tick.nowMs)
         ? sites
-            .filter((r) => usable(r, tick.nowMs) && span(r, here.m) <= trialSettings.staticRadiusM)
+            .filter((r) => usable(r, tick.nowMs) && span(r, here.m) <= trialSettings.staticRadiusM && fits(r, here.m))
             .sort((a, b) => span(a, here.m) - span(b, here.m) || (a.siteId < b.siteId ? -1 : 1))[0]
         : undefined
     if (!near) return shown
@@ -187,7 +200,7 @@ function addStatic(o: Observation, community: readonly Shown[], sites: readonly 
 export function decide(o: Observation, arm: Arm, link: Link, sites: readonly SiteReview[]): Shown[] {
   if (arm === 'E') return run(o, link, sites)
   const community = run(o, link, [])
-  return arm === 'D' ? community : addStatic(o, community, sites)
+  return arm === 'D' ? community : addStatic(o, community, sites, arm === 'N')
 }
 
 /** The community decision exactly as src/effectiveness.ts makes it for condition D, without
@@ -355,8 +368,8 @@ export function judge(shown: Shown[], truth: Truth, sites: readonly SiteReview[]
 // ------------------------------------------------------------------ one scenario
 // The number is the assumed coverage in per cent.
 export const armKeys = [
-  'D', 'E:0', 'E:50', 'E:100', 'S:50', 'S:100',
-  'D2', 'E2:0', 'E2:50', 'E2:100', 'S2:50', 'S2:100',
+  'D', 'E:0', 'E:50', 'E:100', 'S:50', 'S:100', 'N:50', 'N:100',
+  'D2', 'E2:0', 'E2:50', 'E2:100', 'S2:50', 'S2:100', 'N2:50', 'N2:100',
 ] as const
 export type ArmKey = (typeof armKeys)[number]
 export const armOf = Object.fromEntries(
@@ -382,14 +395,20 @@ export type Encounter = {
   outcome: Record<ArmKey, Outcome>
   /** The phone held matching evidence before the braking point but showed no "ahead" by then. */
   abstained: Record<ArmKey, boolean>
+  /** The correct "ahead" is on the screen at the braking point itself. */
+  shownAtBrake: Record<ArmKey, boolean>
 }
+/** Encounters that count for no timing result. */
+export type NotScored = { all: number; blindCrossings: number }
 export type Traversal = {
   rider: number
   role: Journey['role']
   /** No blind crossing for this rider's direction on the way. */
   negative: boolean
-  /** Reached, but with less than 500 m ridden before it. Not scored for timing. */
-  truncated: number
+  /** Reached, but with less than 500 m ridden before it. */
+  short: NotScored
+  /** The rider was really on the parallel road beside the place. */
+  beside: NotScored
   judged: Record<ArmKey, Judged>
 }
 export type TrialResult = {
@@ -431,7 +450,7 @@ export function runTrial(s: CrossingScenario, inventory: Inventory, survey: read
     for (const key of arms) {
       const { arm, link, coverage } = armOf[key]
       const base = shown[link === 'online' ? 'D' : 'D2']
-      shown[key] = arm === 'S' && base ? addStatic(o, base, packs[coverage]) : decide(o, arm, link, packs[coverage])
+      shown[key] = (arm === 'S' || arm === 'N') && base ? addStatic(o, base, packs[coverage], arm === 'N') : decide(o, arm, link, packs[coverage])
       judged[key] = judge(shown[key], truth, packs[coverage], o, straight)
     }
     const reference = referenceCommunity(o)
@@ -448,10 +467,15 @@ export function runTrial(s: CrossingScenario, inventory: Inventory, survey: read
       })
     out.ticks += o.ticks.length
 
-    let truncated = 0
+    const short: NotScored = { all: 0, blindCrossings: 0 }
+    const beside: NotScored = { all: 0, blindCrossings: 0 }
+    const skip = (to: NotScored, kind: Kind) => {
+      to.all++
+      if (kind === 'Blind crossing') to.blindCrossings++
+    }
     const mine: Encounter[] = []
     for (const p of truth.places) {
-      if (!p.dirs.length || p.onParallel) continue
+      if (!p.dirs.length) continue
       const passes: { at: number; dir: 1 | -1; brakeAtMs: number | null; ridden: number }[] = []
       if (straight) {
         const ref = brakingReference(j.rider, p.m)
@@ -463,8 +487,8 @@ export function runTrial(s: CrossingScenario, inventory: Inventory, survey: read
             passes.push({ at: truth.t[i], dir: truth.dir[i - 1], brakeAtMs: null, ridden: Infinity })
       for (const pass of passes) {
         if (!p.dirs.includes(pass.dir) || p.onset >= pass.at) continue
-        if (pass.ridden < trialSettings.minApproachM) {
-          truncated++
+        if (p.onParallel || pass.ridden < trialSettings.minApproachM) {
+          skip(p.onParallel ? beside : short, p.kind)
           continue
         }
         const nowMs = s.epochMs + pass.at
@@ -475,7 +499,7 @@ export function runTrial(s: CrossingScenario, inventory: Inventory, survey: read
           rider, hazard: p.id, place, kind: p.kind, dir: pass.dir, arriveAtMs: pass.at, brakeAtMs: pass.brakeAtMs,
           reviewed: { 0: false, 50: covers(packs[50]), 100: covers(packs[100]) },
           gap: p.kind === 'Blind crossing' ? gapOf(survey, packs[100], place, pass.dir, p.m, nowMs, p.id === 'today') : null,
-          firstMs: {}, outcome: {} as Encounter['outcome'], abstained: {} as Encounter['abstained'],
+          firstMs: {}, outcome: {} as Encounter['outcome'], abstained: {} as Encounter['abstained'], shownAtBrake: {} as Encounter['shownAtBrake'],
         }
         const last = pass.brakeAtMs === null ? -1 : truth.t.findLastIndex((t) => t <= (pass.brakeAtMs as number))
         for (const key of arms) {
@@ -484,6 +508,10 @@ export function runTrial(s: CrossingScenario, inventory: Inventory, survey: read
           e.outcome[key] = score(first, { arriveAtMs: pass.at, brakeAtMs: pass.brakeAtMs }).outcome
           const { arm, link, coverage } = armOf[key]
           e.abstained[key] = false
+          e.shownAtBrake[key] = last >= 0 && shown[key][last].claims.some((c) => {
+            const v = verdict(c, truth, last, undefined)
+            return 'truth' in v && v.truth === p.id
+          })
           if (pass.brakeAtMs === null || e.outcome[key] === 'timely') continue
           const sites = arm === 'D' || p.kind !== 'Blind crossing' ? [] : packs[coverage].filter((r) => r.direction === pass.dir && span(r, p.m) <= trialSettings.toleranceM)
           for (let i = last; i >= 0 && !e.abstained[key]; i--) {
@@ -499,7 +527,7 @@ export function runTrial(s: CrossingScenario, inventory: Inventory, survey: read
     out.encounters.push(...mine)
     const meets = truth.places.some((p) => p.kind === 'Blind crossing' && !p.onParallel && truth.m.some((m, i) =>
       i > 0 && p.dirs.includes(truth.dir[i]) && (p.m - truth.m[i - 1]) * (p.m - m) <= 0 && p.onset < truth.t[i]))
-    out.traversals.push({ rider, role: j.role, negative: !meets, truncated, judged })
+    out.traversals.push({ rider, role: j.role, negative: !meets, short, beside, judged })
   })
   return out
 }

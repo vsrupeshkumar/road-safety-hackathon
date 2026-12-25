@@ -74,7 +74,7 @@
   },
   "truth": {"hazards":[{"id":"h1","kind":"Blind crossing","m":3920,"onset":0}]},
   "expected": {
-    "policy": "crossing-policy/1",
+    "policy": "crossing-policy/2",
     "steps": [
       {
         "atMs": 240000,
@@ -83,7 +83,10 @@
         "site": "beyond-horizon",
         "siteId": "demo-crossing-3900",
         "evidence": "",
-        "text": null
+        "text": null,
+        "source": null,
+        "alert": "",
+        "gapM": []
       },
       {
         "atMs": 271000,
@@ -92,7 +95,22 @@
         "site": "site-ahead",
         "siteId": "demo-crossing-3900",
         "evidence": "reviewed-site",
-        "text": "Blind crossing ahead. View may be blocked."
+        "text": "Blind crossing ahead. View may be blocked.",
+        "source": "Offline site review · simulation",
+        "alert": "reviewed-site",
+        "gapM": [496.9]
+      },
+      {
+        "atMs": 272000,
+        "community": "none-ahead",
+        "communityCount": 3,
+        "site": "site-ahead",
+        "siteId": "demo-crossing-3900",
+        "evidence": "reviewed-site",
+        "text": "Blind crossing ahead. View may be blocked.",
+        "source": "Offline site review · simulation",
+        "alert": "",
+        "gapM": [485.1]
       },
       {
         "atMs": 274000,
@@ -101,7 +119,10 @@
         "site": "site-ahead",
         "siteId": "demo-crossing-3900",
         "evidence": "community+reviewed-site",
-        "text": "Blind crossing ahead. View may be blocked."
+        "text": "Blind crossing ahead. View may be blocked.",
+        "source": "3 rider reports · Offline site review · simulation",
+        "alert": "",
+        "gapM": [466]
       },
       {
         "atMs": 322000,
@@ -110,7 +131,10 @@
         "site": "site-close",
         "siteId": "demo-crossing-3900",
         "evidence": "",
-        "text": null
+        "text": null,
+        "source": null,
+        "alert": "",
+        "gapM": []
       },
       {
         "atMs": 329000,
@@ -119,7 +143,10 @@
         "site": "passed",
         "siteId": "demo-crossing-3900",
         "evidence": "",
-        "text": null
+        "text": null,
+        "source": null,
+        "alert": "",
+        "gapM": []
       },
       {
         "atMs": 379000,
@@ -128,7 +155,10 @@
         "site": "beyond-horizon",
         "siteId": "demo-crossing-3900",
         "evidence": "",
-        "text": null
+        "text": null,
+        "source": null,
+        "alert": "",
+        "gapM": []
       }
     ],
     "serverQuorumMs": 182000,

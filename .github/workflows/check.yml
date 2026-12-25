@@ -44,5 +44,4 @@ jobs:
       - run: npm run crossing
       # The committed trial result must come out again, byte for byte.
       - run: npm run crossing:trial
-      - run: npm run crossing:posthoc
       - run: git diff --exit-code -- docs/results src/data
