@@ -48,3 +48,65 @@ Run while parked or walking, never while riding. Record pass, fail or skipped fo
 
 Prices are assumptions to be checked by the owner before spending anything. No paid resource has
 been created for this project.
+
+## 4. Crossing Check pilot (proposed)
+
+Crossing Check is separate from the group relay above. A person who has looked at a crossing records
+that its view is blocked from one direction, and the phone keeps that record for use without a network.
+In this build every record is synthetic and stays in a rehearsal. Nobody has agreed to run any part of
+this plan. Partner interest, price and willingness to pay are all untested.
+
+### Who does what
+
+| Role | Job | Who could fill it (a hypothesis) |
+| --- | --- | --- |
+| Pilot operator | Owns the list of approaches, decides what is inspected next, answers for the service | Safety lead of a campus, city road cell or delivery fleet |
+| Site reviewer | Visits, records interval, direction and reason, sets the expiry | Trained road-safety or civil-engineering staff |
+| Second checker | Reads each draft against the photo-free visit sheet before it is installed | Anyone trained except the reviewer of that site |
+| Withdrawal owner | Withdraws a record the same working day when works, closure or a complaint makes it doubtful | Pilot operator, with a named deputy |
+| Privacy contact | Answers riders' questions, checks exports hold no personal data, handles deletion requests | Institution's data-protection contact |
+| Safety reviewer | Approves the closed-course plan and can stop any session | Qualified person outside the project team |
+
+### Schedule
+
+* **First look.** Two people, daylight, from the footway. Record the direction of approach, where the
+  crossing starts and ends, and why the view is blocked. Do not record people or number plates.
+* **Repeat.** Every 30 days. A record that is not looked at again expires on the phone by itself and the
+  advisory goes silent. Expiry does not mean the crossing became clear.
+* **Withdrawal.** Raises the revision, so an older copy cannot bring the record back. A phone that is
+  offline keeps the old record until it next connects or the record expires. That is the main reason to
+  keep the interval short.
+
+### Cost per maintained approach
+
+`node scripts/pilot-cost.mjs` prints this table. Change any input, for example `--approaches=40 --hourly=450`.
+
+| Case | One-time inspection | Reviews / year | Shared / year | First year | Later years |
+| --- | --: | --: | --: | --: | --: |
+| Base: 20 approaches, review every 30 days | ₹500 | ₹1,317 | ₹1,250 | ₹3,067 | ₹2,567 |
+| Only 5 approaches | ₹500 | ₹1,317 | ₹5,000 | ₹6,817 | ₹6,317 |
+| 100 approaches, same shared effort (optimistic) | ₹500 | ₹1,317 | ₹250 | ₹2,067 | ₹1,567 |
+| Review every 15 days | ₹500 | ₹2,533 | ₹1,250 | ₹4,283 | ₹3,783 |
+| Labour at twice the rate | ₹1,000 | ₹2,633 | ₹2,150 | ₹5,783 | ₹4,783 |
+
+Base assumptions, all to be replaced by quotes: ₹300 per person-hour; first inspection 2 people for
+45 minutes plus 10 minutes of data entry; repeat visit 1 person for 20 minutes; one unplanned visit a
+year; hosting ₹500 a month and a domain ₹1,000 a year; 4 support hours a month; training 3 people for
+4 hours a year. Not included: insurance, legal review, phones, and any change to the road itself.
+
+The largest item is the repeat visit, not the software.
+
+### Steps, each with a stop rule
+
+1. **Parked phones, no riding.** Two phones, a campus map and synthetic records. Check install, offline
+   reload, expiry and withdrawal by hand. Stop if any expired or withdrawn record still gives an advisory.
+2. **Closed course.** Section 2's course, consent, marshal and speed limit, plus one mock blind approach
+   made with a screen and cones. No pedestrian and no person standing in for one. The field targets in
+   section 2 stay as written and are not lab results.
+3. **Decision.** Take the logs, including failures, to the operator and the safety reviewer. Going on to
+   a public road needs a separate plan and permission, and is outside this proposal.
+
+### The adoption question this pilot has to answer
+
+Will an operator pay a reviewer to come back every 30 days, for a year, after the novelty has gone? The
+simulation cannot answer this, and the service is only as good as the last visit.
