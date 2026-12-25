@@ -46,6 +46,12 @@
 .extraShell .crossingCheck [tabindex="-1"] {
   scroll-margin-top: 84px;
 }
+/* Ink on paper and paper on ink: the ring stays visible in both themes. */
+.extraShell .crossingCheck :focus-visible,
+.extraShell .crossingCheck .cxFile:focus-within {
+  outline: 3px solid var(--key);
+  outline-offset: 3px;
+}
 .extraShell .crossingCheck #cxTitle:focus {
   outline: none;
 }
@@ -174,6 +180,7 @@
   height: 17px;
 }
 .extraShell .crossingCheck .btn:disabled,
+.extraShell .crossingCheck .btn[aria-disabled="true"],
 .extraShell .crossingCheck .cxToggle:disabled {
   border-color: var(--muted);
   background: transparent;
@@ -264,8 +271,10 @@
 .extraShell .crossingCheck .cxMore[open] {
   padding-bottom: 8px;
 }
-.extraShell .crossingCheck .cxMore > .cxField {
-  margin-top: 12px;
+.extraShell .crossingCheck .cxMoreGrid {
+  display: grid;
+  gap: 14px 44px;
+  padding: 6px 0 14px;
 }
 .extraShell .crossingCheck .cxTick {
   display: flex;
@@ -755,10 +764,6 @@
   opacity: 0;
   cursor: pointer;
 }
-.extraShell .crossingCheck .cxFile:focus-within {
-  outline: 3px solid var(--milestone);
-  outline-offset: 2px;
-}
 
 /* Poll edge and files */
 .extraShell .crossingCheck .cxVerdict {
@@ -842,13 +847,9 @@
   .extraShell .crossingCheck .cxTop > .cxMore {
     grid-column: 1 / -1;
   }
-  .extraShell .crossingCheck .cxMore[open] {
-    display: grid;
+  .extraShell .crossingCheck .cxMoreGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px 44px;
-  }
-  .extraShell .crossingCheck .cxMore[open] summary {
-    grid-column: 1 / -1;
+    align-items: start;
   }
   .extraShell .crossingCheck .cxStage {
     grid-template-columns: minmax(0, 1fr) 320px;

@@ -148,9 +148,12 @@ export function CrossingPoll() {
                 <small>Third report takes {whole(delay)} ms to arrive</small>
               </span>
             </button>
-            {edge && !onEdge ? (
-              <button type="button" className="btn" onClick={() => choose(edge.onTime.uploadMs)}>Go to the edge</button>
-            ) : null}
+            <button
+              type="button" className="btn" aria-disabled={edge && !onEdge ? undefined : true}
+              onClick={() => edge && !onEdge && choose(edge.onTime.uploadMs)}
+            >
+              Go to the edge
+            </button>
           </div>
           <div className="cxPair">
             <div className="cxField">
@@ -195,10 +198,10 @@ export function CrossingPoll() {
       <Zoom rows={rows} t={t} from={from} to={to} polls={polls} gap={receipt - before} />
       <div className="cxTransport">
         <button type="button" className="btn dark" onClick={() => setAt(decisive)}>Skip to the decision</button>
-        <button type="button" className="btn" disabled={!previousRow} onClick={() => previousRow && setAt(previousRow.at)}>
+        <button type="button" className="btn" aria-disabled={previousRow ? undefined : true} onClick={() => previousRow && setAt(previousRow.at)}>
           <ChevronLeft aria-hidden="true" /> Earlier step
         </button>
-        <button type="button" className="btn" disabled={!nextRow} onClick={() => nextRow && setAt(nextRow.at)}>
+        <button type="button" className="btn" aria-disabled={nextRow ? undefined : true} onClick={() => nextRow && setAt(nextRow.at)}>
           Later step <ChevronRight aria-hidden="true" />
         </button>
         <output className="cxClock" aria-live="off">{exact(t)}</output>

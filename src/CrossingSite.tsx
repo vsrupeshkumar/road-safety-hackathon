@@ -95,7 +95,7 @@ export function CrossingSite({
   const siteId = demoSites[0].siteId
   const [form, setForm] = useState<Form>(() => toForm(store.draft ?? store.records.find((r) => r.siteId === siteId) ?? demoSites[0]))
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({})
-  const [busy, setBusy] = useState(false)
+  const busy = useRef(false)
   const file = useRef<HTMLInputElement>(null)
   const formRef = useRef<HTMLFormElement>(null)
   const { draft, records } = store
@@ -106,15 +106,15 @@ export function CrossingSite({
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setForm((f) => ({ ...f, [k]: v }))
 
   async function run(change: (s: SiteStore) => Transition, done: (s: Extract<Saved, { ok: true }>) => string, failed: string) {
-    setBusy(true)
+    if (busy.current) return
+    busy.current = true
     const result = await commit(change)
-    setBusy(false)
+    busy.current = false
     setNote(
       result.ok
         ? { ok: true, text: done(result) }
         : { ok: false, text: `${failed} ${refusalWords[result.reason]}` },
     )
-    return result.ok
   }
   const save = () => {
     const found = problems(current, now)
@@ -213,10 +213,11 @@ export function CrossingSite({
             <b>{dateTime(now)}</b>, not the clock of this device.
           </p>
           <div className="cxRow">
-            <button type="submit" className="btn" disabled={busy}>Save draft</button>
+            <button type="submit" className="btn">Save draft</button>
             <button
-              type="button" className="btn dark" disabled={busy || !saved} aria-describedby="cxInstallHint"
-              onClick={() => run((s) => installDraft(s, now), (r) => `Installed on this phone as revision ${r.store.records.find((x) => x.siteId === siteId)?.revision}.`, 'Not installed.')}
+              type="button" className="btn dark" // Stays focusable, so the keyboard does not lose its place when the state changes.
+              aria-disabled={saved ? undefined : true} aria-describedby="cxInstallHint"
+              onClick={() => saved && run((s) => installDraft(s, now), (r) => `Installed on this phone as revision ${r.store.records.find((x) => x.siteId === siteId)?.revision}.`, 'Not installed.')}
             >
               Mark reviewed and install
             </button>
@@ -245,10 +246,10 @@ export function CrossingSite({
           ) : null}
           <div className="cxRow">
             {held?.state === 'withdrawn' ? (
-              <button type="button" className="btn" disabled={busy} onClick={restore}>Restore as revision {nextRevision(store, siteId)}</button>
+              <button type="button" className="btn" onClick={restore}>Restore as revision {nextRevision(store, siteId)}</button>
             ) : (
               <button
-                type="button" className="btn" disabled={busy || !held}
+                type="button" className="btn" disabled={!held}
                 onClick={() => run((s) => withdraw(s, siteId, now), (r) => `Withdrawn on this phone as revision ${r.store.records.find((x) => x.siteId === siteId)?.revision}.`, 'Not withdrawn.')}
               >
                 Withdraw on this phone
@@ -265,7 +266,7 @@ export function CrossingSite({
             </button>
             <label className="btn cxFile">
               <Upload aria-hidden="true" /> Import pack
-              <input ref={file} type="file" accept=".json,application/json" disabled={busy} onChange={(e) => take(e.target.files?.[0])} />
+              <input ref={file} type="file" accept=".json,application/json" onChange={(e) => take(e.target.files?.[0])} />
             </label>
             <button
               type="button" className="btn"

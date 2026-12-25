@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ArrowDown, RotateCcw } from 'lucide-react'
 import './crossing.css'
 import { CrossingPoll } from './CrossingPoll.tsx'
@@ -87,7 +87,6 @@ export function CrossingCheck() {
   const [delayText, setDelayText] = useState(String(startInputs.delay))
   const [note, setNoteState] = useState<Note>(null)
   const [spoken, setSpoken] = useState('')
-  const answerRef = useRef<HTMLDivElement>(null)
   const { online, stored } = useDevice()
   const { store } = loaded
 
@@ -136,7 +135,6 @@ export function CrossingCheck() {
 
   const reviewed = store.records.filter((r) => r.state === 'reviewed')
   const canExpire = inputs.expiredAt !== null || reviewed.some((r) => reviewStatus(r, now) === 'valid')
-  const working = store.records.some((r) => reviewStatus(r, now) === 'valid')
   const cutPoll = inputs.disconnected ? frameAt(both.frames, approachMs).snapshotPollMs : null
 
   const changes = [
@@ -164,8 +162,8 @@ export function CrossingCheck() {
         <p className="cxBadge">Simulation. Not a surveyed location.</p>
         <h1 id="cxTitle" tabIndex={-1}>Will the first rider be warned about a blind crossing?</h1>
         <p>
-          The group warns riders only after three different people report the same place. Here, two have reported it and
-          the third report never arrives.
+          The group warns riders only after three different people report the same place.{' '}
+          {inputs.third ? 'Here, all three reports arrive.' : 'Here, two have reported it and the third report never arrives.'}
         </p>
       </header>
 
@@ -175,7 +173,7 @@ export function CrossingCheck() {
       </div>
 
       <section className="cxTop" aria-label="Answer and challenges">
-        <div className="cxAnswer" data-tone={answer.tone} id="cxAnswer" tabIndex={-1} ref={answerRef}>
+        <div className="cxAnswer" data-tone={answer.tone} id="cxAnswer" tabIndex={-1}>
           <h2>{answer.tone === 'warned' ? 'Yes' : 'No'}</h2>
           <p className="cxAnswerHead">{answer.head}</p>
           <p className="cxVotes">
@@ -183,7 +181,7 @@ export function CrossingCheck() {
           </p>
           <p className="cxAnswerWhy">{answer.reason}</p>
           <button type="button" className="btn dark" onClick={() => jump('cxSiteTitle')}>
-            {working ? 'See the site review' : 'Now check the site while parked'} <ArrowDown aria-hidden="true" />
+            {store.records.length ? 'See the site review' : 'Now check the site while parked'} <ArrowDown aria-hidden="true" />
           </button>
         </div>
         <div className="cxChallenges">
@@ -221,6 +219,7 @@ export function CrossingCheck() {
         </div>
         <details className="cxMore">
           <summary>More inputs</summary>
+          <div className="cxMoreGrid">
           <label className="cxTick">
             <input type="checkbox" checked={inputs.reverse} onChange={(e) => change({ reverse: e.target.checked })} />
             <span>Reverse the approach <small>The same ride, mirrored, from Vani Vihar</small></span>
@@ -256,6 +255,7 @@ export function CrossingCheck() {
             <p id="cxMainDelayHint" className={delayOk ? 'cxNote' : 'cxError'}>
               {!delayOk ? `Enter whole milliseconds from 0 to ${maxDelay}.` : inputs.third ? `Normal is ${whole(normalDelay)} ms.` : 'Put the third report back to use this.'}
             </p>
+          </div>
           </div>
         </details>
       </section>

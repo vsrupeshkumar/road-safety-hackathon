@@ -288,10 +288,10 @@ export function CrossingView({ c, alone, both }: { c: CrossingCase; alone: Repla
             >
               {playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />} {playing ? 'Pause' : 'Play'}
             </button>
-            <button type="button" className="btn" disabled={!before} onClick={() => before && go(before.at)}>
+            <button type="button" className="btn" aria-disabled={before ? undefined : true} onClick={() => before && go(before.at)}>
               <ChevronLeft aria-hidden="true" /> Previous event
             </button>
-            <button type="button" className="btn" disabled={!after} onClick={() => after && go(after.at)}>
+            <button type="button" className="btn" aria-disabled={after ? undefined : true} onClick={() => after && go(after.at)}>
               Next event <ChevronRight aria-hidden="true" />
             </button>
             <button type="button" className="btn" onClick={() => go(start)}>
