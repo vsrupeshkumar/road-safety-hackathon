@@ -1,7 +1,9 @@
 # Crossing Check protocol
 
-There were two trials. **Trial 2 is the current result.** Its rules are in the
-[last section](#trial-2-declared-before-its-run). It keeps everything below unless it says otherwise.
+There were three trials. **Trial 2 is the current result for the warning itself.** Its rules are in
+[their own section](#trial-2-declared-before-its-run). It keeps everything below unless it says otherwise.
+[Trial 3](#trial-3-a-second-pair-of-eyes-declared-before-its-run) asks a different question: what happens to the
+wrong alerts when two people must agree on a record.
 
 Trial 1 tested the first policy. Two independent reviews then found defects in that policy and a
 weak baseline. The text of trial 1 is left as it was declared, with its later notes.
@@ -345,3 +347,73 @@ measures how many crossings have a usable record.
 
 Results: `docs/results/crossing-evaluation.json`. The interface uses the shorter
 `src/data/crossing-evaluation.json`. Both are byte-identical on every run of the same sources.
+
+# Trial 3: a second pair of eyes (declared before its run)
+
+Version `second-look-trial/1`, policy `crossing-policy/2`, world `crossing-world/1`. Declared on 25 December 2026.
+This section, the code and the tests are committed before the held-out worlds are run.
+
+## Question
+
+In trial 2, 1,289 of 1,459 wrong review alerts came from a record that was wrong. No warning logic can know that. So we
+change the step before the warning: **a record is released only when two people agree on it.** If the first two
+differ, a third person looks, and two of the three must agree. What does that do to the wrong alerts, and what does it cost?
+
+The rule is `src/secondLook.ts`. The page uses the same code. Two looks agree when both name the same approach and
+their middles are at most 50 m apart. The earlier of the two is released unchanged.
+
+## Arms
+
+All arms see the same rides, reports, phones and first survey. Only the list of records differs.
+
+| Arm | Records |
+| --- | --- |
+| D | None. Riders' reports only |
+| E1 | Every record that one person wrote, as in trial 2 |
+| E2 | Records that a second person confirmed |
+| **E3** | **Records on which two of up to three people agree. The main arm** |
+| R | A random choice of the first records, as many as E3 releases in that world. It shows what a shorter list does by itself |
+
+## The people
+
+- Later people make mistakes at the rates of the first survey: 15% miss a blocked view, 10% write the wrong
+  direction, 10% are 60 to 150 m off, and 25% call a clear crossing blocked.
+- **They may copy.** In 25% of later looks the person repeats the first answer, right or wrong. E3 is also run with
+  0% and 50%.
+- Each further visit delays the record by 3 to 14 days. Visits are counted.
+- Nobody finds a crossing that the first survey missed.
+
+All rates are assumptions. The result depends on them, the copying rate most of all.
+
+## Worlds and statistics
+
+Trials 1 and 2 used one main world. That is weak, because one invented road has only about 12 records. Trial 3 uses **40
+worlds** (numbers 101 to 140), each with its own crossings, survey and people, and 30 mornings per world: 4,800
+rides per arm. The bootstrap draws whole worlds, so the intervals include the luck of the survey. Scoring is unchanged.
+
+## Gates
+
+| Gate | Rule |
+| --- | --- |
+| Fewer wrong alerts | E3 minus E1, wrong alerts per 100 rides: upper bound below 0 |
+| Warnings kept | E3 minus E1, timely blind crossings: lower bound at least -5 points |
+| Better than a shorter list | E3 minus R, wrong alerts per 100 rides: upper bound below 0 |
+| The old limit | E3 minus D, wrong alerts per 100 rides: upper bound at most 0.5, as in trials 1 and 2 |
+
+## What the tuning worlds already showed
+
+Ten tuning worlds (901 to 910), 1,200 rides, 906 blind crossings:
+
+| Arm | Timely | Wrong alerts per 100 rides |
+| --- | --- | --- |
+| D | 76 | 11.2 |
+| E1 | 434 | 63.6 |
+| E2 | 330 | 35.6 |
+| E3 | 386 | 44.9 |
+| E3, nobody copies | 410 | 26.7 |
+| E3, half copy | 402 | 55.9 |
+| R | 383 | 55.2 |
+
+We expect the first and third gate to pass, **the old limit to fail again**, and "warnings kept" to be close or to fail
+(tuning: -5.3 points, interval -11.9 to 0.1). Nothing was tuned on these worlds. The rates, the 50 m and the gates
+were written before the first run.
