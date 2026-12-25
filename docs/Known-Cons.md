@@ -167,3 +167,23 @@ Status key: `open` unless noted.
 | M3 direction under noise | `docs/results/research.json` | `node --experimental-strip-types scripts/research.mjs` |
 | N1 bump detector | `docs/results/research.json`, `docs/results/ml-synthetic.json` (synthetic only) | `python3 research/ml/train.py` |
 | E5 security scan | none: HawkScan still not run (no API key) | — |
+
+## Added with Crossing Check (2026-12-25)
+
+| # | Issue | Status |
+| --- | --- | --- |
+| X1 | **(checked)** Site reviews add 30.2 wrong alerts per 100 simulated rides. Our own limit was 0.5, so the improvement gate fails, in both trials. 1,289 of 1,459 wrong review alerts come from wrong records. | open |
+| X2 | **(checked)** In 170 wrong review alerts the record was right. The phone took the wrong parallel road, or the advisory stayed on briefly after the crossing. Policy 1 also misread the travel direction. Policy 2 waits for three fixes that agree, which reduced this. | partly fixed |
+| X3 | The survey error rates in the trial are guesses. A real survey could be better or worse, and the wrong-alert rate moves with it. | open |
+| X4 | An offline phone cannot learn that a record was withdrawn. Expiry is the only protection. | open |
+| X5 | Parallel roads are a flag in the simulation. Real map matching is not built or tested. | open |
+| X6 | The page is a rehearsal. Reviews do not reach Live GPS, groups or repair cases, on purpose, until a real survey exists. | by design |
+| X7 | Whoever holds the phone can install a record. There is no reviewer identity or signature. A pilot needs one. | open |
+| X8 | The checksum in a site pack finds damage, not tampering. | open |
+| X9 | **(checked)** A plain 300 m alert with one direction check nearly matches our full decision logic (1,977 against 1,978 timely, 51.3 against 40.0 wrong alerts per 100 rides). In eight other simulated worlds the wrong alerts differ by only 2.9 fewer to 2.1 more. The extra logic may not be worth its size. | open |
+| X10 | **(checked)** "Timely" means that the correct advisory appeared before the braking point. In 886 of our 1,978 timely cases it was no longer shown as "ahead" at the braking point itself, mostly because the phone could no longer tell "just before" from "at" the crossing, or a parallel road made it unsure. The direction-check alert was still shown in 1,709 of 1,977. | open |
+| X11 | At reviewed crossings every scored approach was timely (1,818 of 1,818). So the size of the gain mostly equals the share of crossings with a usable record. The trial tests the record list more than the decision. | open |
+| X12 | Two phones that edit the same record apart can disagree. A withdrawal with a lower number is refused by a phone that holds a higher one. Only a shared issuer would solve this. | open |
+| X13 | With a stated accuracy of 50 m and a slow rider, the direction stays uncertain and the review gives no warning. That is a missed warning, chosen over a wrong one. | by design |
+| X14 | A phone clock that jumps forward by more than 10 minutes can repeat an alert, and it makes a review expire early. A clock set back cannot make an expired review valid again. | open |
+| X15 | The phone keeps two copies of its records and reads the second only when the first is damaged. If the first is valid but older, the second is ignored. No crash in 60,000 simulated storage failures led to this, but someone editing browser storage could cause it. | open |

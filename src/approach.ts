@@ -276,7 +276,7 @@ function exitTrend(track: Reading[]): Direction {
   return 0
 }
 
-function fresh(end: Reading | undefined, now: number) {
+export function fresh(end: Reading | undefined, now: number) {
   return !!end && Number.isFinite(now) && now - end.t <= gapMs && end.t - now <= 3000
 }
 export function estimate(track: Reading[], now: number): { dir: Direction; m: number } {

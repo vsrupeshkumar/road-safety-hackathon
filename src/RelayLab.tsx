@@ -4,6 +4,7 @@ import { conditionNames, conditions, runScenario, type Condition, type Outcome }
 import { fixtureVersion, presets } from './presets.ts'
 import locked from './data/effectiveness.json'
 import corro from './data/corroboration.json'
+import { CrossingCheck } from './CrossingCheck.tsx'
 
 const clock = (ms: number) => {
   const s = Math.max(0, Math.round(ms / 1000))
@@ -22,10 +23,17 @@ const methodNames: Record<string, string> = {
   density: 'Density clusters (DBSCAN, 1-D)',
 }
 
+/** The part after “#lab=”: a known preset id, 'crossing', or '' for anything else. */
+function target() {
+  const [page, id = ''] = location.hash.slice(1).split('=')
+  if (page !== 'lab') return ''
+  return id === 'crossing' || presets.some((p) => p.id === id) ? id : ''
+}
+
 // Reviewer page: replays named synthetic scenarios through the production direction
 // estimator and the live server's vote rules, then shows the locked batch results.
 export function RelayLab() {
-  const [id, setId] = useState(presets[0].id)
+  const [id, setId] = useState(() => presets.find((p) => p.id === target())?.id ?? presets[0].id)
   const [show, setShow] = useState<Condition | 'all'>('all')
   const scenario = presets.find((p) => p.id === id) ?? presets[0]
   const run = useMemo(() => runScenario(scenario), [scenario])
@@ -34,6 +42,25 @@ export function RelayLab() {
   const [playing, setPlaying] = useState(false)
   const raf = useRef(0)
 
+  useEffect(() => {
+    // A deep link moves the reader, and the keyboard, to what it names.
+    const follow = () => {
+      const to = target()
+      if (!to) return
+      if (to === 'crossing') {
+        scrollTo(0, 0)
+        document.getElementById('cxTitle')?.focus({ preventScroll: true })
+        return
+      }
+      setId(to)
+      const heading = document.getElementById('labPickTitle')
+      heading?.scrollIntoView({ block: 'start' })
+      heading?.focus({ preventScroll: true })
+    }
+    follow()
+    addEventListener('hashchange', follow)
+    return () => removeEventListener('hashchange', follow)
+  }, [])
   useEffect(() => {
     setT(end)
     setPlaying(false)
@@ -83,8 +110,9 @@ export function RelayLab() {
 
   return (
     <div className="page relayLab">
-      <header>
-        <h1>Did the warning arrive before the braking point?</h1>
+      <CrossingCheck />
+      <header className="labHead">
+        <h2>Did the warning arrive before the braking point?</h2>
         <p className="labBadge">Synthetic replay · not real riders or phones</p>
         <p className="hint">
           Each scenario has a hidden truth: where the hazard is and how the riders move. Four
@@ -94,7 +122,9 @@ export function RelayLab() {
       </header>
 
       <section className="card">
-        <h2>Pick a scenario</h2>
+        <h2 id="labPickTitle" tabIndex={-1}>
+          Pick a scenario
+        </h2>
         <label className="labPick">
           <span>Scenario</span>
           <select value={id} onChange={(e) => setId(e.target.value)}>

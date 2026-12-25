@@ -1,0 +1,165 @@
+{
+  "schema": "roadrelay.crossing-case/1",
+  "id": "second-crossing",
+  "title": "A second crossing, added only as data",
+  "provenance": "Synthetic scenario. Report-based only; RoadRelay has no pedestrian detection.",
+  "epochMs": 1797816600000,
+  "inputs": {
+    "recipientOfflineFromMs": 200000,
+    "road": "matched",
+    "corridorId": "nh16-bhubaneswar",
+    "sites": [
+      {
+        "schema": "roadrelay.site/1",
+        "siteId": "demo-crossing-3900",
+        "corridorId": "nh16-bhubaneswar",
+        "geometryVersion": "nh16-centreline/1:6501",
+        "revision": 1,
+        "direction": 1,
+        "fromM": 3900,
+        "toM": 3950,
+        "reason": "obstructed-view",
+        "source": "synthetic-review",
+        "state": "reviewed",
+        "reviewedAtMs": 1797730200000,
+        "expiresAtMs": 1800322200000
+      },
+      {
+        "schema": "roadrelay.site/1",
+        "siteId": "demo-crossing-2100",
+        "corridorId": "nh16-bhubaneswar",
+        "geometryVersion": "nh16-centreline/1:6501",
+        "revision": 1,
+        "direction": 1,
+        "fromM": 2100,
+        "toM": 2140,
+        "reason": "limited-sight-distance",
+        "source": "synthetic-review",
+        "state": "reviewed",
+        "reviewedAtMs": 1797730200000,
+        "expiresAtMs": 1800322200000
+      }
+    ],
+    "clockShift": null,
+    "reports": [
+      {
+        "profile": "PA",
+        "hazard": "h1",
+        "observedAt": 60000,
+        "errorM": -3,
+        "online": true,
+        "reconnectAt": null,
+        "peer": null,
+        "uploadMs": 2000
+      },
+      {
+        "profile": "PB",
+        "hazard": "h1",
+        "observedAt": 120000,
+        "errorM": 0,
+        "online": true,
+        "reconnectAt": null,
+        "peer": null,
+        "uploadMs": 2000
+      }
+    ],
+    "rider": {
+      "id": "Approaching profile",
+      "startM": 1400,
+      "dir": 1,
+      "startAt": 240000,
+      "kph": 30,
+      "wet": false,
+      "accuracy": 8,
+      "noiseM": [0.4,-2.1,1.8,3,-0.6,-3.2,2.4,0,-1.5,1.1,4.2,-2.7],
+      "outages": [],
+      "speedKnown": true,
+      "pollPhaseMs": 2000
+    }
+  },
+  "truth": {"hazards":[{"id":"h1","kind":"Blind crossing","m":2120,"onset":0}]},
+  "expected": {
+    "policy": "crossing-policy/2",
+    "steps": [
+      {
+        "atMs": 240000,
+        "community": "no-confirmed-group",
+        "communityCount": 2,
+        "site": "beyond-horizon",
+        "siteId": "demo-crossing-2100",
+        "evidence": "",
+        "text": null,
+        "source": null,
+        "alert": "",
+        "gapM": []
+      },
+      {
+        "atMs": 264000,
+        "community": "no-confirmed-group",
+        "communityCount": 2,
+        "site": "site-ahead",
+        "siteId": "demo-crossing-2100",
+        "evidence": "reviewed-site",
+        "text": "Blind crossing ahead. View may be blocked.",
+        "source": "Offline site review · simulation",
+        "alert": "reviewed-site",
+        "gapM": [499.6]
+      },
+      {
+        "atMs": 265000,
+        "community": "no-confirmed-group",
+        "communityCount": 2,
+        "site": "site-ahead",
+        "siteId": "demo-crossing-2100",
+        "evidence": "reviewed-site",
+        "text": "Blind crossing ahead. View may be blocked.",
+        "source": "Offline site review · simulation",
+        "alert": "",
+        "gapM": [493.8]
+      },
+      {
+        "atMs": 324000,
+        "community": "no-confirmed-group",
+        "communityCount": 2,
+        "site": "site-close",
+        "siteId": "demo-crossing-2100",
+        "evidence": "",
+        "text": null,
+        "source": null,
+        "alert": "",
+        "gapM": []
+      },
+      {
+        "atMs": 330000,
+        "community": "no-confirmed-group",
+        "communityCount": 2,
+        "site": "passed",
+        "siteId": "demo-crossing-2100",
+        "evidence": "",
+        "text": null,
+        "source": null,
+        "alert": "",
+        "gapM": []
+      },
+      {
+        "atMs": 390000,
+        "community": "no-confirmed-group",
+        "communityCount": 2,
+        "site": "beyond-horizon",
+        "siteId": "demo-crossing-2100",
+        "evidence": "",
+        "text": null,
+        "source": null,
+        "alert": "",
+        "gapM": []
+      }
+    ],
+    "serverQuorumMs": null,
+    "clientQuorumMs": null,
+    "communityFirstAheadMs": null,
+    "siteFirstAheadMs": 264000,
+    "brakeAtMs": 323974.0740740741,
+    "marginMs": 59974.0740740741,
+    "outcome": "timely"
+  }
+}

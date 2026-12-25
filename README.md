@@ -2,6 +2,53 @@
 
 **Road Safety Hackathon 2027 · IIT Madras · Theme 2: Protecting Two-Wheeler Riders and Pedestrians**
 
+> *The first rider of the morning reaches a blind crossing. The phone is offline. Who was supposed to send the third report?*
+
+RoadRelay warns a two-wheeler rider after three other riders report the same place. That stops one false tap from alarming everyone, and it leaves the first rider with nothing. **Crossing Check** adds a second, separate source: a person reviews a blind crossing once, while parked, and the record stays on the phone. It never counts as a rider's vote, it covers one direction, and it expires.
+
+![Test a blind crossing](docs/screens/v10-crossing.png)
+
+## Review it in 60 seconds
+
+```bash
+npm ci && npm run build && npm start
+```
+
+Node 22.14 or later. No API key, no account. Open **http://localhost:3000/** and:
+
+1. Press **Test a blind crossing**. Two riders reported it, so the rider gets no warning.
+2. Scroll to **Check the site while parked**. Press **Save draft**, then **Mark reviewed and install**. The answer turns to **Yes**, and the count stays at 2 of 3.
+3. Turn your network off and reload. The page still works. Press **Disconnect the rider**: the advisory still comes.
+4. Press **Expire the review**, or open **More inputs** and reverse the approach. The advisory goes away.
+5. Under **What if the third report is one millisecond late?** press **Move receipt past the poll**.
+
+The same check without the app, exit code 1 if anything differs:
+
+```bash
+npm run crossing
+```
+
+| Simulated, 4,800 rides per kind of warning | Blind crossings warned in time | Wrong alerts per 100 rides |
+| --- | --- | --- |
+| Riders' reports only | 280 of 3,833 (7.3%) | 9.8 |
+| **Reports + site review** | **1,978 of 3,833 (51.6%)** | **40.0** |
+| Reports + a simple 300 m alert | 2,221 of 3,833 (57.9%) | 235.1 |
+| Reports + a 300 m alert that checks direction | 1,977 of 3,833 (51.6%) | 51.3 |
+
+**It failed our own test.** We had allowed 0.5 extra wrong alerts per 100 rides, and site reviews added 30.2. Nearly nine in ten of the wrong review alerts came from a record that was wrong, so a pilot has to start with the survey. The last row shows that a record plus one direction check does most of the work of our longer logic. This is the second trial. Reviews of the first found bugs, so we fixed them, [wrote the new rules down](docs/Crossing-Protocol.md#trial-2-declared-before-its-run) and used new seeds. [Trial 1 is kept](docs/results/trial-1). Everything here is simulated, the crossing is invented, and nobody has tested it on a road.
+
+| | |
+| --- | --- |
+| Submission | [One-page idea](docs/submission/RoadRelay-Crossing-Check-Idea.pdf) · [8-slide deck](docs/submission/RoadRelay-Crossing-Check-Deck.pdf) · [Captioned demo, under 2 minutes](demo/RoadRelay-Crossing-Check.mp4) |
+| Check a claim | [Every claim with its file, command and limit](docs/Claims.md) · [All known problems](docs/Known-Cons.md) |
+| Build on it | [Example consumer and fixtures](examples/crossing/README.md): add a second crossing without changing code |
+| Run a pilot | [Roles, cost and stop rules](docs/Pilot.md) |
+| Code | [Decision](src/crossing.ts) · [Records and storage](src/crossingPack.ts) · [Replay and scoring](src/evaluate/crossing.ts) |
+
+**Team Autominds:** Rupesh Kumar V S (lead), Rohit S, Abisheak S.
+
+## The whole app
+
 RoadRelay is a web app that turns one rider's pothole report into a warning for every rider behind them, and tells the next rider how far they need to stop. A report becomes a warning only after three different riders confirm the same spot. A phone without data keeps its warnings and can hand a report to another phone by QR code or SMS; the report reaches the group when either phone has data, and the server counts it once. Around that core sit a what-if planner, a pre-ride check, rider and case chat rooms, an optional account with saved history, and a page of real government road-safety statistics.
 
 ![RoadRelay landing page](docs/screens/v9-landing.webp)
@@ -87,6 +134,7 @@ Every step is explained with its formulas in [section 7](#7-algorithms-in-full),
 | Link between case rooms and official black spots | **Not built, blocked** | Same reason. |
 | Weather, flood and waterlogging data | **Not built** | Sources exist (IMD, ISRO Bhuvan, MOSDAC). Not integrated. |
 | Native iOS or Android app | **Not built** | It is a web app that installs from the browser. |
+| Crossing Check (site reviews on the phone) | **Works, synthetic** | Isolated rehearsal in the Relay lab. Not connected to Live GPS or real groups. More timely warnings and more wrong ones; its own improvement gate failed. |
 | Warning-timing experiment (Relay lab) | **Works, synthetic** | 1,200 synthetic scenarios, four paired conditions, rules declared before the run. Measures timing, not crashes. |
 | Bounded-span grouping (fixes 50 m edge splits) | **Implemented, not switched on** | Better on every synthetic boundary and adverse case; live server still uses 50 m segments. |
 | Research modules (Kalman, HMM, Beta, CUSUM, Kaplan–Meier, wavelets, RF/XGBoost) | **Experimental, off** | Tested on synthetic data only. Not used by the app. |
@@ -1069,7 +1117,7 @@ The effectiveness and research outputs are byte-identical on rerun.
 
 ### 8.9 Tests and what the numbers mean
 
-**Test suite.** 185 Node tests and 74 browser tests (Playwright, Chromium) pass locally on 20 Dec 2026. CI runs lint, Node tests, type-check, production build and the browser suite on every push. One browser test, the account offline-retry upload, failed once in CI and passed on re-run. That points at timing, but a single re-run does not prove a flake, so it is tracked as an open risk.
+**Test suite.** 291 Node tests and 90 browser tests, all passing on 25 December 2026 (Node 22.24, Chromium). CI runs lint, Node tests, type-check, production build and the browser suite on every push. One browser test, the account offline-retry upload, failed once in CI and passed on re-run. That points at timing, but a single re-run does not prove a flake, so it is tracked as an open risk.
 
 **What the numbers above are, and are not.** They come from simulated and public-GPS-based tests of the decision logic. They show the logic behaves as designed under the stated noise. They do not show that riders are safer, that the warnings change behaviour, or that sensors on a real motorbike behave like the simulated ones.
 
@@ -1144,7 +1192,7 @@ No entry can be promised a win, and the official judging rubric was not independ
 - **Plain explanations.** Each warning names its cause. The what-if planner and the pre-ride cap show their working.
 - **Privacy by construction.** Phone coordinates stay on the phone. The relay stores hashes, not names. Account data can be downloaded or deleted.
 - **Honest data handling.** Source, licence position, checksum and checks are shown to the user. Blocked data is recorded as blocked.
-- **Tested.** 185 Node tests, 74 browser tests, reproducible benchmark and evidence scripts.
+- **Tested.** 291 Node tests, 90 browser tests, reproducible benchmark and evidence scripts.
 - **Inclusive details.** Hindi and Odia voice calls, one-handed bottom tabs, a no-account mode, 320 px layouts.
 
 ## 12. Cons, in depth
@@ -1280,6 +1328,11 @@ npm run dev        # Vite only, for UI iteration
 npm run check      # lint, Node tests, type-check and build
 npx playwright install chromium
 npm run test:e2e   # browser tests against a production server on port 4199
+npm run crossing        # replay 21 crossing cases: every change on the screen, alert and distance
+npm run crossing:trial  # repeat the 1,200-scenario crossing trial, about 1 minute
+npm run crossing:bench  # decision time by number of installed reviews
+npm run submission      # rebuild the deck and one-page idea from the results
+npm run release         # source ZIP from the committed tree, checked for secrets
 npm run data:all   # official data: download, build, verify, report (needs pdftotext)
 ```
 

@@ -1,0 +1,213 @@
+{
+  "schema": "roadrelay.crossing-case/1",
+  "id": "pothole-and-crossing",
+  "title": "A confirmed pothole before a reviewed crossing",
+  "provenance": "Synthetic scenario. Report-based only; RoadRelay has no pedestrian detection.",
+  "epochMs": 1797816600000,
+  "inputs": {
+    "recipientOfflineFromMs": null,
+    "road": "matched",
+    "corridorId": "nh16-bhubaneswar",
+    "sites": [
+      {
+        "schema": "roadrelay.site/1",
+        "siteId": "demo-crossing-3900",
+        "corridorId": "nh16-bhubaneswar",
+        "geometryVersion": "nh16-centreline/1:6501",
+        "revision": 1,
+        "direction": 1,
+        "fromM": 3900,
+        "toM": 3950,
+        "reason": "obstructed-view",
+        "source": "synthetic-review",
+        "state": "reviewed",
+        "reviewedAtMs": 1797730200000,
+        "expiresAtMs": 1800322200000
+      }
+    ],
+    "clockShift": null,
+    "reports": [
+      {
+        "profile": "PA",
+        "hazard": "h2",
+        "observedAt": 60000,
+        "errorM": -3,
+        "online": true,
+        "reconnectAt": null,
+        "peer": null,
+        "uploadMs": 2000
+      },
+      {
+        "profile": "PB",
+        "hazard": "h2",
+        "observedAt": 120000,
+        "errorM": 0,
+        "online": true,
+        "reconnectAt": null,
+        "peer": null,
+        "uploadMs": 2000
+      },
+      {
+        "profile": "PC",
+        "hazard": "h2",
+        "observedAt": 180000,
+        "errorM": 3,
+        "online": true,
+        "reconnectAt": null,
+        "peer": null,
+        "uploadMs": 2000
+      }
+    ],
+    "rider": {
+      "id": "Approaching profile",
+      "startM": 3100,
+      "dir": 1,
+      "startAt": 240000,
+      "kph": 35,
+      "wet": false,
+      "accuracy": 8,
+      "noiseM": [0.4,-2.1,1.8,3,-0.6,-3.2,2.4,0,-1.5,1.1,4.2,-2.7],
+      "outages": [],
+      "speedKnown": true,
+      "pollPhaseMs": 2000
+    }
+  },
+  "truth": {
+    "hazards": [
+      {"id":"h1","kind":"Blind crossing","m":3920,"onset":0},
+      {"id":"h2","kind":"Pothole","m":3712,"onset":0}
+    ]
+  },
+  "expected": {
+    "policy": "crossing-policy/2",
+    "steps": [
+      {
+        "atMs": 240000,
+        "community": "none-ahead",
+        "communityCount": 0,
+        "site": "beyond-horizon",
+        "siteId": "demo-crossing-3900",
+        "evidence": "",
+        "text": null,
+        "source": null,
+        "alert": "",
+        "gapM": []
+      },
+      {
+        "atMs": 254000,
+        "community": "confirmed-ahead",
+        "communityCount": 0,
+        "site": "beyond-horizon",
+        "siteId": "demo-crossing-3900",
+        "evidence": "community",
+        "text": "Pothole ahead.",
+        "source": "3 rider reports",
+        "alert": "community",
+        "gapM": [462.1]
+      },
+      {
+        "atMs": 255000,
+        "community": "confirmed-ahead",
+        "communityCount": 0,
+        "site": "beyond-horizon",
+        "siteId": "demo-crossing-3900",
+        "evidence": "community",
+        "text": "Pothole ahead.",
+        "source": "3 rider reports",
+        "alert": "",
+        "gapM": [451.2]
+      },
+      {
+        "atMs": 271000,
+        "community": "confirmed-ahead",
+        "communityCount": 0,
+        "site": "site-ahead",
+        "siteId": "demo-crossing-3900",
+        "evidence": "community, reviewed-site",
+        "text": "Pothole ahead. Blind crossing ahead. View may be blocked.",
+        "source": "3 rider reports, Offline site review · simulation",
+        "alert": "reviewed-site",
+        "gapM": [298.6,498.6]
+      },
+      {
+        "atMs": 272000,
+        "community": "confirmed-ahead",
+        "communityCount": 0,
+        "site": "site-ahead",
+        "siteId": "demo-crossing-3900",
+        "evidence": "community, reviewed-site",
+        "text": "Pothole ahead. Blind crossing ahead. View may be blocked.",
+        "source": "3 rider reports, Offline site review · simulation",
+        "alert": "",
+        "gapM": [290.4,490.4]
+      },
+      {
+        "atMs": 302000,
+        "community": "confirmed-nearby",
+        "communityCount": 0,
+        "site": "site-ahead",
+        "siteId": "demo-crossing-3900",
+        "evidence": "reviewed-site",
+        "text": "Blind crossing ahead. View may be blocked.",
+        "source": "Offline site review · simulation",
+        "alert": "",
+        "gapM": [195.4]
+      },
+      {
+        "atMs": 308000,
+        "community": "none-ahead",
+        "communityCount": 0,
+        "site": "site-ahead",
+        "siteId": "demo-crossing-3900",
+        "evidence": "reviewed-site",
+        "text": "Blind crossing ahead. View may be blocked.",
+        "source": "Offline site review · simulation",
+        "alert": "",
+        "gapM": [140.4]
+      },
+      {
+        "atMs": 322000,
+        "community": "none-ahead",
+        "communityCount": 0,
+        "site": "site-close",
+        "siteId": "demo-crossing-3900",
+        "evidence": "",
+        "text": null,
+        "source": null,
+        "alert": "",
+        "gapM": []
+      },
+      {
+        "atMs": 329000,
+        "community": "none-ahead",
+        "communityCount": 0,
+        "site": "passed",
+        "siteId": "demo-crossing-3900",
+        "evidence": "",
+        "text": null,
+        "source": null,
+        "alert": "",
+        "gapM": []
+      },
+      {
+        "atMs": 379000,
+        "community": "none-ahead",
+        "communityCount": 0,
+        "site": "beyond-horizon",
+        "siteId": "demo-crossing-3900",
+        "evidence": "",
+        "text": null,
+        "source": null,
+        "alert": "",
+        "gapM": []
+      }
+    ],
+    "serverQuorumMs": null,
+    "clientQuorumMs": null,
+    "communityFirstAheadMs": null,
+    "siteFirstAheadMs": 271000,
+    "brakeAtMs": 321819.7530864198,
+    "marginMs": 50819.753086419776,
+    "outcome": "timely"
+  }
+}
