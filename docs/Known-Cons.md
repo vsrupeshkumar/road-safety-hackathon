@@ -186,3 +186,4 @@ Status key: `open` unless noted.
 | X12 | Two phones that edit the same record apart can disagree. A withdrawal with a lower number is refused by a phone that holds a higher one. Only a shared issuer would solve this. | open |
 | X13 | With a stated accuracy of 50 m and a slow rider, the direction stays uncertain and the review gives no warning. That is a missed warning, chosen over a wrong one. | by design |
 | X14 | A phone clock that jumps forward by more than 10 minutes can repeat an alert, and it makes a review expire early. A clock set back cannot make an expired review valid again. | open |
+| X15 | The phone keeps two copies of its records and reads the second only when the first is damaged. If the first is valid but older, the second is ignored. No crash in 60,000 simulated storage failures led to this, but someone editing browser storage could cause it. | open |
