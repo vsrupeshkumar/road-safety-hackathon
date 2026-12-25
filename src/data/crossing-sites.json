@@ -1,0 +1,20 @@
+{
+  "note": "Synthetic site fixture, authored independently of the scenario presets. The interval is not a surveyed or verified hazardous location. p13 places its fictional crossing at 3,920 m as a deliberately matched test case, so agreement between the two proves nothing about general performance.",
+  "sites": [
+    {
+      "schema": "roadrelay.site/1",
+      "siteId": "demo-crossing-3900",
+      "corridorId": "nh16-bhubaneswar",
+      "geometryVersion": "nh16-centreline/1:6501",
+      "revision": 1,
+      "direction": 1,
+      "fromM": 3900,
+      "toM": 3950,
+      "reason": "obstructed-view",
+      "source": "synthetic-review",
+      "state": "reviewed",
+      "reviewedAtMs": 1797730200000,
+      "expiresAtMs": 1800322200000
+    }
+  ]
+}

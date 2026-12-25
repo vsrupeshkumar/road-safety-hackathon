@@ -135,7 +135,7 @@ export function serverState(ds: Delivery[], t: number) {
 
 // ---------------------------------------------------------------- riders
 export type Gaussian = () => number
-function trueM(r: RiderPlan, t: number) {
+export function trueM(r: RiderPlan, t: number) {
   const dt = t - r.startAt
   if (r.trace) {
     const pts = r.trace
@@ -150,9 +150,9 @@ function trueM(r: RiderPlan, t: number) {
   }
   return r.startM + r.dir * (r.kph / 3.6) * (dt / 1000)
 }
-const traceHasReading = (r: RiderPlan, t: number) =>
+export const traceHasReading = (r: RiderPlan, t: number) =>
   !r.trace || r.trace.some(([ms]) => Math.abs(ms - (t - r.startAt)) < 1)
-const riderEnd = (r: RiderPlan) =>
+export const riderEnd = (r: RiderPlan) =>
   r.startAt + (r.trace ? r.trace[r.trace.length - 1][0] : 150000)
 
 export function stopDistance(kph: number, wet: boolean | null, reaction = timingSettings.reactionSeconds) {
@@ -185,8 +185,8 @@ export type Outcome = {
 }
 export type FalseAlert = { condition: Condition; scenario: string; rider: string; at: number; kind: 'wrong-hazard' | 'passed' | 'phantom' | 'wrong-direction' }
 
-type Spot = { m: number; key: string; count: number; kind: Kind; confirmed: boolean; last: number }
-function spotsAt(ds: Delivery[], pollAt: number): Spot[] {
+export type Spot = { m: number; key: string; count: number; kind: Kind; confirmed: boolean; last: number }
+export function spotsAt(ds: Delivery[], pollAt: number): Spot[] {
   return serverState(ds, pollAt).map((g) => ({
     m: Math.min(lengthM, g.segment * 50 + 25),
     key: `${g.segment}-${g.kind}`,
@@ -215,7 +215,7 @@ export type RunResult = {
   frames: Record<string, { t: number; trueM: number; readM: number | null; dir: number; shown: string | null; state: string }[]>
 }
 
-const pollMs = 5000
+export const pollMs = 5000
 export function runScenario(s: Scenario, options: { frames?: boolean } = {}): RunResult {
   const dsC = deliveries(s, false)
   const dsD = deliveries(s, true)
