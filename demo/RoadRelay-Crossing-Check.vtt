@@ -1,0 +1,52 @@
+WEBVTT
+
+00:00:00.001 --> 00:00:07.515
+The first rider of the morning reaches a blind crossing. Who was supposed to send the third report?
+
+00:00:07.515 --> 00:00:14.019
+RoadRelay warns a rider after three people report the same place. Here only two did. The rider gets no warning.
+
+00:00:14.019 --> 00:00:20.519
+The view of the crossing is blocked. The phone says only that no warning is confirmed. It never says the road is clear.
+
+00:00:20.519 --> 00:00:29.536
+What if the third report comes late? The phone asks every 5 seconds. This one lands just in time: seen at 317 s.
+
+00:00:29.536 --> 00:00:39.015
+One millisecond later, the phone sees it at 322 s. That is after the modelled braking point. Too late.
+
+00:00:39.015 --> 00:00:46.659
+A blocked view does not change every morning. So one person can check the site while parked and save it on the phone.
+
+00:00:46.659 --> 00:00:52.583
+Choose the direction, say what blocks the view, set an expiry date. A draft warns no one.
+
+00:00:52.583 --> 00:00:58.346
+Now the record is on the phone. Next we cut this browser's network for real and reload the page.
+
+00:00:58.346 --> 00:01:03.574
+Network off. The page and the record came back from this device.
+
+00:01:03.574 --> 00:01:14.528
+The rider's phone has no data either. The advisory comes 50.8 s before the braking point. Still 2 of 3 reports: a review is not a vote.
+
+00:01:14.528 --> 00:01:20.001
+Now try to break it. The review expires, and the advisory is gone.
+
+00:01:20.001 --> 00:01:22.145
+With a valid date it is back. Next, the rider comes from the other side.
+
+00:01:22.145 --> 00:01:27.531
+The record covers one direction. From the other side, the phone stays silent.
+
+00:01:27.531 --> 00:01:36.000
+Does it hold up? In 4,800 simulated rides, timely warnings rose from 280 to 1,978 of 3,833 blind crossings.
+
+00:01:36.000 --> 00:01:45.513
+Wrong alerts rose too, from 9.8 to 40.0 per 100 rides. That failed our own limit. Most came from wrong site records.
+
+00:01:45.513 --> 00:01:50.501
+Any developer can export this run, replay it from the command line, and see the first difference.
+
+00:01:50.501 --> 00:01:56.500
+Next: two parked phones, then a closed course. Would an operator still send a reviewer in month twelve?
