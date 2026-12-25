@@ -172,7 +172,7 @@ function related(c: CrossingCase) {
 function check(value: unknown): ParsedCase {
   try {
     const schema = (value as { schema?: unknown } | null)?.schema
-    if (typeof schema === 'string' && schema !== caseSchema) throw new Refused('wrong-schema', `schema: this version reads ${caseSchema}`)
+    if (typeof value === 'object' && value !== null && schema !== caseSchema) throw new Refused('wrong-schema', `schema: this version reads ${caseSchema}`)
     const c = wholeCase(value, '')
     related(c)
     return { ok: true, case: c }

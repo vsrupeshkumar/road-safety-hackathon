@@ -84,7 +84,10 @@ export function ingest(store: SiteStore, sites: readonly unknown[], nowMs: numbe
     if (seen.has(siteId)) return refuse('duplicate-site', siteId)
     seen.add(siteId)
     if (input.state === 'draft') return refuse('draft-in-pack', siteId)
-    if (input.reviewedAtMs > nowMs) return refuse('future-review', siteId)
+    // A withdrawal can only take a warning away, so a slow clock must not block it.
+    if (input.state !== 'withdrawn' && input.reviewedAtMs > nowMs) return refuse('future-review', siteId)
+    // The last revision number is kept for a withdrawal. Otherwise nothing could follow it.
+    if (input.state !== 'withdrawn' && input.revision >= reviewLimits.maxRevision) return refuse('revision-exhausted', siteId)
     const held = records.get(siteId)
     if (held && input.revision < held.revision) return refuse('stale-revision', siteId)
     if (held && input.revision === held.revision) {
@@ -120,6 +123,7 @@ export const nextRevision = (store: SiteStore, siteId: string) =>
 export function installDraft(store: SiteStore, nowMs: number): Transition {
   if (!store.draft) return refuse('not-installed')
   const review: SiteReview = { ...store.draft, state: 'reviewed', revision: nextRevision(store, store.draft.siteId) }
+  if (review.revision >= reviewLimits.maxRevision) return refuse('revision-exhausted', review.siteId)
   if (nowMs >= review.expiresAtMs) return refuse('expired-review', review.siteId)
   const result = ingest(store, [review], nowMs)
   return result.ok ? { ...result, store: { ...result.store, draft: null } } : result
@@ -191,10 +195,14 @@ export type Loaded = {
 }
 export type Saved =
   | { ok: true; store: SiteStore; changed: string[]; unchanged: string[] }
-  | { ok: false; reason: Refusal | 'storage-unavailable' | 'write-failed'; store: SiteStore; siteId?: string; detail?: string[] }
+  /** storage-corrupt: both copies are damaged, so withdrawals may have been lost. An old pack
+   * could then bring a withdrawn review back. Nothing is written until reset() is called. */
+  | { ok: false; reason: Refusal | 'storage-unavailable' | 'storage-corrupt' | 'write-failed'; store: SiteStore; siteId?: string; detail?: string[] }
 
 /** All writes go through commit(): read the newest copy, apply one transition to it, write
- * it, read it back. The previous version stays in place when any step fails. */
+ * it, read it back. The previous version stays in place when any step fails. The mirror is
+ * removed before the main copy changes and written again after, so it is never older than
+ * the main copy. An older mirror could bring back a withdrawn review. */
 export function createRepository(getStorage: () => StorageLike, key = storeKey) {
   const mirror = `${key}:mirror`
   const read = (raw: string | null): SiteStore | null => {
@@ -222,23 +230,39 @@ export function createRepository(getStorage: () => StorageLike, key = storeKey) 
   function commitNow(change: (current: SiteStore) => Transition): Saved {
     const before = load()
     if (before.status === 'unavailable') return { ok: false, reason: 'storage-unavailable', store: before.store }
+    if (before.status === 'corrupt') return { ok: false, reason: 'storage-corrupt', store: before.store }
     const result = change(before.store)
     if (!result.ok) return { ...result, store: before.store }
     const raw = JSON.stringify(result.store)
+    const old = before.status === 'empty' ? null : JSON.stringify(before.store)
     try {
       const storage = getStorage()
-      storage.setItem(key, raw)
-      if (storage.getItem(key) !== raw) throw Error('Write not kept')
-      try {
-        storage.setItem(mirror, raw)
-      } catch {
-        // An outdated mirror could bring back a withdrawn review. No mirror is safer.
-        storage.removeItem(mirror)
+      const put = (value: string) => {
+        storage.setItem(key, value)
+        if (storage.getItem(key) !== value) throw Error('Write not kept')
       }
-      return { ok: true, store: result.store, changed: result.changed, unchanged: result.unchanged }
+      // The mirror is the only good copy here. Repair the main copy before touching it.
+      if (before.status === 'recovered') put(old as string)
+      try {
+        storage.removeItem(mirror)
+        put(raw)
+      } catch (error) {
+        if (old === null) storage.removeItem(key)
+        else {
+          if (storage.getItem(key) !== old) storage.setItem(key, old)
+          storage.setItem(mirror, old)
+        }
+        throw error
+      }
     } catch {
       return { ok: false, reason: 'write-failed', store: load().store }
     }
+    try {
+      getStorage().setItem(mirror, raw)
+    } catch {
+      // No room for a second copy. The main copy is complete.
+    }
+    return { ok: true, store: result.store, changed: result.changed, unchanged: result.unchanged }
   }
   /** Serialised across tabs where the browser has Web Locks. */
   async function commit(change: (current: SiteStore) => Transition): Promise<Saved> {
@@ -248,8 +272,8 @@ export function createRepository(getStorage: () => StorageLike, key = storeKey) 
   function reset() {
     try {
       const storage = getStorage()
-      storage.removeItem(key)
       storage.removeItem(mirror)
+      storage.removeItem(key)
       return true
     } catch {
       return false

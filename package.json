@@ -14,6 +14,7 @@
     "lint": "biome lint src scripts tests server.mjs playwright.config.ts vite.config.ts",
     "check": "npm run lint && npm test && npm run build",
     "test:e2e": "playwright test",
+    "crossing": "node --experimental-strip-types scripts/check-crossing.mjs verify examples/crossing/fixtures",
     "data:discover": "node scripts/data/pipeline.mjs discover",
     "data:download": "node scripts/data/pipeline.mjs download",
     "data:validate": "node scripts/data/pipeline.mjs validate",

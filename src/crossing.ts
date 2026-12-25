@@ -156,18 +156,20 @@ export type CrossingDecision = {
   announce: Evidence[]
   direction: Direction
 }
-/** One approach to one site. endedAtMs is null while the approach is still running. */
-type Episode = { siteId: string; startedAtMs: number; endedAtMs: number | null }
+/** One approach to one site or group segment. endedAtMs is null while it is still running.
+ * seenAtMs is the last time the phone could tell where it was relative to it. */
+export type Episode = { id: string; m?: number; startedAtMs: number; seenAtMs: number; endedAtMs: number | null }
 export type CrossingState = Readonly<{
   track: readonly Reading[]
   /** Highest clock value seen. An expired review must not revive when a clock goes back. */
   highWaterMs: number
   lastFix: Reading | null
   episodes: readonly Episode[]
-  communityKey: string | null
+  /** The same for confirmed groups. m is kept so an approach can end after the group is gone. */
+  groups: readonly Episode[]
 }>
 export const initialState = (highWaterMs = 0): CrossingState => ({
-  track: [], highWaterMs, lastFix: null, episodes: [], communityKey: null,
+  track: [], highWaterMs, lastFix: null, episodes: [], groups: [],
 })
 
 export const crossingSettings = {
@@ -177,6 +179,14 @@ export const crossingSettings = {
   maxAccuracyM: 50,
   /** A site may be announced again only after this long and after its approach ended. */
   rearmMs: 60_000,
+  /** Leaving the horizon ends an approach only this far outside it, so a queue or GPS noise
+   * at 500 m does not start a second one. The same as the worst accepted accuracy. */
+  leaveM: 50,
+  /** With no usable position near a site for this long, the old approach is over. */
+  forgetMs: 10 * 60_000,
+  /** A group segment and one reviewed interval this close share a single alert. Each keeps
+   * its own line, because the positions alone cannot prove they are the same crossing. */
+  adjacentM: 25,
   /** Clock jitter below this is not a rollback. */
   rollbackToleranceMs: 1000,
   segmentHalfM: 25,
@@ -202,14 +212,16 @@ const rank: Record<string, number> = {
   passed: 9, 'beyond-horizon': 10,
 }
 
-function considerSite(site: SiteReview, m: number, accuracy: number, dir: Direction, nowMs: number): Candidate {
-  const status = reviewStatus(site, nowMs)
+function considerSite(site: SiteReview, m: number, accuracy: number, dir: Direction, nowMs: number, highWaterMs: number): Candidate {
+  const now = reviewStatus(site, nowMs)
+  // Any clock step back, however small, must not revive a review that was seen to expire.
+  const status = now === 'valid' && highWaterMs >= site.expiresAtMs ? 'expired' : now
   const out = (decision: SiteDecision, gap: number) =>
-    ({ decision, gap, siteId: site.siteId, rank: rank[decision.reason] })
+    ({ decision, gap, siteId: site?.siteId, rank: rank[decision.reason] })
+  if (status === 'invalid') return out({ state: 'suppressed', reason: 'review-invalid', siteId: site?.siteId }, Infinity)
   // Distance regardless of direction, to decide whether the record is relevant at all.
   const span = m < site.fromM ? site.fromM - m : m > site.toM ? m - site.toM : 0
   const siteId = site.siteId
-  if (status === 'invalid') return out({ state: 'suppressed', reason: 'review-invalid', siteId }, Infinity)
   if (span > crossingSettings.horizonM) return out({ state: 'suppressed', reason: 'beyond-horizon', siteId }, span)
   if (status !== 'valid') return out({ state: 'suppressed', reason: `review-${status}`, siteId }, span)
   if (!dir) return out({ state: 'nearby', reason: 'direction-uncertain', siteId, gapM: span }, span)
@@ -232,11 +244,12 @@ function decideSite(input: CrossingInput, state: CrossingState, track: Reading[]
   if (input.road !== 'matched') return none(input.road === 'ambiguous' ? 'road-ambiguous' : 'off-road')
   const seen = input.fix ?? state.lastFix
   if (!seen) return none('gps-missing')
+  if (!input.fix && !fresh(seen, input.nowMs)) return none('gps-stale')
   if (!(seen.accuracy >= 0 && seen.accuracy <= crossingSettings.maxAccuracyM)) return none('gps-coarse')
   if (!fresh(end, input.nowMs)) return none('gps-stale')
   const { dir, m } = estimate(track, input.nowMs)
   const all = input.sites
-    .map((s) => considerSite(s, m, (end as Reading).accuracy, dir, input.nowMs))
+    .map((s) => considerSite(s, m, (end as Reading).accuracy, dir, input.nowMs, state.highWaterMs))
     .sort((a, b) => a.rank - b.rank || a.gap - b.gap || (a.siteId < b.siteId ? -1 : 1))
   return { best: all[0].decision, all }
 }
@@ -257,23 +270,51 @@ function decideCommunity(input: CrossingInput, track: Reading[]): CommunityDecis
 }
 
 /** One 50 m group segment and one reviewed interval describe the same crossing only when
- * they overlap and no other reviewed interval ahead overlaps that segment too. */
-function sameCrossing(c: CommunityDecision, s: SiteDecision, all: Candidate[], sites: readonly SiteReview[]) {
+ * they overlap and no other reviewed interval near or ahead overlaps that segment too.
+ * within widens the segment: 0 asks for a real overlap. */
+function sameCrossing(c: CommunityDecision, s: SiteDecision, all: Candidate[], sites: readonly SiteReview[], within = 0) {
   if (c.state !== 'ahead' || s.state !== 'ahead' || c.kind !== 'Blind crossing') return false
-  const half = crossingSettings.segmentHalfM
+  const reach = crossingSettings.segmentHalfM + within
   const hits = all.filter((x) => {
+    if (x.decision.state === 'suppressed') return false
     const site = sites.find((r) => r.siteId === x.siteId)
-    return x.decision.state === 'ahead' && site && site.fromM < c.m + half && site.toM > c.m - half
+    return site && site.fromM < c.m + reach && site.toM > c.m - reach
   })
   return hits.length === 1 && hits[0].siteId === s.siteId
 }
 
+const running = (episodes: readonly Episode[], id: string) => episodes.some((e) => e.id === id && e.endedAtMs === null)
+/** Brings the approaches up to date and says whether a new one begins with ahead.
+ * over tells if an approach has ended, or undefined when the phone cannot tell now. */
+function follow(
+  previous: readonly Episode[], over: (e: Episode) => boolean | undefined,
+  ahead: Pick<Episode, 'id' | 'm'> | null, nowMs: number,
+): { episodes: Episode[]; begins: boolean } {
+  const episodes = previous
+    .filter((e) => nowMs - e.seenAtMs < crossingSettings.forgetMs)
+    .map((e) => {
+      const ended = over(e)
+      if (ended === undefined) return e
+      return { ...e, seenAtMs: nowMs, endedAtMs: ended ? (e.endedAtMs ?? nowMs) : e.endedAtMs }
+    })
+  if (!ahead) return { episodes, begins: false }
+  const known = episodes.find((e) => e.id === ahead.id)
+  const others = episodes.filter((e) => e !== known)
+  // Ahead again soon after an end is noise at the horizon or a quick turn. It stays silent.
+  if (known && (known.endedAtMs === null || nowMs - known.endedAtMs < crossingSettings.rearmMs))
+    return { episodes: [...others, { ...known, endedAtMs: null }], begins: false }
+  return { episodes: [...others, { ...ahead, startedAtMs: nowMs, seenAtMs: nowMs, endedAtMs: null }], begins: true }
+}
+
 export function decideCrossing(input: CrossingInput, previous: CrossingState): { decision: CrossingDecision; next: CrossingState } {
-  const rolledBack = input.nowMs < previous.highWaterMs - crossingSettings.rollbackToleranceMs
-  const track = input.fix ? record([...previous.track], input.fix) : [...previous.track]
+  // A clock that is not a number cannot support a review either.
+  const rolledBack = !(input.nowMs >= previous.highWaterMs - crossingSettings.rollbackToleranceMs)
+  // Copied, so a caller that reuses one fix object cannot change the history.
+  const fix = input.fix && { ...input.fix }
+  const track = fix ? record([...previous.track], fix) : [...previous.track]
   const community = decideCommunity(input, track)
   const { best: site, all } = decideSite(input, previous, track, rolledBack)
-  const direction = estimate(track, input.nowMs).dir
+  const { dir: direction, m } = estimate(track, input.nowMs)
 
   const advisories: Advisory[] = []
   const merged = sameCrossing(community, site, all, input.sites)
@@ -296,48 +337,41 @@ export function decideCrossing(input: CrossingInput, previous: CrossingState): {
     })
 
   // One announcement per approach. An approach ends when the site is behind the rider,
-  // out of the horizon, or the rider has credibly turned round.
+  // well outside the horizon, or the rider has credibly turned round.
+  const end = track.at(-1)
+  const outside = crossingSettings.horizonM + crossingSettings.leaveM
+  const forSite = follow(previous.episodes, (e) => {
+    const now = all.find((x) => x.siteId === e.id)
+    if (!now || now.decision.reason.startsWith('review-')) return undefined
+    if (now.decision.reason === 'beyond-horizon') return now.gap > outside
+    return now.decision.reason === 'passed' || now.decision.reason === 'opposite-direction'
+  }, site.state === 'ahead' ? { id: site.siteId } : null, input.nowMs)
+  const forGroup = follow(previous.groups, (e) => {
+    if (!end || !fresh(end, input.nowMs)) return undefined
+    const gap = (e.m as number) - m
+    return Math.abs(gap) > outside || (direction !== 0 && gap * direction < -(crossingSettings.segmentHalfM + end.accuracy))
+  }, community.state === 'ahead' ? { id: community.key, m: community.m } : null, input.nowMs)
+  // Both sources would say the same words about one place. Whichever came first has said them.
+  const oneAlert = merged || sameCrossing(community, site, all, input.sites, crossingSettings.adjacentM)
+  const said = {
+    community: oneAlert && community.state === 'ahead' && running(previous.groups, community.key),
+    site: oneAlert && site.state === 'ahead' && running(previous.episodes, site.siteId),
+  }
   const announce: Evidence[] = []
-  let episodes = previous.episodes.map((e) => {
-    const now = all.find((x) => x.siteId === e.siteId)?.decision
-    const ended = !!now && ['passed', 'beyond-horizon', 'opposite-direction'].includes(now.reason)
-    return ended && e.endedAtMs === null ? { ...e, endedAtMs: input.nowMs } : e
-  })
-  if (site.state === 'ahead') {
-    const known = episodes.find((e) => e.siteId === site.siteId)
-    const rearmed = known?.endedAtMs != null && input.nowMs - known.endedAtMs >= crossingSettings.rearmMs
-    if (!known || rearmed) {
-      episodes = [
-        ...episodes.filter((e) => e.siteId !== site.siteId),
-        { siteId: site.siteId, startedAtMs: input.nowMs, endedAtMs: null },
-      ]
-      // Already on screen from the group for the same crossing: extra provenance, no new alert.
-      if (!(merged && community.state === 'ahead' && previous.communityKey === community.key))
-        announce.push('reviewed-site')
-    } else if (known.endedAtMs !== null) {
-      // Noise at the horizon or at the crossing itself. The same approach goes on, silently.
-      episodes = episodes.map((e) => (e === known ? { ...e, endedAtMs: null } : e))
-    }
-  }
-  const communityKey = community.state === 'ahead' ? community.key : null
-  if (communityKey && communityKey !== previous.communityKey) {
-    // The same crossing was already announced from its review: one approach, one alert.
-    const already = merged && site.state === 'ahead' && previous.episodes.some((e) => e.siteId === site.siteId && e.endedAtMs === null)
-    if (!already) announce.unshift('community')
-  }
+  if (forGroup.begins && !said.site) announce.push('community')
+  if (forSite.begins && !said.community && !(oneAlert && announce.length)) announce.push('reviewed-site')
   return {
     decision: {
       policy: policyVersion, community, site, advisories,
-      announce: merged && announce.length === 2 ? ['community'] : announce,
+      announce,
       direction,
     },
     next: {
       track,
-      highWaterMs: Math.max(previous.highWaterMs, input.nowMs),
-      lastFix: input.fix ?? previous.lastFix,
-      episodes,
-      // Keep the last key across a brief gap, so noise does not repeat an alert.
-      communityKey: communityKey ?? (input.community.some((s) => s.key === previous.communityKey && s.confirmed) ? previous.communityKey : null),
+      highWaterMs: Number.isFinite(input.nowMs) ? Math.max(previous.highWaterMs, input.nowMs) : previous.highWaterMs,
+      lastFix: fix ?? previous.lastFix,
+      episodes: forSite.episodes,
+      groups: forGroup.episodes,
     },
   }
 }

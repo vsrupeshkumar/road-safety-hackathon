@@ -1,0 +1,35 @@
+{
+  "note": "Synthetic reviews for the example consumer. The second one is only data. No code knows about it.",
+  "sites": [
+    {
+      "schema": "roadrelay.site/1",
+      "siteId": "demo-crossing-3900",
+      "corridorId": "nh16-bhubaneswar",
+      "geometryVersion": "nh16-centreline/1:6501",
+      "revision": 1,
+      "direction": 1,
+      "fromM": 3900,
+      "toM": 3950,
+      "reason": "obstructed-view",
+      "source": "synthetic-review",
+      "state": "reviewed",
+      "reviewedAtMs": 1797730200000,
+      "expiresAtMs": 1800322200000
+    },
+    {
+      "schema": "roadrelay.site/1",
+      "siteId": "demo-crossing-2100",
+      "corridorId": "nh16-bhubaneswar",
+      "geometryVersion": "nh16-centreline/1:6501",
+      "revision": 1,
+      "direction": 1,
+      "fromM": 2100,
+      "toM": 2140,
+      "reason": "limited-sight-distance",
+      "source": "synthetic-review",
+      "state": "reviewed",
+      "reviewedAtMs": 1797730200000,
+      "expiresAtMs": 1800322200000
+    }
+  ]
+}
