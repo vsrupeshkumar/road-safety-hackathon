@@ -158,14 +158,25 @@ export type CrossingDecision = {
 }
 /** One approach to one site or group segment. endedAtMs is null while it is still running.
  * seenAtMs is the last time the phone could tell where it was relative to it. */
-export type Episode = { id: string; m?: number; startedAtMs: number; seenAtMs: number; endedAtMs: number | null }
+export type Episode = {
+  id: string
+  startedAtMs: number
+  seenAtMs: number
+  endedAtMs: number | null
+  /** Groups only: the segment centre, kept so an approach can end after the group is gone. */
+  m?: number
+  /** Groups only: whether the group reports a blind crossing. */
+  crossing?: boolean
+  /** Groups only: the one reviewed site that shares its alert with this group. */
+  siteId?: string
+}
 export type CrossingState = Readonly<{
   track: readonly Reading[]
   /** Highest clock value seen. An expired review must not revive when a clock goes back. */
   highWaterMs: number
   lastFix: Reading | null
   episodes: readonly Episode[]
-  /** The same for confirmed groups. m is kept so an approach can end after the group is gone. */
+  /** The same for confirmed groups. */
   groups: readonly Episode[]
 }>
 export const initialState = (highWaterMs = 0): CrossingState => ({
@@ -269,26 +280,25 @@ function decideCommunity(input: CrossingInput, track: Reading[]): CommunityDecis
   }
 }
 
-/** One 50 m group segment and one reviewed interval describe the same crossing only when
- * they overlap and no other reviewed interval near or ahead overlaps that segment too.
- * within widens the segment: 0 asks for a real overlap. */
-function sameCrossing(c: CommunityDecision, s: SiteDecision, all: Candidate[], sites: readonly SiteReview[], within = 0) {
-  if (c.state !== 'ahead' || s.state !== 'ahead' || c.kind !== 'Blind crossing') return false
+/** Whether a reviewed interval lies in a 50 m group segment, or within some metres of it. */
+function touches(sites: readonly SiteReview[], siteId: string, segmentM: number, within = 0) {
+  const site = sites.find((r) => r?.siteId === siteId)
   const reach = crossingSettings.segmentHalfM + within
-  const hits = all.filter((x) => {
-    if (x.decision.state === 'suppressed') return false
-    const site = sites.find((r) => r.siteId === x.siteId)
-    return site && site.fromM < c.m + reach && site.toM > c.m - reach
-  })
+  return !!site && site.fromM < segmentM + reach && site.toM > segmentM - reach
+}
+/** One group segment and one reviewed interval describe the same crossing only when they
+ * overlap and no other reviewed interval near or ahead overlaps that segment too. */
+function sameCrossing(c: CommunityDecision, s: SiteDecision, all: Candidate[], sites: readonly SiteReview[]) {
+  if (c.state !== 'ahead' || s.state !== 'ahead' || c.kind !== 'Blind crossing') return false
+  const hits = all.filter((x) => x.decision.state !== 'suppressed' && touches(sites, x.siteId, c.m))
   return hits.length === 1 && hits[0].siteId === s.siteId
 }
 
-const running = (episodes: readonly Episode[], id: string) => episodes.some((e) => e.id === id && e.endedAtMs === null)
 /** Brings the approaches up to date and says whether a new one begins with ahead.
  * over tells if an approach has ended, or undefined when the phone cannot tell now. */
 function follow(
   previous: readonly Episode[], over: (e: Episode) => boolean | undefined,
-  ahead: Pick<Episode, 'id' | 'm'> | null, nowMs: number,
+  ahead: Pick<Episode, 'id' | 'm' | 'crossing'> | null, nowMs: number,
 ): { episodes: Episode[]; begins: boolean } {
   const episodes = previous
     .filter((e) => nowMs - e.seenAtMs < crossingSettings.forgetMs)
@@ -350,16 +360,34 @@ export function decideCrossing(input: CrossingInput, previous: CrossingState): {
     if (!end || !fresh(end, input.nowMs)) return undefined
     const gap = (e.m as number) - m
     return Math.abs(gap) > outside || (direction !== 0 && gap * direction < -(crossingSettings.segmentHalfM + end.accuracy))
-  }, community.state === 'ahead' ? { id: community.key, m: community.m } : null, input.nowMs)
-  // Both sources would say the same words about one place. Whichever came first has said them.
-  const oneAlert = merged || sameCrossing(community, site, all, input.sites, crossingSettings.adjacentM)
-  const said = {
-    community: oneAlert && community.state === 'ahead' && running(previous.groups, community.key),
-    site: oneAlert && site.state === 'ahead' && running(previous.episodes, site.siteId),
+  }, community.state === 'ahead' ? { id: community.key, m: community.m, crossing: community.kind === 'Blind crossing' } : null, input.nowMs)
+  // Both sources say the same words about a crossing. Whichever came first has said them,
+  // even if it is only nearby by now. One group alert can stand for one reviewed site.
+  let groups = forGroup.episodes
+  const share = (group: Episode, siteId: string) => {
+    groups = groups.map((e) => (e === group ? { ...e, siteId } : e))
   }
+  const near = (siteId: string, group: Episode) =>
+    !!group.crossing && touches(input.sites, siteId, group.m as number, crossingSettings.adjacentM)
+  /** An alert from before the last pass does not stand for a new approach. */
+  const stands = (alert: Episode, earlier: Episode | undefined) =>
+    alert.endedAtMs === null && !((earlier?.endedAtMs ?? -Infinity) > alert.startedAtMs)
   const announce: Evidence[] = []
-  if (forGroup.begins && !said.site) announce.push('community')
-  if (forSite.begins && !said.community && !(oneAlert && announce.length)) announce.push('reviewed-site')
+  if (forGroup.begins) {
+    const group = groups.at(-1) as Episode
+    const before = previous.groups.find((e) => e.id === group.id)
+    // A site alert that would begin on this same decision has not been given yet.
+    const given = forSite.begins ? forSite.episodes.slice(0, -1) : forSite.episodes
+    const told = given.find((e) => stands(e, before) && near(e.id, group))
+    if (told) share(group, told.id)
+    else announce.push('community')
+  }
+  if (forSite.begins && site.state === 'ahead') {
+    const before = previous.episodes.find((e) => e.id === site.siteId)
+    const told = groups.find((e) => stands(e, before) && near(site.siteId, e) && (e.siteId ?? site.siteId) === site.siteId)
+    if (told) share(told, site.siteId)
+    else announce.push('reviewed-site')
+  }
   return {
     decision: {
       policy: policyVersion, community, site, advisories,
@@ -371,7 +399,7 @@ export function decideCrossing(input: CrossingInput, previous: CrossingState): {
       highWaterMs: Number.isFinite(input.nowMs) ? Math.max(previous.highWaterMs, input.nowMs) : previous.highWaterMs,
       lastFix: fix ?? previous.lastFix,
       episodes: forSite.episodes,
-      groups: forGroup.episodes,
+      groups,
     },
   }
 }

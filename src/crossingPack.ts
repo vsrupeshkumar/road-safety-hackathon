@@ -201,8 +201,8 @@ export type Saved =
 
 /** All writes go through commit(): read the newest copy, apply one transition to it, write
  * it, read it back. The previous version stays in place when any step fails. The mirror is
- * removed before the main copy changes and written again after, so it is never older than
- * the main copy. An older mirror could bring back a withdrawn review. */
+ * written before the main copy, so it is never the older one. An older mirror could bring
+ * back a withdrawn review, and a missing one could lose everything in a cut-off write. */
 export function createRepository(getStorage: () => StorageLike, key = storeKey) {
   const mirror = `${key}:mirror`
   const read = (raw: string | null): SiteStore | null => {
@@ -237,32 +237,44 @@ export function createRepository(getStorage: () => StorageLike, key = storeKey) 
     const old = before.status === 'empty' ? null : JSON.stringify(before.store)
     try {
       const storage = getStorage()
-      const put = (value: string) => {
-        storage.setItem(key, value)
-        if (storage.getItem(key) !== value) throw Error('Write not kept')
+      const put = (at: string, value: string) => {
+        storage.setItem(at, value)
+        if (storage.getItem(at) !== value) throw Error('Write not kept')
+      }
+      const mirrored = (value: string) => {
+        try {
+          put(mirror, value)
+        } catch {
+          // No room for a second copy. None is safer than an outdated one.
+          storage.removeItem(mirror)
+        }
       }
       // The mirror is the only good copy here. Repair the main copy before touching it.
-      if (before.status === 'recovered') put(old as string)
+      if (before.status === 'recovered') put(key, old as string)
+      mirrored(raw)
       try {
-        storage.removeItem(mirror)
-        put(raw)
+        try {
+          put(key, raw)
+        } catch {
+          // The second copy may be what fills the disk. The main copy matters more.
+          storage.removeItem(mirror)
+          put(key, raw)
+          mirrored(raw)
+        }
       } catch (error) {
-        if (old === null) storage.removeItem(key)
-        else {
+        if (old === null) {
+          storage.removeItem(mirror)
+          storage.removeItem(key)
+        } else {
           if (storage.getItem(key) !== old) storage.setItem(key, old)
-          storage.setItem(mirror, old)
+          mirrored(old)
         }
         throw error
       }
+      return { ok: true, store: result.store, changed: result.changed, unchanged: result.unchanged }
     } catch {
       return { ok: false, reason: 'write-failed', store: load().store }
     }
-    try {
-      getStorage().setItem(mirror, raw)
-    } catch {
-      // No room for a second copy. The main copy is complete.
-    }
-    return { ok: true, store: result.store, changed: result.changed, unchanged: result.unchanged }
   }
   /** Serialised across tabs where the browser has Web Locks. */
   async function commit(change: (current: SiteStore) => Transition): Promise<Saved> {
