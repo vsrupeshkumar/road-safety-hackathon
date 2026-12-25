@@ -214,4 +214,13 @@ Results: `docs/results/crossing-evaluation.json`. The interface uses the shorter
 
 ## Changes after the held-out run
 
-None.
+**Post hoc 1, 25 December 2026.** The first held-out run failed gate 1: 27 approaches got the same
+alert twice. Independent boundary tests written at the same time found the cause in
+`src/crossing.ts` (a group that expired and came back, noise at the 500 m horizon, a group and a
+record that touch but do not overlap). The defects were fixed. No setting of the trial, no
+assumption and no gate was changed, and the seeds are the same.
+
+The first run is kept in `docs/results/first-run/crossing-evaluation.json`. The rerun gives 0
+repeats, so gate 1 passes. Timely, late, missed and false alert counts are the same in both runs.
+Gate 3 fails in both. Because the seeds had been seen, the rerun is a repair check and not a new
+independent confirmation.

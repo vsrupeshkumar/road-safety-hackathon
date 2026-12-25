@@ -99,7 +99,7 @@
       "timingUnavailable": 205,
       "timelyPer100": 100,
       "medianLeadS": 40.07,
-      "p10LeadS": 6.42,
+      "p10LeadS": 6.43,
       "abstained": 0,
       "impracticallyEarly": 732
      },
@@ -196,11 +196,11 @@
    "alerts": {
     "D": {
      "traversals": 4800,
-     "alerts": 1496,
-     "alertsPer100Traversals": 31.17,
-     "alertsWrongFromTheStart": 447,
+     "alerts": 1467,
+     "alertsPer100Traversals": 30.56,
+     "alertsWrongFromTheStart": 430,
      "traversalsWithoutBlindCrossing": 951,
-     "alertsOnThose": 204,
+     "alertsOnThose": 200,
      "falseAlerts": 484,
      "falsePer100Traversals": 10.08,
      "falsePer100Eligible": 6.82,
@@ -216,16 +216,16 @@
       "wrong-road": 19,
       "pre-onset": 0
      },
-     "duplicated": 19,
+     "duplicated": 4,
      "ambiguousMatches": 23
     },
     "E": {
      "traversals": 4800,
-     "alerts": 6706,
-     "alertsPer100Traversals": 139.71,
-     "alertsWrongFromTheStart": 2263,
+     "alerts": 6672,
+     "alertsPer100Traversals": 139,
+     "alertsWrongFromTheStart": 2245,
      "traversalsWithoutBlindCrossing": 951,
-     "alertsOnThose": 964,
+     "alertsOnThose": 959,
      "falseAlerts": 2360,
      "falsePer100Traversals": 49.17,
      "falsePer100Eligible": 33.26,
@@ -241,16 +241,16 @@
       "wrong-road": 173,
       "pre-onset": 0
      },
-     "duplicated": 26,
+     "duplicated": 6,
      "ambiguousMatches": 31
     },
     "S": {
      "traversals": 4800,
-     "alerts": 12557,
-     "alertsPer100Traversals": 261.6,
-     "alertsWrongFromTheStart": 7365,
+     "alerts": 12528,
+     "alertsPer100Traversals": 261,
+     "alertsWrongFromTheStart": 7348,
      "traversalsWithoutBlindCrossing": 951,
-     "alertsOnThose": 1592,
+     "alertsOnThose": 1588,
      "falseAlerts": 11236,
      "falsePer100Traversals": 234.08,
      "falsePer100Eligible": 158.34,
@@ -266,7 +266,7 @@
       "wrong-road": 170,
       "pre-onset": 0
      },
-     "duplicated": 317,
+     "duplicated": 302,
      "ambiguousMatches": 23
     }
    },
@@ -516,11 +516,11 @@
    "alerts": {
     "D": {
      "traversals": 4800,
-     "alerts": 1496,
-     "alertsPer100Traversals": 31.17,
-     "alertsWrongFromTheStart": 447,
+     "alerts": 1467,
+     "alertsPer100Traversals": 30.56,
+     "alertsWrongFromTheStart": 430,
      "traversalsWithoutBlindCrossing": 951,
-     "alertsOnThose": 204,
+     "alertsOnThose": 200,
      "falseAlerts": 484,
      "falsePer100Traversals": 10.08,
      "falsePer100Eligible": 6.82,
@@ -536,16 +536,16 @@
       "wrong-road": 19,
       "pre-onset": 0
      },
-     "duplicated": 19,
+     "duplicated": 4,
      "ambiguousMatches": 23
     },
     "E": {
      "traversals": 4800,
-     "alerts": 5170,
-     "alertsPer100Traversals": 107.71,
-     "alertsWrongFromTheStart": 1413,
+     "alerts": 5135,
+     "alertsPer100Traversals": 106.98,
+     "alertsWrongFromTheStart": 1395,
      "traversalsWithoutBlindCrossing": 951,
-     "alertsOnThose": 626,
+     "alertsOnThose": 621,
      "falseAlerts": 1506,
      "falsePer100Traversals": 31.38,
      "falsePer100Eligible": 21.22,
@@ -561,16 +561,16 @@
       "wrong-road": 178,
       "pre-onset": 0
      },
-     "duplicated": 23,
+     "duplicated": 4,
      "ambiguousMatches": 35
     },
     "S": {
      "traversals": 4800,
-     "alerts": 9790,
-     "alertsPer100Traversals": 203.96,
-     "alertsWrongFromTheStart": 5737,
+     "alerts": 9761,
+     "alertsPer100Traversals": 203.35,
+     "alertsWrongFromTheStart": 5720,
      "traversalsWithoutBlindCrossing": 951,
-     "alertsOnThose": 1118,
+     "alertsOnThose": 1114,
      "falseAlerts": 8572,
      "falsePer100Traversals": 178.58,
      "falsePer100Eligible": 120.8,
@@ -586,7 +586,7 @@
       "wrong-road": 170,
       "pre-onset": 0
      },
-     "duplicated": 247,
+     "duplicated": 232,
      "ambiguousMatches": 23
     }
    },
@@ -838,7 +838,7 @@
      "traversals": 4800,
      "alerts": 415,
      "alertsPer100Traversals": 8.65,
-     "alertsWrongFromTheStart": 125,
+     "alertsWrongFromTheStart": 124,
      "traversalsWithoutBlindCrossing": 951,
      "alertsOnThose": 53,
      "falseAlerts": 143,
@@ -861,11 +861,11 @@
     },
     "E2": {
      "traversals": 4800,
-     "alerts": 5834,
-     "alertsPer100Traversals": 121.54,
-     "alertsWrongFromTheStart": 1972,
+     "alerts": 5831,
+     "alertsPer100Traversals": 121.48,
+     "alertsWrongFromTheStart": 1971,
      "traversalsWithoutBlindCrossing": 951,
-     "alertsOnThose": 835,
+     "alertsOnThose": 834,
      "falseAlerts": 2048,
      "falsePer100Traversals": 42.67,
      "falsePer100Eligible": 28.86,
@@ -881,14 +881,14 @@
       "wrong-road": 167,
       "pre-onset": 0
      },
-     "duplicated": 5,
+     "duplicated": 2,
      "ambiguousMatches": 11
     },
     "S2": {
      "traversals": 4800,
      "alerts": 11476,
      "alertsPer100Traversals": 239.08,
-     "alertsWrongFromTheStart": 7043,
+     "alertsWrongFromTheStart": 7042,
      "traversalsWithoutBlindCrossing": 951,
      "alertsOnThose": 1441,
      "falseAlerts": 10895,
@@ -1158,7 +1158,7 @@
      "traversals": 4800,
      "alerts": 415,
      "alertsPer100Traversals": 8.65,
-     "alertsWrongFromTheStart": 125,
+     "alertsWrongFromTheStart": 124,
      "traversalsWithoutBlindCrossing": 951,
      "alertsOnThose": 53,
      "falseAlerts": 143,
@@ -1181,11 +1181,11 @@
     },
     "E2": {
      "traversals": 4800,
-     "alerts": 4253,
-     "alertsPer100Traversals": 88.6,
-     "alertsWrongFromTheStart": 1104,
+     "alerts": 4250,
+     "alertsPer100Traversals": 88.54,
+     "alertsWrongFromTheStart": 1103,
      "traversalsWithoutBlindCrossing": 951,
-     "alertsOnThose": 488,
+     "alertsOnThose": 487,
      "falseAlerts": 1174,
      "falsePer100Traversals": 24.46,
      "falsePer100Eligible": 16.54,
@@ -1201,14 +1201,14 @@
       "wrong-road": 172,
       "pre-onset": 0
      },
-     "duplicated": 4,
+     "duplicated": 2,
      "ambiguousMatches": 11
     },
     "S2": {
      "traversals": 4800,
      "alerts": 8709,
      "alertsPer100Traversals": 181.44,
-     "alertsWrongFromTheStart": 5415,
+     "alertsWrongFromTheStart": 5414,
      "traversalsWithoutBlindCrossing": 951,
      "alertsOnThose": 967,
      "falseAlerts": 8231,
@@ -1320,7 +1320,7 @@
   "label": "Internal engineering gates. Our own design choices, not a standard.",
   "gate1_noLeaksNoRepeats": {
    "decisionsUsingAnUnusableRecord": 0,
-   "repeatedAlertsForOneMatchedApproach": 27,
+   "repeatedAlertsForOneMatchedApproach": 0,
    "arms": [
     "E:0",
     "E:50",
@@ -1329,7 +1329,7 @@
     "E2:50",
     "E2:100"
    ],
-   "pass": false
+   "pass": true
   },
   "gate2_communityUnchanged": {
    "communityDecisionsDifferingFromD": 0,
@@ -1410,21 +1410,12 @@
  "failedExamples": [
   {
    "reason": "E alerted twice about one real place",
-   "seen": 22,
-   "seed": 20270101,
-   "index": 73,
-   "rider": 0,
+   "seen": 5,
+   "seed": 20270102,
+   "index": 25,
+   "rider": 2,
    "what": "group and review not matched, or key changed",
-   "replay": "node --experimental-strip-types scripts/crossing-evaluation.mjs --replay 20270101 73 0"
-  },
-  {
-   "reason": "E alerted twice for one matched approach",
-   "seen": 11,
-   "seed": 20270101,
-   "index": 179,
-   "rider": 3,
-   "what": "gate 1",
-   "replay": "node --experimental-strip-types scripts/crossing-evaluation.mjs --replay 20270101 179 3"
+   "replay": "node --experimental-strip-types scripts/crossing-evaluation.mjs --replay 20270102 25 2"
   },
   {
    "reason": "E false alert from a review: passed",
