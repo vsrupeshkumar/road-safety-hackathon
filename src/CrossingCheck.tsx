@@ -4,6 +4,7 @@ import './crossing.css'
 import { CrossingPoll } from './CrossingPoll.tsx'
 import { CrossingReplayFile } from './CrossingReplayFile.tsx'
 import { CrossingSite, type Note } from './CrossingSite.tsx'
+import { CrossingPeople } from './CrossingPeople.tsx'
 import { CrossingTrial } from './CrossingTrial.tsx'
 import { CrossingView, Tally } from './CrossingView.tsx'
 import { answerFor, dateTime, frameAt, profiles, secs, whole, wholeNumber } from './CrossingWords.tsx'
@@ -284,6 +285,8 @@ export function CrossingCheck() {
       <CrossingPoll />
 
       <CrossingTrial />
+
+      <CrossingPeople />
 
       <CrossingReplayFile c={c} both={both} say={setSpoken} />
 

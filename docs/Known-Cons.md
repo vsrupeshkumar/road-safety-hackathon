@@ -172,7 +172,7 @@ Status key: `open` unless noted.
 
 | # | Issue | Status |
 | --- | --- | --- |
-| X1 | **(checked)** Site reviews add 30.2 wrong alerts per 100 simulated rides. Our own limit was 0.5, so the improvement gate fails, in both trials. 1,289 of 1,459 wrong review alerts come from wrong records. | open |
+| X1 | **(checked)** Site reviews add 30.2 wrong alerts per 100 simulated rides. Our own limit was 0.5, so the improvement gate fails, in all three trials. 1,289 of 1,459 wrong review alerts come from wrong records. On 40 other invented roads it was worse: 51.1 added with records from one person. When two people must agree it is 29.4, still far above the limit. | partly fixed |
 | X2 | **(checked)** In 170 wrong review alerts the record was right. The phone took the wrong parallel road, or the advisory stayed on briefly after the crossing. Policy 1 also misread the travel direction. Policy 2 waits for three fixes that agree, which reduced this. | partly fixed |
 | X3 | The survey error rates in the trial are guesses. A real survey could be better or worse, and the wrong-alert rate moves with it. | open |
 | X4 | An offline phone cannot learn that a record was withdrawn. Expiry is the only protection. | open |
@@ -187,3 +187,6 @@ Status key: `open` unless noted.
 | X13 | With a stated accuracy of 50 m and a slow rider, the direction stays uncertain and the review gives no warning. That is a missed warning, chosen over a wrong one. | by design |
 | X14 | A phone clock that jumps forward by more than 10 minutes can repeat an alert, and it makes a review expire early. A clock set back cannot make an expired review valid again. | open |
 | X15 | The phone keeps two copies of its records and reads the second only when the first is damaged. If the first is valid but older, the second is ignored. No crash in 60,000 simulated storage failures led to this, but someone editing browser storage could cause it. | open |
+| X16 | In the rehearsal one person can still install a record alone, or change the draft to drop a disagreement. The record is then marked "One person only". A pilot must not allow this. | open |
+| X17 | A site pack does not say how many people checked a record, so an imported record shows "Not stated in the file". A file could not prove it anyway without signatures (X7). | open |
+| X18 | **(checked)** The two-person rule loses some correct warnings (2,133 to 2,015 of 3,925), takes 2.36 visits per record instead of 1, and does little when people copy each other. The app hides the first answer on its own screen, but cannot stop two people from talking. | open |

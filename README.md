@@ -4,7 +4,7 @@
 
 > *The first rider of the morning reaches a blind crossing. The phone is offline. Who was supposed to send the third report?*
 
-RoadRelay warns a two-wheeler rider after three other riders report the same place. That stops one false tap from alarming everyone, and it leaves the first rider with nothing. **Crossing Check** adds a second, separate source: a person reviews a blind crossing once, while parked, and the record stays on the phone. It never counts as a rider's vote, it covers one direction, and it expires.
+RoadRelay warns a two-wheeler rider after three other riders report the same place. That stops one false tap from alarming everyone, and it leaves the first rider with nothing. **Crossing Check** adds a second, separate source: a person reviews a blind crossing while parked, a second person checks it without seeing the first answer, and the record stays on the phone. It never counts as a rider's vote, it covers one direction, and it expires.
 
 ![Test a blind crossing](docs/screens/v10-crossing.png)
 
@@ -17,7 +17,7 @@ npm ci && npm run build && npm start
 Node 22.14 or later. No API key, no account. Open **http://localhost:3000/** and:
 
 1. Press **Test a blind crossing**. Two riders reported it, so the rider gets no warning.
-2. Scroll to **Check the site while parked**. Press **Save draft**, then **Mark reviewed and install**. The answer turns to **Yes**, and the count stays at 2 of 3.
+2. Scroll to **Check the site while parked**. Press **Save draft**, then **Ask a second person** and answer for them: blocked, from Baramunda, 3905 to 3945. They agree, so press **Mark reviewed and install**. The answer turns to **Yes**, and the count stays at 2 of 3.
 3. Turn your network off and reload. The page still works. Press **Disconnect the rider**: the advisory still comes.
 4. Press **Expire the review**, or open **More inputs** and reverse the approach. The advisory goes away.
 5. Under **What if the third report is one millisecond late?** press **Move receipt past the poll**.
@@ -35,7 +35,18 @@ npm run crossing
 | Reports + a simple 300 m alert | 2,221 of 3,833 (57.9%) | 235.1 |
 | Reports + a 300 m alert that checks direction | 1,977 of 3,833 (51.6%) | 51.3 |
 
-**It failed our own test.** We had allowed 0.5 extra wrong alerts per 100 rides, and site reviews added 30.2. Nearly nine in ten of the wrong review alerts came from a record that was wrong, so a pilot has to start with the survey. The last row shows that a record plus one direction check does most of the work of our longer logic. This is the second trial. Reviews of the first found bugs, so we fixed them, [wrote the new rules down](docs/Crossing-Protocol.md#trial-2-declared-before-its-run) and used new seeds. [Trial 1 is kept](docs/results/trial-1). Everything here is simulated, the crossing is invented, and nobody has tested it on a road.
+**It failed our own test.** We had allowed 0.5 extra wrong alerts per 100 rides, and site reviews added 30.2. Nearly nine in ten of the wrong review alerts came from a record that was wrong, so we changed how a record is made (below). The last row shows that a record plus one direction check does most of the work of our longer logic. This is the second trial. Reviews of the first found bugs, so we fixed them, [wrote the new rules down](docs/Crossing-Protocol.md#trial-2-declared-before-its-run) and used new seeds. [Trial 1 is kept](docs/results/trial-1). Everything here is simulated, the crossing is invented, and nobody has tested it on a road.
+
+**So a second person checks the record.** They answer without seeing the first answer, and a third decides if they differ. While they differ, nothing can be installed. In this rehearsal one person can still install alone, and the record is then marked "One person only". We tested that rule on 40 other invented roads:
+
+| Simulated, 4,800 rides per row | Blind crossings warned in time | Wrong alerts per 100 rides |
+| --- | --- | --- |
+| Riders' reports only | 285 of 3,925 (7.3%) | 11.3 |
+| One person writes the record | 2,133 of 3,925 (54.3%) | 62.4 |
+| **Two must agree, one later look in four is copied** | **2,015 of 3,925 (51.3%)** | **40.7** |
+| Two must agree, nobody copies | 2,093 of 3,925 (53.3%) | 23.1 |
+
+Wrong alerts fall by a third, and copying undoes much of the gain, which is why the app hides the first answer. [Two of its four gates still fail](docs/Crossing-Protocol.md#trial-3-a-second-pair-of-eyes-declared-before-its-run): the wrong alerts stay above our limit, and we could not rule out losing more than 5 points of timely warnings.
 
 | | |
 | --- | --- |
@@ -43,7 +54,7 @@ npm run crossing
 | Check a claim | [Every claim with its file, command and limit](docs/Claims.md) · [All known problems](docs/Known-Cons.md) |
 | Build on it | [Example consumer and fixtures](examples/crossing/README.md): add a second crossing without changing code |
 | Run a pilot | [Roles, cost and stop rules](docs/Pilot.md) |
-| Code | [Decision](src/crossing.ts) · [Records and storage](src/crossingPack.ts) · [Replay and scoring](src/evaluate/crossing.ts) |
+| Code | [Decision](src/crossing.ts) · [Records and storage](src/crossingPack.ts) · [Two-person rule](src/secondLook.ts) · [Replay and scoring](src/evaluate/crossing.ts) |
 
 **Team Autominds:** Rupesh Kumar V S (lead), Rohit S, Abisheak S.
 
@@ -1117,7 +1128,7 @@ The effectiveness and research outputs are byte-identical on rerun.
 
 ### 8.9 Tests and what the numbers mean
 
-**Test suite.** 291 Node tests and 90 browser tests, all passing on 25 December 2026 (Node 22.24, Chromium). CI runs lint, Node tests, type-check, production build and the browser suite on every push. One browser test, the account offline-retry upload, failed once in CI and passed on re-run. That points at timing, but a single re-run does not prove a flake, so it is tracked as an open risk.
+**Test suite.** 298 Node tests and 94 browser tests, all passing on 25 December 2026 (Node 22.24, Chromium). CI runs lint, Node tests, type-check, production build and the browser suite on every push. One browser test, the account offline-retry upload, failed once in CI and passed on re-run. That points at timing, but a single re-run does not prove a flake, so it is tracked as an open risk.
 
 **What the numbers above are, and are not.** They come from simulated and public-GPS-based tests of the decision logic. They show the logic behaves as designed under the stated noise. They do not show that riders are safer, that the warnings change behaviour, or that sensors on a real motorbike behave like the simulated ones.
 
@@ -1192,7 +1203,7 @@ No entry can be promised a win, and the official judging rubric was not independ
 - **Plain explanations.** Each warning names its cause. The what-if planner and the pre-ride cap show their working.
 - **Privacy by construction.** Phone coordinates stay on the phone. The relay stores hashes, not names. Account data can be downloaded or deleted.
 - **Honest data handling.** Source, licence position, checksum and checks are shown to the user. Blocked data is recorded as blocked.
-- **Tested.** 291 Node tests, 90 browser tests, reproducible benchmark and evidence scripts.
+- **Tested.** 298 Node tests, 94 browser tests, reproducible benchmark and evidence scripts.
 - **Inclusive details.** Hindi and Odia voice calls, one-handed bottom tabs, a no-account mode, 320 px layouts.
 
 ## 12. Cons, in depth

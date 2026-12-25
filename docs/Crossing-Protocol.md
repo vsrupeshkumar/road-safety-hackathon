@@ -417,3 +417,37 @@ Ten tuning worlds (901 to 910), 1,200 rides, 906 blind crossings:
 We expect the first and third gate to pass, **the old limit to fail again**, and "warnings kept" to be close or to fail
 (tuning: -5.3 points, interval -11.9 to 0.1). Nothing was tuned on these worlds. The rates, the 50 m and the gates
 were written before the first run.
+
+## Result (added after the run)
+
+The 40 worlds were run once, after commit `918b0ad`. **Two gates pass and two fail.** 3,925 blind crossings, 4,800 rides per arm.
+
+| Arm | Timely | Wrong alerts per 100 rides | People's visits per first record |
+| --- | --- | --- | --- |
+| D, reports only | 285 (7.3%) | 11.3 | 0 |
+| E1, one person | 2,133 (54.3%) | 62.4 | 1 |
+| E2, a second person must confirm | 1,631 (41.6%) | 30.0 | 2 |
+| **E3, two of up to three agree** | **2,015 (51.3%)** | **40.7** | **2.36** |
+| E3, nobody copies | 2,093 (53.3%) | 23.1 | 2.5 |
+| E3, half of the later looks are copied | 2,035 (51.8%) | 49.9 | 2.25 |
+| R, random list as long as E3 | 1,908 (48.6%) | 55.0 | |
+
+| Gate | Result | |
+| --- | --- | --- |
+| Fewer wrong alerts, E3 minus E1 | -21.7 (-27.5 to -16.3) | pass |
+| Warnings kept, E3 minus E1 | -3.0 points (-5.6 to -0.5), limit -5 | **fail** |
+| Better than a shorter list, E3 minus R | -14.3 (-19.9 to -9.1) | pass |
+| The old limit, E3 minus D | +29.4 (24.8 to 33.9), limit 0.5 | **fail** |
+
+What we take from it:
+
+- The rule removes about a third of all wrong alerts (2,996 to 1,955) and costs some warnings.
+- **Copying matters more than anything else here.** Without it, 1,111 wrong alerts remain. So the page hides the first
+  answer, and a pilot should send the second person alone. The run without copying is a side result, not the main one.
+- E1 is worse here (62.4) than E in trial 2 (40.0). The rule and the policy are the same. The one main road of trial 2
+  gave fewer wrong alerts than these 40 do on average. Quote the 40 worlds when you talk about roads in general.
+- With E3, 1,316 wrong alerts still come from wrong records. 174 of them are views that were cleared after the review.
+  The other 1,142 are survey mistakes that a later person repeated. Without copying that second number is 299.
+
+Results: `docs/results/second-look.json`, and the shorter `src/data/second-look.json` for the page. `npm run crossing:looks`
+gives them again, byte for byte.

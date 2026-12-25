@@ -2,9 +2,10 @@ import { useRef, useState } from 'react'
 import { Download, Upload } from 'lucide-react'
 import { reviewErrors, reviewLimits, reviewStatus, type ReviewStatus, type SiteReview } from './crossing.ts'
 import {
-  draftFrom, exportPack, importPack, installDraft, maxPackBytes, nextRevision, sameReview, saveDraft, withdraw,
+  addLook, draftFrom, exportPack, importPack, installDraft, maxPackBytes, nextRevision, peopleKey, peopleSay, sameReview, saveDraft, withdraw,
   type Loaded, type Saved, type SiteStore, type Transition,
 } from './crossingPack.ts'
+import { CrossingLook, lookResult } from './CrossingLook.tsx'
 import { dateTime, download, metres, profiles, reasonNames, refusalWords, towards, whole } from './CrossingWords.tsx'
 import { demoSites } from './evaluate/crossing.ts'
 import { lengthM } from './route.ts'
@@ -55,13 +56,14 @@ const statusWords: Record<ReviewStatus, string> = {
   draft: 'Draft',
   invalid: 'Not usable',
 }
+const peopleWords = (n: 1 | 2 | undefined) => (n === 2 ? 'Two people, separately' : n === 1 ? 'One person only' : 'Not stated in the file')
 const storageWords: Partial<Record<Loaded['status'], string>> = {
   unavailable: 'This browser blocks storage. You can read this page, but nothing can be saved or installed.',
   corrupt: 'The saved reviews were damaged and could not be read. No review is installed on this phone.',
   recovered: 'The main saved copy was damaged. These reviews come from the backup copy.',
 }
 
-function Card({ r, status, title }: { r: SiteReview; status: ReviewStatus; title: string }) {
+function Card({ r, status, title, people }: { r: SiteReview; status: ReviewStatus; title: string; people?: string }) {
   return (
     <article className="cxRecord" data-status={status}>
       <h4>{title}</h4>
@@ -71,6 +73,7 @@ function Card({ r, status, title }: { r: SiteReview; status: ReviewStatus; title
         <div><dt>Approach</dt><dd>{towards(r.direction)}</dd></div>
         <div><dt>Reason</dt><dd>{reasonNames[r.reason]}</dd></div>
         <div><dt>Revision</dt><dd>{r.revision}</dd></div>
+        {people ? <div><dt>Checked by</dt><dd>{people}</dd></div> : null}
         <div><dt>Reviewed</dt><dd>{dateTime(r.reviewedAtMs)}</dd></div>
         <div><dt>Valid until</dt><dd>{dateTime(r.expiresAtMs)}</dd></div>
       </dl>
@@ -95,6 +98,7 @@ export function CrossingSite({
   const siteId = demoSites[0].siteId
   const [form, setForm] = useState<Form>(() => toForm(store.draft ?? store.records.find((r) => r.siteId === siteId) ?? demoSites[0]))
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({})
+  const [looking, setLooking] = useState(false)
   const busy = useRef(false)
   const file = useRef<HTMLInputElement>(null)
   const formRef = useRef<HTMLFormElement>(null)
@@ -102,6 +106,9 @@ export function CrossingSite({
   const current = toReview(form, store)
   const saved = !!draft && sameReview({ ...draft, revision: 1 }, { ...current, revision: 1 })
   const held = records.find((r) => r.siteId === siteId)
+  const said = store.looks?.length ? peopleSay(store) : null
+  const canLook = saved && (!said || said.state === 'waiting')
+  const canInstall = saved && (!said || said.state === 'agreed')
   const installed = !!held && held.state === 'reviewed' && sameReview({ ...held, state: 'draft', revision: 1 }, { ...current, revision: 1 })
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setForm((f) => ({ ...f, [k]: v }))
 
@@ -133,9 +140,9 @@ export function CrossingSite({
         const old = s.records.find((r) => r.siteId === siteId)
         if (!old) return { ok: false, reason: 'not-installed' }
         // Same content, newer revision. A draft being written stays untouched.
-        const saved = saveDraft(s, draftFrom(old, s))
+        const saved = saveDraft({ ...s, draft: null, looks: undefined }, draftFrom(old, s))
         const next = saved.ok ? installDraft(saved.store, now) : saved
-        return next.ok ? { ...next, store: { ...next.store, draft: s.draft } } : next
+        return next.ok ? { ...next, store: { ...next.store, draft: s.draft, looks: s.looks } } : next
       },
       (r) => `Restored on this phone as revision ${r.store.records.find((x) => x.siteId === siteId)?.revision}.`,
       'Not restored.',
@@ -170,10 +177,20 @@ export function CrossingSite({
       <h2 id="cxSiteTitle" tabIndex={-1}>Check the site while parked</h2>
       <p className="cxLead">
         Some crossings stay hard to see all year. One person can look at the place, write down what blocks the view, and
-        save that on the phone. Do this parked or at a desk, never while riding.
+        save that on the phone. A second person should then look too, without seeing the first answer. Do this parked or at a desk, never while riding.
       </p>
       {storageWords[status] ? <p className="cxStorage" data-status={status}>{storageWords[status]}</p> : null}
       <div className="cxSiteGrid">
+        {looking && draft ? (
+          <CrossingLook
+            draft={draft} person={(store.looks?.length ?? 0) + 2}
+            stop={() => setLooking(false)}
+            save={(look) => {
+              setLooking(false)
+              run((s) => addLook(s, look), (r) => `Answer saved. ${lookResult(peopleSay(r.store), draft, r.store.looks ?? [])}`, 'Answer not saved.')
+            }}
+          />
+        ) : (
         <form
           ref={formRef} noValidate
           onSubmit={(e) => {
@@ -216,21 +233,33 @@ export function CrossingSite({
             <button type="submit" className="btn">Save draft</button>
             <button
               type="button" className="btn dark" // Stays focusable, so the keyboard does not lose its place when the state changes.
-              aria-disabled={saved ? undefined : true} aria-describedby="cxInstallHint"
-              onClick={() => saved && run((s) => installDraft(s, now), (r) => `Installed on this phone as revision ${r.store.records.find((x) => x.siteId === siteId)?.revision}.`, 'Not installed.')}
+              aria-disabled={canInstall ? undefined : true} aria-describedby="cxInstallHint"
+              onClick={() => canInstall && run((s) => installDraft(s, now), (r) => `Installed on this phone as revision ${r.store.records.find((x) => x.siteId === siteId)?.revision}.`, 'Not installed.')}
             >
               Mark reviewed and install
             </button>
+            <button
+              type="button" className="btn" aria-disabled={canLook ? undefined : true} aria-describedby="cxInstallHint"
+              onClick={() => {
+                if (!canLook) return
+                setNote(null)
+                setLooking(true)
+              }}
+            >
+              {said ? 'Ask a third person' : 'Ask a second person'}
+            </button>
           </div>
           <p id="cxInstallHint" className="cxNote">
-            {saved ? 'The draft is saved. You can install it now.' : draft ? 'You changed the form. Save the draft again before installing.' : installed ? 'This version is installed. Change the form to write a newer one.' : 'Save the draft first, then install it.'}
+            {saved && said ? lookResult(said, draft, store.looks ?? []) : saved ? 'The draft is saved. Ask a second person to look too, or install it as one person’s view.' : draft ? 'You changed the form. Save the draft again before installing.' : installed ? 'This version is installed. Change the form to write a newer one.' : 'Save the draft first, then install it.'}
           </p>
         </form>
+        )}
         <div className="cxHeld">
           <h3>On this phone</h3>
-          {draft ? <Card r={draft} status="draft" title="Draft, not installed" /> : null}
-          {records.map((r) => (
-            <Card key={r.siteId} r={r} status={reviewStatus(r, now)} title={r.siteId === siteId ? 'Installed review' : `Installed review, ${r.siteId}`} />
+          {looking ? <p className="cxEmpty">The first answer is hidden until this person has answered.</p> : null}
+          {draft && !looking ? <Card r={draft} status="draft" title="Draft, not installed" /> : null}
+          {looking ? null : records.map((r) => (
+            <Card key={r.siteId} r={r} status={reviewStatus(r, now)} people={r.state === 'withdrawn' ? undefined : peopleWords(store.people?.[peopleKey(r)])} title={r.siteId === siteId ? 'Installed review' : `Installed review, ${r.siteId}`} />
           ))}
           {!draft && !records.length ? <p className="cxEmpty">No review yet. Save the example on this page to start.</p> : null}
           <p>
@@ -244,7 +273,7 @@ export function CrossingSite({
               ) : null}
             </p>
           ) : null}
-          <div className="cxRow">
+          {looking ? null : <div className="cxRow">
             {held?.state === 'withdrawn' ? (
               <button type="button" className="btn" onClick={restore}>Restore as revision {nextRevision(store, siteId)}</button>
             ) : (
@@ -281,7 +310,7 @@ export function CrossingSite({
             >
               Clear rehearsal data
             </button>
-          </div>
+          </div>}
           <dl className="cxFacts">
             <div><dt>Last change received</dt><dd>{store.lastSyncMs === null ? 'None yet' : dateTime(store.lastSyncMs)}</dd></div>
             <div><dt>Newer version elsewhere</dt><dd>No way to know until a pack is imported</dd></div>

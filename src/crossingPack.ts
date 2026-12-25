@@ -10,6 +10,7 @@
 import {
   corridorId, geometryVersion, isReview, reviewErrors, reviewLimits, reviewStatus, siteSchema, type SiteReview,
 } from './crossing.ts'
+import { lookOf, lookSettings, settle, type Look } from './secondLook.ts'
 
 export const packSchema = 'roadrelay.site-pack/1' as const
 export const storeSchema = 'roadrelay.site-store/1' as const
@@ -32,6 +33,11 @@ export type SiteStore = {
   draft: SiteReview | null
   /** Rehearsal-clock instant of the last accepted install, import or withdrawal. */
   lastSyncMs: number | null
+  /** What later people saw at the place of the draft, in order. Never exported. */
+  looks?: Look[]
+  /** "siteId@revision" of records written here -> how many people agreed. A record from a file
+   * is not listed, because a pack does not say who checked it. */
+  people?: Record<string, 1 | 2>
 }
 export const emptyStore = (): SiteStore => ({ schema: storeSchema, records: [], draft: null, lastSyncMs: null })
 
@@ -60,7 +66,7 @@ const digest = (p: Omit<SitePack, 'checksum'>) =>
 export type Refusal =
   | 'too-large' | 'not-json' | 'bad-pack' | 'checksum' | 'wrong-corridor' | 'wrong-geometry' | 'empty-pack'
   | 'too-many-sites' | 'duplicate-site' | 'invalid-review' | 'draft-in-pack' | 'future-review' | 'stale-revision'
-  | 'conflicting-revision' | 'withdrawn-here' | 'not-installed' | 'already-withdrawn' | 'expired-review' | 'revision-exhausted' | 'bad-clock'
+  | 'people-disagree' | 'enough-looks' | 'invalid-look' | 'conflicting-revision' | 'withdrawn-here' | 'not-installed' | 'already-withdrawn' | 'expired-review' | 'revision-exhausted' | 'bad-clock'
 export type Transition =
   | { ok: true; store: SiteStore; changed: string[]; unchanged: string[] }
   | { ok: false; reason: Refusal; siteId?: string; detail?: string[] }
@@ -115,21 +121,50 @@ export function ingest(store: SiteStore, sites: readonly unknown[], nowMs: numbe
 export function saveDraft(store: SiteStore, draft: SiteReview): Transition {
   const errors = reviewErrors({ ...draft, state: 'draft' })
   if (errors.length) return refuse('invalid-review', undefined, errors)
-  return { ok: true, store: { ...store, draft: tidy({ ...draft, state: 'draft' }) }, changed: [draft.siteId], unchanged: [] }
+  const next = tidy({ ...draft, state: 'draft' })
+  // Another draft is another question, so earlier answers no longer count.
+  const same = store.draft && sameReview({ ...store.draft, revision: 1 }, { ...next, revision: 1 })
+  return { ok: true, store: { ...store, draft: next, looks: same ? store.looks : undefined }, changed: [draft.siteId], unchanged: [] }
 }
+
+const validLook = (x: unknown, draft: SiteReview): x is Look => {
+  const l = x as Partial<Extract<Look, { sees: 'blocked' }>> | { sees: 'clear' } | null
+  if (typeof l !== 'object' || l === null) return false
+  if (l.sees === 'clear') return Object.keys(l).length === 1
+  return l.sees === 'blocked' && Object.keys(l).length === 4 &&
+    isReview({ ...draft, direction: l.direction, fromM: l.fromM, toM: l.toM })
+}
+/** A later person's answer about the place of the draft. */
+export function addLook(store: SiteStore, look: Look): Transition {
+  if (!store.draft) return refuse('not-installed')
+  if (!validLook(look, store.draft)) return refuse('invalid-look')
+  const looks = store.looks ?? []
+  if (looks.length + 1 >= lookSettings.maxLooks || (looks.length && peopleSay(store)?.state !== 'waiting')) return refuse('enough-looks')
+  return { ok: true, store: { ...store, looks: [...looks, look] }, changed: [store.draft.siteId], unchanged: [] }
+}
+/** What the draft and the later answers add up to. null without a draft. */
+export const peopleSay = (store: SiteStore) => (store.draft ? settle([lookOf(store.draft), ...(store.looks ?? [])]) : null)
+export const peopleKey = (r: Pick<SiteReview, 'siteId' | 'revision'>) => `${r.siteId}@${r.revision}`
 
 /** The revision the next version of a site must carry. */
 export const nextRevision = (store: SiteStore, siteId: string) =>
   (store.records.find((r) => r.siteId === siteId)?.revision ?? 0) + 1
 
-/** Marks the saved draft as reviewed and installs it on this phone. */
+/** Marks the saved draft as reviewed and installs it on this phone. Once a second person has
+ * looked, only what two people agree on can be installed. */
 export function installDraft(store: SiteStore, nowMs: number): Transition {
   if (!store.draft) return refuse('not-installed')
-  const review: SiteReview = { ...store.draft, state: 'reviewed', revision: nextRevision(store, store.draft.siteId) }
+  const said = store.looks?.length ? peopleSay(store) : null
+  if (said && said.state !== 'agreed') return refuse('people-disagree', store.draft.siteId)
+  const { direction, fromM, toM } = said ? said.look : store.draft
+  const review: SiteReview = { ...store.draft, direction, fromM, toM, state: 'reviewed', revision: nextRevision(store, store.draft.siteId) }
   if (review.revision >= reviewLimits.maxRevision) return refuse('revision-exhausted', review.siteId)
   if (nowMs >= review.expiresAtMs) return refuse('expired-review', review.siteId)
   const result = ingest(store, [review], nowMs, 'this-phone')
-  return result.ok ? { ...result, store: { ...result.store, draft: null } } : result
+  if (!result.ok) return result
+  const held = new Set(result.store.records.map(peopleKey))
+  const people = Object.fromEntries(Object.entries(store.people ?? {}).filter(([k]) => held.has(k)))
+  return { ...result, store: { ...result.store, draft: null, looks: undefined, people: { ...people, [peopleKey(review)]: said ? 2 : 1 } } }
 }
 
 /** A withdrawal is a newer revision, not a deletion. */
@@ -186,7 +221,11 @@ function validStore(x: unknown): x is SiteStore {
     s.records.every((r) => isReview(r) && r.state !== 'draft') &&
     new Set(s.records.map((r) => r.siteId)).size === s.records.length &&
     (s.draft === null || (isReview(s.draft) && s.draft.state === 'draft')) &&
-    (s.lastSyncMs === null || goodClock(s.lastSyncMs))
+    (s.lastSyncMs === null || goodClock(s.lastSyncMs)) &&
+    (s.looks === undefined || (Array.isArray(s.looks) && s.looks.length < lookSettings.maxLooks && s.draft !== null &&
+      s.looks.every((l) => validLook(l, s.draft as SiteReview)))) &&
+    (s.people === undefined || (typeof s.people === 'object' && s.people !== null && !Array.isArray(s.people) &&
+      Object.values(s.people).every((n) => n === 1 || n === 2)))
   )
 }
 export type StorageLike = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
