@@ -310,7 +310,10 @@ export function Overview({
               has data again.
             </p>
             <div className="ovActions">
-              <button type="button" className="ovOpen big" onClick={() => open(0)}>
+              <a className="ovOpen big" href="#lab=crossing">
+                Test a blind crossing
+              </a>
+              <button type="button" className="ovGhost" onClick={() => open(0)}>
                 Open the demo
               </button>
               <button type="button" className="ovGhost" onClick={() => open(3)}>
