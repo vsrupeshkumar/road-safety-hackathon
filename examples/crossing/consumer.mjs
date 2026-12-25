@@ -21,6 +21,8 @@ try {
     if (errors.length) throw Error(`Site ${site?.siteId}: ${errors.join(', ')}`)
   }
 
+  if (new Set(sites.map((s) => s.siteId)).size < sites.length) throw Error('Each site id may appear once')
+
   let state = initialState()
   for (const { nowMs, fix = null, road = 'ambiguous', community = [] } of seen) {
     // The policy keeps no hidden state. Pass back the state it returns.

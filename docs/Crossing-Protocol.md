@@ -325,6 +325,18 @@ On the 200 tuning scenarios at 100% assumed coverage, of 675 blind crossings:
   from 4.2 fewer to 4.6 more. So we do **not** expect a general advantage of E over N.
 - At slow speed E had 29.4 false alerts per 100 traversals and N had 56.1.
 
+## Result (added after the run)
+
+The new seeds were run once, after commit `8c0c987`. Gates 1 and 2 pass. **Gate 3 fails.** Of 3,833 blind
+crossings, 280 were warned in time with reports only (D), 1,978 with reviews (E), 2,221 with the simple alert
+(S) and 1,977 with the direction check (N). Wrong alerts per 100 traversals: 9.8, 40.0, 235.1 and 51.3.
+E added 30.2 against D (95% interval 28.2 to 32.3). The limit was 0.5.
+
+E against N: 1 more timely warning and 11.3 fewer wrong alerts per 100 traversals (9.9 to 12.7). In the eight
+other worlds that difference went from 2.9 fewer to 2.1 more, so it does not show a general advantage.
+
+At slow speed: D 10 of 130 timely, E 69, S 73, N 69. Wrong alerts per 100 traversals: 10.9, 26.8, 137.9 and 50.0.
+
 ## Limits that remain
 
 The limits of trial 1 still hold. Also: crossing x14 lies too close to the end of the corridor to be scored

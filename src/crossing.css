@@ -861,9 +861,6 @@
 .extraShell .crossingCheck .cxTrialTable td small {
   white-space: nowrap;
 }
-.extraShell .crossingCheck .cxAdded {
-  display: block;
-}
 .extraShell .crossingCheck .cxBar {
   display: block;
   height: 10px;

@@ -179,7 +179,7 @@ const builtOn = [
   'Theil–Sen direction',
   'React 19',
   '1,200 locked synthetic scenarios',
-  '185 unit tests',
+  '291 unit tests',
 ]
 function Marquee() {
   const row = builtOn.map((t) => <span key={t}>{t}</span>)

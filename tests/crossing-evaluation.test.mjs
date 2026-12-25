@@ -271,7 +271,7 @@ const saved = 'docs/results/crossing-evaluation.json'
 test('the saved results are complete and agree with the summary for the interface', { skip: !existsSync(saved) }, () => {
   const full = JSON.parse(readFileSync(saved, 'utf8'))
   const short = JSON.parse(readFileSync('src/data/crossing-evaluation.json', 'utf8'))
-  assert.deepEqual(full.seeds.evaluation, [20270101, 20270102, 20270103, 20270104, 20270105, 20270106])
+  assert.deepEqual(full.seeds.evaluation, [20270201, 20270202, 20270203, 20270204, 20270205, 20270206])
   assert.ok(full.seeds.scenariosPerSeed >= 200)
   assert.deepEqual(short.gates, full.gates)
   for (const [i, c] of full.comparisons.entries()) {

@@ -30,12 +30,12 @@ npm run crossing
 
 | Simulated, 4,800 rides per kind of warning | Blind crossings warned in time | Wrong alerts per 100 rides |
 | --- | --- | --- |
-| Riders' reports only | 293 of 3,968 (7.4%) | 10.1 |
-| **Reports + site review** | **1,983 of 3,968 (50.0%)** | **49.2** |
-| Reports + a simple 300 m alert | 2,281 of 3,968 (57.5%) | 234.1 |
-| Reports + a 300 m alert that checks direction (added after the trial) | 1,982 of 3,968 (49.9%) | 51.9 |
+| Riders' reports only | 280 of 3,833 (7.3%) | 9.8 |
+| **Reports + site review** | **1,978 of 3,833 (51.6%)** | **40.0** |
+| Reports + a simple 300 m alert | 2,221 of 3,833 (57.9%) | 235.1 |
+| Reports + a 300 m alert that checks direction | 1,977 of 3,833 (51.6%) | 51.3 |
 
-**It failed our own test.** We had allowed 0.5 extra wrong alerts per 100 rides, and site reviews added 39.1. Three in four of the wrong review alerts came from a record that was wrong, so a pilot has to start with the survey. The last row came from an independent review: one direction check does most of the work of our longer logic. The rules were [written down before the run](docs/Crossing-Protocol.md). Everything here is simulated, the crossing is invented, and nobody has tested it on a road.
+**It failed our own test.** We had allowed 0.5 extra wrong alerts per 100 rides, and site reviews added 30.2. Nearly nine in ten of the wrong review alerts came from a record that was wrong, so a pilot has to start with the survey. The last row shows that a record plus one direction check does most of the work of our longer logic. This is the second trial. Reviews of the first found bugs, so we fixed them, [wrote the new rules down](docs/Crossing-Protocol.md#trial-2-declared-before-its-run) and used new seeds. [Trial 1 is kept](docs/results/trial-1). Everything here is simulated, the crossing is invented, and nobody has tested it on a road.
 
 | | |
 | --- | --- |
@@ -1117,7 +1117,7 @@ The effectiveness and research outputs are byte-identical on rerun.
 
 ### 8.9 Tests and what the numbers mean
 
-**Test suite.** @@TESTS@@ CI runs lint, Node tests, type-check, production build and the browser suite on every push. One browser test, the account offline-retry upload, failed once in CI and passed on re-run. That points at timing, but a single re-run does not prove a flake, so it is tracked as an open risk.
+**Test suite.** 291 Node tests and 90 browser tests, all passing on 25 December 2026 (Node 22.24, Chromium). CI runs lint, Node tests, type-check, production build and the browser suite on every push. One browser test, the account offline-retry upload, failed once in CI and passed on re-run. That points at timing, but a single re-run does not prove a flake, so it is tracked as an open risk.
 
 **What the numbers above are, and are not.** They come from simulated and public-GPS-based tests of the decision logic. They show the logic behaves as designed under the stated noise. They do not show that riders are safer, that the warnings change behaviour, or that sensors on a real motorbike behave like the simulated ones.
 
@@ -1192,7 +1192,7 @@ No entry can be promised a win, and the official judging rubric was not independ
 - **Plain explanations.** Each warning names its cause. The what-if planner and the pre-ride cap show their working.
 - **Privacy by construction.** Phone coordinates stay on the phone. The relay stores hashes, not names. Account data can be downloaded or deleted.
 - **Honest data handling.** Source, licence position, checksum and checks are shown to the user. Blocked data is recorded as blocked.
-- **Tested.** @@N@@ Node tests, @@B@@ browser tests, reproducible benchmark and evidence scripts.
+- **Tested.** 291 Node tests, 90 browser tests, reproducible benchmark and evidence scripts.
 - **Inclusive details.** Hindi and Odia voice calls, one-handed bottom tabs, a no-account mode, 320 px layouts.
 
 ## 12. Cons, in depth
@@ -1328,9 +1328,8 @@ npm run dev        # Vite only, for UI iteration
 npm run check      # lint, Node tests, type-check and build
 npx playwright install chromium
 npm run test:e2e   # browser tests against a production server on port 4199
-npm run crossing        # replay 20 crossing cases and compare every step
+npm run crossing        # replay 21 crossing cases: every change on the screen, alert and distance
 npm run crossing:trial  # repeat the 1,200-scenario crossing trial, about 1 minute
-npm run crossing:posthoc # the later comparison and the encounters left out, about 1 minute
 npm run crossing:bench  # decision time by number of installed reviews
 npm run submission      # rebuild the deck and one-page idea from the results
 npm run release         # source ZIP from the committed tree, checked for secrets

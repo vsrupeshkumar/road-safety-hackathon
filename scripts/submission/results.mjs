@@ -10,12 +10,11 @@ export function resultSlide(f, foot) {
   const a = c.alerts;
   const d = c["E-minus-D"];
   const t2 = cut(f).timing.blindCrossings;
-  const N = f.posthoc.connected.N;
   const bars = [
     ["Riders' reports only", t.D, a.D],
     ["Reports + site review", t.E, a.E],
     ["Reports + simple 300 m alert", t.S, a.S],
-    ["300 m alert + direction check*", N.timing, N.alerts],
+    ["300 m alert + direction check", t.N, a.N],
   ];
   const most = Math.max(...bars.map((b) => b[2].falsePer100Traversals));
   const row = ([name, time, wrong], i) => {
@@ -38,7 +37,7 @@ export function resultSlide(f, foot) {
     <div><p style="font-size:19px;font-weight:800;margin-bottom:6px">The gain in timing</p><p class="small">${n(t.D.timely)} to ${n(t.E.timely)} of ${n(t.E.eligible)} encounters, +${p1(d.timelyBlindCrossings.estimate)} points. By crossing instead of by morning, the interval is ${p1(d.timelyBlindCrossingsBySite.low)} to ${p1(d.timelyBlindCrossingsBySite.high)}.</p></div>
     <div><p style="font-size:19px;font-weight:800;margin-bottom:6px">With data cut</p><p class="small">Reports only fall to ${n(t2.D2.timely)} of ${n(t2.D2.eligible)}. With reviews already on the phone: ${n(t2.E2.timely)}.</p></div>
   </div>
-  ${foot(6, "Synthetic, 6 held-out seeds, 95% intervals. *Added after the trial, following a review. docs/Crossing-Protocol.md")}</section>`;
+  ${foot(6, "Synthetic, 6 held-out seeds, 95% intervals. Second trial: docs/Crossing-Protocol.md")}</section>`;
 }
 
 export function controlSlide(f, foot) {
@@ -59,8 +58,8 @@ export function controlSlide(f, foot) {
       <p class="small" style="margin-top:12px">So the pilot starts with two people at the site, an expiry date, and one named person who can withdraw a record.</p>
     </div>
     <div>
-      ${item("A reviewer beat our baseline", `One direction check on the simple alert nearly matches us: ${n(f.posthoc.connected.N.timing.timely)} in time, ${p1(f.posthoc.connected.N.alerts.falsePer100Traversals)} wrong per 100 rides. The record and its direction matter more than our extra logic.`)}
-      ${item("A bug we kept on the record", `The first held-out run alerted ${first} approaches twice. We fixed the cause and ran the same trial again: ${now}. Both result files are in the repository.`)}
+      ${item("A simple rule comes close", `A 300 m alert with one direction check: ${n(connected(f).timing.blindCrossings.N.timely)} in time, ${p1(connected(f).alerts.N.falsePer100Traversals)} wrong per 100 rides. The record and its direction matter more than our extra logic.`)}
+      ${item("Reviews found bugs, so we ran a new trial", `The first trial alerted ${first} approaches twice, and slow riders could get the wrong direction. We fixed both and used new seeds: ${now} repeats. Both results are kept.`)}
       ${item("A record can leave", "Drafts never warn. Records expire. A withdrawal beats every older file.")}
       ${item("What we cannot fix yet", "An offline phone does not hear about a withdrawal. A crossing nobody reviewed stays silent. Parallel roads can fool a phone.")}
       ${item("What we never say", "“Road clear”, “pedestrian detected”, or a safe speed.")}
