@@ -1,7 +1,7 @@
 // One place for the thresholds that decide whether a rider may interact, which
 // observations count and how a warning is timed. Every value is an engineering
 // assumption unless the note says otherwise. None has been validated on a real
-// road. Change a value here, rerun `npm test` and `npm run evidence`, and record
+// road. Change a value here, rerun `npm test` and `npm run crossing`, and record
 // the reason in docs/Evidence-Contract.md.
 
 /** Rider motion gate (src/motion.ts). Units: ms, m/s, m. */

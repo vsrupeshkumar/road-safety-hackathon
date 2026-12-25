@@ -223,4 +223,31 @@ assumption and no gate was changed, and the seeds are the same.
 The first run is kept in `docs/results/first-run/crossing-evaluation.json`. The rerun gives 0
 repeats, so gate 1 passes. Timely, late, missed and false alert counts are the same in both runs.
 Gate 3 fails in both. Because the seeds had been seen, the rerun is a repair check and not a new
-independent confirmation.
+independent confirmation. The fix also lowered the number of alerts, in arm D too: D 1,496 to 1,467,
+E 6,706 to 6,672, S 12,557 to 12,528. Six second alerts about one real place remain in E. Gate 1 does
+not count them, because no single record matched the group or the rider turned round.
+
+**Post hoc 2, 25 December 2026.** An independent review recomputed one seed with its own scoring code
+and got the same counts. It also found the points below. The text above is left as declared.
+
+- **Baseline S is weak.** It ignores the direction in the record and stays on after the crossing. A new
+  arm N adds one direction check to S: 1,982 timely and 51.9 false alerts per 100 traversals, against
+  1,983 and 49.2 for E. E has 2.8 fewer false alerts per 100 (95% interval 1.3 to 4.3). So the large
+  difference between E and S is mostly the value of any direction check. The uncertainty and road logic
+  adds little here. N was chosen with the result in view and no gate applies to it.
+- **A wrong sentence.** "About a quarter came from true records read with the wrong travel direction" is
+  not correct. In the held-out run 446 of 1,890 false review alerts came from true records: 182 wrong
+  direction, 158 wrong road, 106 already passed.
+- **What the gain is.** At crossings with a usable record E was timely in all 1,826 scored approaches,
+  and elsewhere E equals D. The gain is close to the share of usable records. The interval by scenario is
+  40.8 to 44.4 points. The interval by crossing, 25.6 to 62.4, is the fairer one to quote.
+- **Encounters not scored.** 1,718 blind encounters with less than 500 m of riding before them, and 131
+  where the rider was really on the parallel road. One blocked crossing (x14, the one with the wrong
+  direction record) lies too close to the end of the corridor to be scored at all. Its false alerts do
+  count. The analysis by crossing uses 13 places, not ten.
+- **"Timely" is the first correct alert.** In 1,077 of the 1,983 timely cases of E the correct "ahead"
+  was still shown at the braking point. For N it was 1,722 of 1,982.
+- **The ambiguous road flag** is made from the true position, not from the noisy fix. The reviewer
+  reran E with the noisy position: 1,983 timely, 2,299 false alerts instead of 2,360.
+
+Repeat it with `npm run crossing:posthoc`. Result: `docs/results/crossing-posthoc.json`.

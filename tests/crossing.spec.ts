@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 import { crossingCase, expectation, pollEdges, replay, type CrossingCase } from '../src/evaluate/crossing.ts'
 import { presets } from '../src/presets.ts'
+import trial from '../src/data/crossing-evaluation.json' with { type: 'json' }
 import { storeKey } from '../src/crossingPack.ts'
 
 // Expected times come from the same evaluator the page uses, run here in Node. None of
@@ -80,6 +81,8 @@ test('an installed review survives a real network cut and reload, and warns a di
   await install(page)
   await expect(page.locator('.cxDevice')).toContainText('This page is stored here')
   await context.setOffline(true)
+  // A reload in the same instant can win the race against the emulated cut.
+  await expect(page.locator('.cxDevice')).toContainText('network off')
   const answered: string[] = []
   // A response is fine only when the offline copy gave it.
   page.on('response', (r) => {
@@ -396,3 +399,20 @@ for (const width of [320, 360])
     )
     expect(small).toEqual([])
   })
+
+test('the trial shows wrong alerts beside the gain, and says that its own gate failed', async ({ page }) => {
+  await open(page)
+  const run = trial.comparisons.find((c) => c.id === 'connected-100') as (typeof trial.comparisons)[number]
+  const cut = trial.comparisons.find((c) => c.id === 'disconnected-100') as (typeof trial.comparisons)[number]
+  const section = page.locator('.cxTrial')
+  const row = section.locator('[data-arm="reviews"]')
+  const n = (x: number) => x.toLocaleString('en-IN')
+  const timely = run.timing.blindCrossings as unknown as Record<string, { timely: number; eligible: number }>
+  const later = cut.timing.blindCrossings as unknown as Record<string, { timely: number; eligible: number }>
+  const alerts = run.alerts as unknown as Record<string, { falseAlerts: number }>
+  await expect(row).toContainText(`${n(timely.E.timely)} of ${n(timely.E.eligible)}`)
+  await expect(row).toContainText(`${n(alerts.E.falseAlerts)} alerts`)
+  await expect(section).toContainText('It failed our own test.')
+  await section.getByRole('button', { name: 'Cut every rider’s data' }).click()
+  await expect(row).toContainText(`${n(later.E2.timely)} of ${n(later.E2.eligible)}`)
+})

@@ -4,13 +4,13 @@ import { resultSentence } from "./results.mjs";
 const n = (x) => x.toLocaleString("en-IN");
 const css = `
 @page{size:210mm 297mm;margin:0}
-body{width:210mm;height:297mm;padding:13mm 15mm 11mm;font-size:9.6pt;line-height:1.42;overflow:hidden}
+body{width:210mm;height:297mm;padding:13mm 15mm 11mm;font-size:10.4pt;line-height:1.45;overflow:hidden}
 header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2.4pt solid var(--orange);padding-bottom:3.4mm;margin-bottom:4.5mm}
-h1{font-size:25pt;letter-spacing:-.03em;line-height:1;font-weight:800}h1 em{font-size:1.05em}
-.meta{font-size:8.6pt;text-align:right;color:var(--mute);line-height:1.45}
+h1{font-size:24pt;letter-spacing:-.03em;line-height:1;font-weight:800}h1 em{font-size:1.05em}
+.meta{font-size:8.4pt;white-space:nowrap;text-align:right;color:var(--mute);line-height:1.45}
 .pull{font-family:Instrument;font-style:italic;font-size:17pt;line-height:1.2;color:var(--orange);margin-bottom:4mm}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:4.2mm 8mm}
-h2{font-size:10.6pt;font-weight:800;margin-bottom:.8mm;color:var(--navy)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:5mm 8mm}
+h2{font-size:11.6pt;font-weight:800;margin-bottom:.8mm;color:var(--navy)}
 p{margin-bottom:1.4mm}.wide{grid-column:1/-1}
 .num{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;background:var(--navy);color:#fff;border-radius:3mm;padding:4mm 5mm}
 .num b{display:block;font-size:19pt;letter-spacing:-.03em;line-height:1.1;color:#ff8a4d}

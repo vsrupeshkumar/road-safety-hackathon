@@ -4,6 +4,7 @@ import './crossing.css'
 import { CrossingPoll } from './CrossingPoll.tsx'
 import { CrossingReplayFile } from './CrossingReplayFile.tsx'
 import { CrossingSite, type Note } from './CrossingSite.tsx'
+import { CrossingTrial } from './CrossingTrial.tsx'
 import { CrossingView, Tally } from './CrossingView.tsx'
 import { answerFor, dateTime, frameAt, profiles, secs, whole, wholeNumber } from './CrossingWords.tsx'
 import { reviewStatus } from './crossing.ts'
@@ -280,10 +281,9 @@ export function CrossingCheck() {
 
       <CrossingPoll />
 
-      <CrossingReplayFile c={c} both={both} say={setSpoken} />
+      <CrossingTrial />
 
-      {/* SLOT: crossing evaluation. When src/data/crossing-evaluation.json exists, render its
-          counts and denominators here. Until then nothing is shown and no number is invented. */}
+      <CrossingReplayFile c={c} both={both} say={setSpoken} />
 
       <p className="cxDevice">
         <b>This device:</b> {online ? 'network on' : 'network off'}.{' '}

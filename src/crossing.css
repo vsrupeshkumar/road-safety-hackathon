@@ -838,7 +838,55 @@
   scroll-margin-top: 84px;
 }
 
+.extraShell .crossingCheck .cxTrial {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+.extraShell .crossingCheck .cxTrial > h2 {
+  max-width: 24ch;
+}
+.extraShell .crossingCheck .cxTrial > .cxToggle {
+  max-width: 440px;
+}
+.extraShell .crossingCheck .cxTrialTable td,
+.extraShell .crossingCheck .cxTrialTable th {
+  vertical-align: top;
+  width: 34%;
+}
+.extraShell .crossingCheck .cxTrialTable td b {
+  font-size: 21px;
+  font-variant-numeric: tabular-nums;
+}
+.extraShell .crossingCheck .cxTrialTable td small {
+  white-space: nowrap;
+}
+.extraShell .crossingCheck .cxAdded {
+  display: block;
+}
+.extraShell .crossingCheck .cxBar {
+  display: block;
+  height: 10px;
+  margin-top: 8px;
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+}
+.extraShell .crossingCheck .cxBar > i {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+}
+.extraShell .crossingCheck .cxBar[data-bad] > i {
+  background: #c8430f;
+}
+.extraShell .crossingCheck .cxTrialNotes {
+  display: grid;
+  gap: 16px 32px;
+}
+
 @media (min-width: 900px) {
+  .extraShell .crossingCheck .cxTrialNotes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
   .extraShell .crossingCheck .cxTop {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
     gap: 24px 44px;
