@@ -1,0 +1,217 @@
+# Crossing Check protocol (declared before the held-out run)
+
+Version `crossing-trial/1`, world `crossing-world/1`, policy `crossing-policy/1`.
+
+This file, the code and the tests were committed before the held-out seeds were run. The
+results came in a later commit. The git history shows the order. Only the tuning seed
+20261225 was used while the code was written.
+
+This is a separate experiment. It does not change conditions A to D, their seeds or their
+results in `docs/Effectiveness-Protocol.md`.
+
+## Question
+
+Three riders must report the same place before the group warning appears. Blind crossings stay
+where they are, so a phone could also carry a list of reviewed crossings. In a simulation:
+
+1. Does that list give more riders a correct warning before the modelled braking point?
+2. How many wrong alerts does it add?
+3. Is the direction and uncertainty logic worth anything, compared with a simple alert that
+   uses the same list?
+
+The experiment measures the timing and the correctness of alerts. It does not measure crashes,
+injuries, behaviour or safety. Nothing in it was measured on a real road.
+
+## Arms
+
+| Arm | What the phone does |
+| --- | --- |
+| D | The group warning alone. Same policy as condition D of the locked experiment. |
+| E | D plus the installed site reviews, decided by `decideCrossing()` in `src/crossing.ts`. |
+| S | D plus a static alert: the nearest valid record within 300 m. No direction, no map matching, no uncertainty. Same installed records as E. |
+| D2, E2, S2 | The same three on a phone that lost its data connection. |
+
+Every arm gets the same rides, GPS noise, outages, reports, clocks and records. In the
+disconnected experiment all three phones lose data at the same moment and keep the same last
+snapshot. The snapshot ages by the 15 minute rule. The cut falls between 10 minutes before the
+ride and 1 minute into it.
+
+## The world
+
+The world is made in three steps. Each step has its own seed. No step can see a later one.
+
+1. **Inventory** (seed 20261201). A fixed list of crossings on the 6.5 km corridor. Ten have a
+   blocked view: some for one approach direction, some for both. Two of them stand 70 to 110 m
+   apart. Four more crossings have a clear view. Two blocked views are cleared at some point
+   during the 120 study days. One 500 m stretch has a parallel road.
+2. **Survey** (seed 20261202). A fallible review of that inventory, done once. It writes the
+   records with dates, expiry and errors. It never sees a scenario.
+3. **Journeys** (evaluation seeds). Each scenario draws a study day, reports, three riders and
+   one departing rider. Riders travel in both directions. One in ten turns round on the way.
+
+A record is on a phone only from its installation day. It is never made from the hazards of a
+scenario. So some records are expired, not installed yet, or no longer true on the day of the ride.
+
+### Survey errors (assumptions)
+
+These numbers are plausible guesses. There is no data behind them. Error counts are fixed so
+that the one inventory contains every kind of mistake. They were written before the first run
+and were not changed afterwards.
+
+| Error | Value |
+| --- | --- |
+| Blocked approaches missed by the survey | 15%, rounded. One of them exists as an unfinished draft |
+| Record names the wrong direction | 1 |
+| Record is 60 to 150 m away from the crossing | 1 |
+| Crossing with a clear view labelled as blocked | 1 |
+| Crossing that never existed | 1 |
+| Ordinary map offset | Normal, 8 m |
+| Reviewed interval | 20 to 60 m long |
+| Validity | 90 to 180 days, no renewal |
+| Second survey round | 20% of records, day 15 to 60 |
+| Installation after the review | 0 to 14 days |
+| Withdrawal after a view is cleared | 7 to 45 days later. 70% of phones know |
+
+### Journeys (assumptions)
+
+Reporting, delivery, speed, GPS accuracy and outages use `batchRanges` in `src/presets.ts`, as
+in the locked experiment. Every real hazard gets one to five reporting profiles. This is
+generous to arm D: every blocked crossing has reporters in every scenario. New here:
+
+- One to three potholes or gravel patches. Half of them lie 20 to 150 m from a crossing.
+- In 25% of scenarios a view that is normally clear is blocked on that day only. No survey
+  could know it. The reports can.
+- On the parallel stretch 20% of riders are really on the other road. The map matcher admits
+  the ambiguity for 90% of riders.
+- Hazards of the day appear 0 to 10 minutes after the scenario starts.
+
+### Assumed coverage
+
+The packs hold 0%, 50% or 100% of the survey's records. The 50% pack is part of the 100% pack.
+**100% means all records of this imperfect survey, not all blind crossings.** 100% is the main
+analysis. 50% and 0% are sensitivity cases.
+
+## What counts as correct
+
+The advisory says: *Blind crossing ahead. View may be blocked.* We score that claim. It is
+correct when, at that second, a crossing with a blocked view **for this rider's direction** is
+still ahead, and the claimed place is within 50 m of it. The same rule scores the group
+warning. Group reports carry no direction, so arm D can be wrong here too.
+
+One alert is credited to one real place at most. If two are possible the nearest one still
+ahead gets it, and the case is flagged as ambiguous.
+
+**Encounter.** A rider reaches a hazard that matters for its direction, after at least 500 m of
+riding. Shorter approaches are counted separately and not scored.
+
+**Timing outcomes.** Exactly one per encounter:
+
+- *timely*: the first correct alert is at or before the modelled braking point.
+- *late*: after it, but before arrival.
+- *missed*: no correct alert before arrival.
+- *timing unavailable*: the rider turned round, so the constant speed model does not apply.
+  These are counted and left out of the denominator.
+
+The braking point is the project's existing model in `src/settings.ts`.
+
+**Separate flags.** They never change the outcome:
+
+- *abstained*: the phone held a matching valid record or a confirmed group within 500 m, but
+  showed no correct "ahead" by the braking point.
+- *impractically early*: timely, but more than 45 s before the braking point.
+- *duplicated*: a second alert about the same real place.
+- *ambiguous*: more than one real place fits the claim.
+
+**False alerts.** A displayed claim that is wrong at any second counts once per claim and kind,
+as in the locked experiment. Kinds: wrong direction, passed, stale label (cleared since the
+review), phantom (no blocked view there), wrong road, before onset. An alert can be correct at
+first and still count as *passed* if it stays on after the crossing. The number of alerts that
+were wrong from their first second is reported beside it. False alerts of E are also split:
+the record was wrong, or the record was true and the phone misread the ride.
+
+**Rates.** Alert burden and false alerts per 100 traversals, with rides that meet no blind
+crossing included. False alerts per 100 eligible encounters are kept for continuity. A ratio
+without a denominator is `null`. Lead times are the median and the 10th percentile of timely
+encounters.
+
+**Groups.** All eligible encounters, blind crossings, reviewed sites, unreviewed sites, other
+hazards. "Reviewed" means that a usable record for that place and direction was on the phone.
+
+## Statistics
+
+- Paired differences E − D and E − S (E2 − D2, E2 − S2).
+- 95% percentile bootstrap, 2,000 resamples, seed 11. The unit is the scenario. All four riders
+  of a scenario stay together. Both arms use the same resampled scenarios.
+- Sensitivity 1: the unit is the physical crossing (seed 12), because the same ten places come
+  back in every scenario.
+- Sensitivity 2: eight other worlds with other inventories and surveys, 60 scenarios each. One
+  fixed world has one particular set of mistakes. This shows how much that matters.
+
+The intervals cover the random draws of this simulation only. They say nothing about whether
+the assumptions are right.
+
+## Seeds
+
+- Tuning, may be looked at: 20261225.
+- Held out: 20270101, 20270102, 20270103, 20270104, 20270105, 20270106, 200 scenarios each.
+- The old seeds 20261219 to 20261224 are used only to check that arm D is unchanged.
+
+## Internal engineering gates
+
+These are our own design choices, not a standard.
+
+1. No decision uses a draft, expired, withdrawn (as far as the phone knows), future or foreign
+   record. No approach to one matched crossing alerts twice. A group and a record are matched
+   when exactly one usable record for the rider's direction overlaps the 50 m group segment.
+2. Reviews change no community decision. At 0% coverage E equals D in every decision. Arm D
+   gives the same first warnings as condition D of the locked experiment, and the saved A to D
+   summary is reproduced.
+3. An improvement is called *supported in this simulation* only if all three hold:
+   the lower 95% bound of the gain in timely blind crossing warnings is above 0; the upper
+   95% bound of added false alerts is at most 0.5 per 100 traversals; no timely warning for
+   another hazard is lost. It is reported separately against D and against S.
+4. Even a full pass would only justify proposing a small controlled pilot.
+
+Failed gates stay in the results. Nothing is retuned after the held-out run. Any later change
+is written below as post hoc, and the original result file is kept.
+
+## What the tuning seed already showed
+
+Recorded here before the held-out run, so that nobody can call it a surprise. On 200 tuning
+scenarios:
+
+- E gave many more timely blind crossing warnings than D (349 against 46 of 675).
+- E added about 38 false alerts per 100 traversals. Gate 3 failed against D by a wide margin.
+  Most came from wrong records. About a quarter came from true records read with the wrong
+  travel direction for a second or two.
+- S gave more timely warnings than E (393) and far more false alerts. Gate 3 failed against S.
+- Gate 1 failed once per coverage. In scenario 107 a group warned about a crossing 480 m ahead
+  while a nearer record was on the screen. The group expired. The record for the same crossing
+  then alerted again. The policy code was not changed.
+
+We expect the same picture on the held-out seeds.
+
+## Limits
+
+- GPS noise is independent from second to second, as in the locked experiment. Real errors drift.
+  That may change how often the direction is misread.
+- Nobody files a false report. This favours D.
+- The survey errors are guesses. The false alert rate of E depends directly on them.
+- One corridor, constant speeds apart from riders who turn round, no traffic, no other phones'
+  behaviour. Rain is only a longer braking distance.
+- Whether a parallel road is recognised is a synthetic flag. Real map matching is not tested.
+
+## Run it
+
+```sh
+node --experimental-strip-types scripts/crossing-evaluation.mjs            # held-out run
+node --experimental-strip-types scripts/crossing-evaluation.mjs --quick    # tuning seed, writes nothing
+node --experimental-strip-types scripts/crossing-evaluation.mjs --replay <seed> <index> <rider>
+```
+
+Results: `docs/results/crossing-evaluation.json`. The interface uses the shorter
+`src/data/crossing-evaluation.json`. Both are byte-identical on every run of the same sources.
+
+## Changes after the held-out run
+
+None.
