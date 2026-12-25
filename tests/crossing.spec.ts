@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { crossingCase, expectation, pollEdges, replay, type CrossingCase } from '../src/evaluate/crossing.ts'
 import { presets } from '../src/presets.ts'
 import trial from '../src/data/crossing-evaluation.json' with { type: 'json' }
+import people from '../src/data/second-look.json' with { type: 'json' }
 import { storeKey } from '../src/crossingPack.ts'
 
 // Expected times come from the same evaluator the page uses, run here in Node. None of
@@ -404,7 +405,7 @@ test('the trial shows wrong alerts beside the gain, and says that its own gate f
   await open(page)
   const run = trial.comparisons.find((c) => c.id === 'connected-100') as (typeof trial.comparisons)[number]
   const cut = trial.comparisons.find((c) => c.id === 'disconnected-100') as (typeof trial.comparisons)[number]
-  const section = page.locator('.cxTrial')
+  const section = page.locator('[aria-labelledby="cxTrialTitle"]')
   const row = section.locator('[data-arm="reviews"]')
   const n = (x: number) => x.toLocaleString('en-IN')
   const timely = run.timing.blindCrossings as unknown as Record<string, { timely: number; eligible: number }>
@@ -415,4 +416,80 @@ test('the trial shows wrong alerts beside the gain, and says that its own gate f
   await expect(section).toContainText('It failed our own test.')
   await section.getByRole('button', { name: 'Cut every rider’s data' }).click()
   await expect(row).toContainText(`${n(later.E2.timely)} of ${n(later.E2.eligible)}`)
+})
+
+const second = async (page: Page, look: { direction: string; from: string; to: string } | null, who = 'second') => {
+  await button(page, `Ask a ${who} person`).click()
+  await expect(page.locator('.cxLook h3')).toBeFocused()
+  // The first answer must not be on the form or on the card beside it.
+  await expect(page.locator('.cxRecord')).toHaveCount(0)
+  await expect(page.locator('.cxLook input:checked')).toHaveCount(0)
+  if (look) {
+    await page.getByLabel('Blocked for some riders').check()
+    await expect(page.locator('.cxLook input[name="lookDirection"]:checked')).toHaveCount(0)
+    await expect(page.getByLabel('Starts at (metres)')).toHaveValue('')
+    await page.getByRole('group', { name: 'Blocked for riders coming from' }).getByText(`${look.direction} toward`).click()
+    await page.getByLabel('Starts at (metres)').fill(look.from)
+    await page.getByLabel('Ends at (metres)').fill(look.to)
+  } else await page.getByLabel('Clear from both sides').check()
+  await button(page, 'Save my answer').click()
+}
+
+test('a second person answers without seeing the first, and the record says that two agreed', async ({ page }) => {
+  await open(page)
+  await expect(button(page, 'Ask a second person')).toBeDisabled()
+  await button(page, 'Save draft').click()
+  await button(page, 'Ask a second person').click()
+  await button(page, 'Save my answer').click()
+  await expect(page.locator('.cxLook .cxError')).toContainText('blocked or clear')
+  await button(page, 'Stop without answering').click()
+  await second(page, { direction: 'Baramunda', from: '3905', to: '3950' })
+  await expect(page.locator('.cxNoteBox')).toContainText('Two people agree')
+  await noWarning(page)
+  await button(page, 'Mark reviewed and install').click()
+  await expect(page.locator('.cxRecord[data-status="valid"]')).toContainText('Two people, separately')
+  await expect(answer(page)).toContainText('Yes')
+  await page.reload()
+  await expect(page.locator('.cxRecord[data-status="valid"]')).toContainText('Two people, separately')
+})
+
+test('two people who differ block the installation until a third settles it', async ({ page }) => {
+  await open(page)
+  await page.getByRole('group', { name: 'Riders coming from', exact: true }).getByText('Vani Vihar toward').click()
+  await button(page, 'Save draft').click()
+  await second(page, { direction: 'Baramunda', from: '3900', to: '3940' })
+  await expect(page.locator('.cxNoteBox')).toContainText('different approaches')
+  await expect(button(page, 'Mark reviewed and install')).toBeDisabled()
+  await page.reload()
+  await expect(button(page, 'Mark reviewed and install')).toBeDisabled()
+  await second(page, { direction: 'Baramunda', from: '3910', to: '3950' }, 'third')
+  await expect(page.locator('.cxNoteBox')).toContainText('the first was different')
+  await button(page, 'Mark reviewed and install').click()
+  await expect(page.locator('.cxRecord[data-status="valid"]')).toContainText('Baramunda toward')
+  await expect(answer(page)).toContainText('Yes')
+})
+
+test('two clear views install nothing', async ({ page }) => {
+  await open(page)
+  await button(page, 'Save draft').click()
+  await second(page, null)
+  await second(page, null, 'third')
+  await expect(page.locator('.cxNoteBox')).toContainText('nothing to install')
+  await expect(button(page, 'Mark reviewed and install')).toBeDisabled()
+  await expect(button(page, /Ask a (second|third) person/)).toBeDisabled()
+  await noWarning(page)
+})
+
+test('the second trial panel shows the cost and the failed tests beside the gain', async ({ page }) => {
+  await open(page)
+  const section = page.locator('#cxPeople')
+  for (const arm of ['D', 'E1', 'E3', 'E3-copy0'] as const) {
+    const row = section.locator(`[data-arm="${arm}"]`)
+    const { timing, alerts } = people.results[arm]
+    await expect(row).toContainText(`${timing.timely.toLocaleString('en-IN')} of ${timing.eligible.toLocaleString('en-IN')}`)
+    await expect(row).toContainText(alerts.falsePer100Traversals.toFixed(1))
+  }
+  const failed = Object.values(people.gates).filter((g) => typeof g === 'object' && !g.pass).length
+  expect(failed).toBe(2)
+  await expect(section).toContainText('Two of our four tests still fail.')
 })

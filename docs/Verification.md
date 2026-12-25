@@ -65,11 +65,12 @@ Ready for private hackathon review as a proof of concept. A public pilot still n
 
 | Check | Result |
 | --- | --- |
-| Node tests | 291 passed |
-| Browser tests, production build, Chromium | 90 passed, in two parallel parts |
+| Node tests | 298 passed |
+| Browser tests, production build, Chromium | 94 passed, in two parallel parts |
 | 21 crossing cases (`npm run crossing`) | All as recorded |
 | Trial 2 (`npm run crossing:trial`) | Gates 1 and 2 pass. Gate 3, the improvement, **fails** |
-| Two independent code reviews | Found defects in the policy, the storage and the baseline. Fixed, and tested again with new seeds |
+| Trial 3, two people per record (`npm run crossing:looks`) | Two of four gates pass. The old limit and "warnings kept" **fail** |
+| Two independent code reviews | Found defects in the policy, the storage and the baseline. Fixed, and tested again with new seeds. The two-person check came later and was not reviewed by them |
 | Security scan with HawkScan | **Not run.** No API key |
 | A real phone in flight mode, a road test, a partner | **Not done** |
 

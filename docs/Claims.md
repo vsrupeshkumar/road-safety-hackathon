@@ -22,7 +22,10 @@ Labels: **verified** = the command below was run and gave this result. **simulat
 | 14 | One decision over 20 installed reviews takes about 9 µs (median), and over 1,000 about 0.5 ms. No index is used. | verified on one machine | [`scripts/crossing-bench.mjs`](../scripts/crossing-bench.mjs) | `npm run crossing:bench` | Intel Xeon 2.1 GHz, Node 22.24. Not measured on a phone. |
 | 15 | A maintained approach costs about ₹3,067 in the first year and ₹2,567 later, for 20 approaches. | proposed | [`scripts/pilot-cost.mjs`](../scripts/pilot-cost.mjs) | `node scripts/pilot-cost.mjs` | Our assumptions, not quotes. |
 | 16 | A record for the other direction gave a wrong alert in 11% of straight simulated rides at 25 to 50 km/h and in 59% at 10 to 25 km/h with policy 1. With policy 2 the tests allow at most 0.5% and 2%. | verified in a test | [`tests/crossing.test.mjs`](../tests/crossing.test.mjs) | `npm test` | Receiver noise is modelled. The policy 1 figures come from the second review. |
-| 17 | Field trial, partner, real crossing survey, rider behaviour. | **not done** | [`docs/Pilot.md`](Pilot.md) | none | No crash or injury claim is made anywhere. |
+| 17 | When two of up to three people must agree on a record, wrong alerts fall from 62.4 to 40.7 per 100 rides, 21.7 fewer (95% interval 16.3 to 27.5). Timely warnings fall from 2,133 to 2,015 of 3,925. **Two of the four gates fail.** | simulated | [`docs/results/second-look.json`](results/second-look.json) | `npm run crossing:looks` | 40 invented roads. The mistake rates, and that 25% of later looks are copied, are guesses. Declared before the run. |
+| 18 | If nobody copies the first answer, 23.1 wrong alerts per 100 rides remain. If half do, 49.9. | simulated | same | same | A side result, not the main one. |
+| 19 | The page hides the first answer from the next person and blocks the installation while two people disagree. | verified | [`src/CrossingLook.tsx`](../src/CrossingLook.tsx) | `npm test` and `npm run test:e2e` | One person can still install without asking anyone. The record then says "One person only". |
+| 20 | Field trial, partner, real crossing survey, rider behaviour. | **not done** | [`docs/Pilot.md`](Pilot.md) | none | No crash or injury claim is made anywhere. |
 
 ## What we do not claim
 

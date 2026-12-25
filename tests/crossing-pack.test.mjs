@@ -3,8 +3,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { corridorId, decideCrossing, initialState, isReview, reviewLimits } from '../src/crossing.ts'
 import {
-  canonical, crc32, createRepository, describe, draftFrom, emptyStore, exportPack, importPack, ingest, installDraft, maxPackBytes,
-  nextRevision, parsePack, saveDraft, withdraw,
+  addLook, canonical, crc32, createRepository, describe, draftFrom, emptyStore, exportPack, importPack, ingest, installDraft, maxPackBytes,
+  nextRevision, parsePack, peopleSay, saveDraft, withdraw,
 } from '../src/crossingPack.ts'
 import { demoSites, scenarioEpochMs as T } from '../src/evaluate/crossing.ts'
 import { rng } from '../src/presets.ts'
@@ -413,4 +413,57 @@ test('a reset that stops half way does not leave a mirror that comes back', () =
   repo.commitNow(install)
   assert.equal(repo.reset(), false)
   assert.equal(disk.map.has('k:mirror'), false)
+})
+
+// ---------------------------------------------------------------- two people
+const look = (part = {}) => ({ sees: 'blocked', direction: site.direction, fromM: site.fromM, toM: site.toM, ...part })
+const drafted = (part = {}) => saveDraft(emptyStore(), draftFrom({ ...site, ...part }, emptyStore())).store
+
+test('one person can install, but the record says so; two who agree say so too', () => {
+  const alone = installDraft(drafted(), T).store
+  assert.deepEqual(alone.people, { [`${id}@1`]: 1 })
+  const both = installDraft(addLook(drafted(), look({ fromM: site.fromM + 10 })).store, T).store
+  assert.deepEqual([both.people, both.looks, both.draft], [{ [`${id}@1`]: 2 }, undefined, null])
+  assert.equal(both.records[0].fromM, site.fromM, 'the earlier answer is used unchanged')
+  // The file format is the same, and it does not claim who checked.
+  assert.equal(file(both), file(alone))
+  assert.equal(importPack(emptyStore(), file(both), T).store.people, undefined)
+})
+
+test('people who differ block the installation, and a third settles it', () => {
+  const wrong = { direction: -site.direction }
+  const split = addLook(drafted(wrong), look()).store
+  assert.equal(peopleSay(split).state, 'waiting')
+  assert.equal(installDraft(split, T).reason, 'people-disagree')
+  const settled = addLook(split, look()).store
+  const r = installDraft(settled, T)
+  assert.deepEqual([r.store.records[0].direction, r.store.people], [site.direction, { [`${id}@1`]: 2 }])
+  assert.equal(addLook(settled, look()).reason, 'enough-looks')
+  const none = addLook(addLook(drafted(), { sees: 'clear' }).store, { sees: 'clear' }).store
+  assert.equal(installDraft(none, T).reason, 'people-disagree')
+  assert.equal(addLook(addLook(drafted(), look()).store, look()).reason, 'enough-looks')
+})
+
+test('answers belong to one draft and survive only while it is unchanged', () => {
+  const split = addLook(drafted(), { sees: 'clear' }).store
+  assert.equal(saveDraft(split, draftFrom(site, split)).store.looks.length, 1)
+  assert.equal(saveDraft(split, draftFrom({ ...site, toM: site.toM + 1 }, split)).store.looks, undefined)
+  assert.equal(addLook(emptyStore(), look()).reason, 'not-installed')
+  for (const bad of [null, 1, {}, { sees: 'maybe' }, look({ direction: 0 }), look({ fromM: 5, toM: 4 }), look({ toM: Number.NaN }), look({ note: 'x' }), { sees: 'clear', fromM: 1 }])
+    assert.equal(addLook(drafted(), bad).reason, 'invalid-look')
+})
+
+test('stored answers are checked on the way in, and older stores without them still load', () => {
+  const load = (value) => {
+    const storage = memory()
+    storage.map.set('k', JSON.stringify(value))
+    return createRepository(() => storage, 'k').load().status
+  }
+  const split = addLook(drafted(), { sees: 'clear' }).store
+  assert.equal(load(emptyStore()), 'ready')
+  assert.equal(load(split), 'ready')
+  assert.equal(load({ ...split, looks: [{ sees: 'maybe' }] }), 'corrupt')
+  assert.equal(load({ ...split, looks: [look(), look(), look()] }), 'corrupt')
+  assert.equal(load({ ...split, draft: null }), 'corrupt')
+  assert.equal(load({ ...split, people: { x: 3 } }), 'corrupt')
 })

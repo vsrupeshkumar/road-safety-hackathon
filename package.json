@@ -16,6 +16,7 @@
     "test:e2e": "playwright test",
     "crossing": "node --experimental-strip-types scripts/check-crossing.mjs verify examples/crossing/fixtures",
     "crossing:trial": "node --experimental-strip-types scripts/crossing-evaluation.mjs",
+    "crossing:looks": "node --experimental-strip-types scripts/second-look.mjs",
     "crossing:demo": "node --experimental-strip-types scripts/crossing-demo.mjs",
     "crossing:bench": "node --experimental-strip-types scripts/crossing-bench.mjs",
     "submission": "node --experimental-strip-types scripts/submission.mjs",

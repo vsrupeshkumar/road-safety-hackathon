@@ -62,7 +62,7 @@ this plan. Partner interest, price and willingness to pay are all untested.
 | --- | --- | --- |
 | Pilot operator | Owns the list of approaches, decides what is inspected next, answers for the service | Safety lead of a campus, city road cell or delivery fleet |
 | Site reviewer | Visits, records interval, direction and reason, sets the expiry | Trained road-safety or civil-engineering staff |
-| Second checker | Reads each draft against the photo-free visit sheet before it is installed | Anyone trained except the reviewer of that site |
+| Second checker | Visits the place and answers alone, without seeing the first answer. Nothing is installed until two people agree. If they differ, a third person looks | Anyone trained except the reviewer of that site |
 | Withdrawal owner | Withdraws a record the same working day when works, closure or a complaint makes it doubtful | Pilot operator, with a named deputy |
 | Privacy contact | Answers riders' questions, checks exports hold no personal data, handles deletion requests | Institution's data-protection contact |
 | Safety reviewer | Approves the closed-course plan and can stop any session | Qualified person outside the project team |
