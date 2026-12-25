@@ -1,0 +1,12 @@
+{"nowMs": 1797816600000, "fix": {"t": 1797816600000, "m": 1560, "accuracy": 8, "speed": 10}, "road": "matched"}
+{"nowMs": 1797816601000, "fix": {"t": 1797816601000, "m": 1571.2, "accuracy": 8, "speed": 10}, "road": "matched"}
+{"nowMs": 1797816602000, "fix": {"t": 1797816602000, "m": 1579.2, "accuracy": 8, "speed": 10}, "road": "matched"}
+{"nowMs": 1797816603000, "fix": {"t": 1797816603000, "m": 1590.5, "accuracy": 8, "speed": 10}, "road": "matched"}
+{"nowMs": 1797816604000, "fix": {"t": 1797816604000, "m": 1598.9, "accuracy": 8, "speed": 10}, "road": "matched"}
+{"nowMs": 1797816605000, "fix": {"t": 1797816605000, "m": 1610.9, "accuracy": 8, "speed": 10}, "road": "matched"}
+{"nowMs": 1797816606000, "fix": {"t": 1797816606000, "m": 1620.2, "accuracy": 8, "speed": 10}, "road": "matched"}
+{"nowMs": 1797816607000, "fix": {"t": 1797816607000, "m": 1629.6, "accuracy": 8, "speed": 10}, "road": "matched"}
+{"nowMs": 1797816608000, "fix": {"t": 1797816608000, "m": 1640.6, "accuracy": 8, "speed": 10}, "road": "matched"}
+{"nowMs": 1797816609000, "fix": {"t": 1797816609000, "m": 1650, "accuracy": 8, "speed": 10}, "road": "ambiguous"}
+{"nowMs": 1797816616000, "fix": null, "road": "matched"}
+{"nowMs": 1797816617000, "fix": {"t": 1797816617000, "m": 1730, "accuracy": 65, "speed": 10}, "road": "matched"}

@@ -253,8 +253,13 @@ export type PollEdge = { pollMs: number; onTime: { uploadMs: number; replay: Rep
 export function pollEdges(base: CrossingCase, index = 2): PollEdge[] {
   const report = base.inputs.reports[index]
   const rider = base.inputs.rider
-  const ref = brakingReference(rider, base.truth.hazards[0].m)
-  if (!report || ref.brakeAtMs === null) return []
+  const crossing = base.truth.hazards.find((h) => h.kind === 'Blind crossing')
+  if (!report || !crossing) return []
+  const ref = brakingReference(rider, crossing.m)
+  // When the report would arrive with no upload delay. Later for a phone that was offline.
+  const instant = { ...scenarioOf(base), reports: [{ ...report, uploadMs: 0 }] }
+  const earliestMs = deliveries(instant, true)[0]?.receivedAt
+  if (ref.brakeAtMs === null || earliestMs === undefined) return []
   const at = (uploadMs: number) => {
     const c = structuredClone(base)
     c.inputs.reports[index].uploadMs = uploadMs
@@ -262,7 +267,7 @@ export function pollEdges(base: CrossingCase, index = 2): PollEdge[] {
   }
   const edges: PollEdge[] = []
   for (let poll = previousPoll(rider, rider.startAt); poll <= ref.brakeAtMs + pollMs; poll += pollMs) {
-    const uploadMs = poll - report.observedAt
+    const uploadMs = poll - earliestMs
     if (uploadMs < 0) continue
     const onTime = at(uploadMs)
     const oneMsLater = at(uploadMs + 1)
