@@ -1,0 +1,885 @@
+/* Crossing Check. Paper, ink and road-sign colours from the shared tokens, flat fills only.
+   Loaded with the lab chunk, after the shared sheets. */
+.extraMain:has(.crossingCheck) {
+  max-width: 1160px;
+}
+.relayLab .crossingCheck {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 72px;
+  margin-bottom: 72px;
+  font-size: 15px;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+.extraShell .crossingCheck p {
+  color: inherit;
+}
+.extraShell .crossingCheck p,
+.extraShell .crossingCheck h2,
+.extraShell .crossingCheck h3,
+.extraShell .crossingCheck h4,
+.extraShell .crossingCheck dl,
+.extraShell .crossingCheck dd,
+.extraShell .crossingCheck figure,
+.extraShell .crossingCheck ol {
+  margin: 0;
+}
+.extraShell .crossingCheck h2 {
+  font-size: clamp(30px, 4vw, 42px);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+.extraShell .crossingCheck h3 {
+  font: 650 16px / 1.35 Inter, Indic, sans-serif;
+  letter-spacing: -0.01em;
+}
+.extraShell .crossingCheck h3 small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 450;
+}
+.extraShell .crossingCheck [tabindex="-1"]:focus:not(:focus-visible) {
+  outline: none;
+}
+.extraShell .crossingCheck [tabindex="-1"] {
+  scroll-margin-top: 84px;
+}
+.extraShell .crossingCheck #cxTitle:focus {
+  outline: none;
+}
+.extraShell .crossingCheck small,
+.extraShell .crossingCheck .cxNote {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.extraShell .crossingCheck .cxLead {
+  max-width: 66ch;
+  margin-top: 12px;
+  font-size: 16px;
+}
+
+/* Title band: flat asphalt with one painted lane line. */
+.extraShell .crossingCheck .cxHead {
+  z-index: 0;
+  margin: -20px calc(50% - 50vw) -36px;
+  padding: 34px calc(50vw - 50%) 44px;
+  border: 0;
+  background: #1e2124;
+  color: #fff;
+}
+.extraShell .crossingCheck .cxHead::after {
+  position: absolute;
+  inset: auto 0 16px;
+  height: 3px;
+  background: repeating-linear-gradient(90deg, #f4b400 0 26px, #0000 26px 52px);
+  content: "";
+}
+.extraShell .crossingCheck .cxHead h1 {
+  max-width: 20ch;
+  margin: 12px 0 14px;
+  color: #fff;
+  font: 400 clamp(36px, 5.6vw, 64px) / 1 var(--display);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.extraShell .crossingCheck .cxHead p:last-child {
+  max-width: 60ch;
+  color: #e6e4de;
+  font-size: 17px;
+}
+.extraShell .crossingCheck .cxBadge {
+  display: inline-block;
+  padding: 4px 9px;
+  border: 1.5px solid #f4b400;
+  color: #f4b400;
+  font: 600 13px / 1.4 Inter, Indic, sans-serif;
+}
+
+/* Answer and challenges */
+.extraShell .crossingCheck .cxTop {
+  display: grid;
+  gap: 28px;
+}
+.extraShell .crossingCheck .cxAnswer {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 12px;
+  padding: 26px 28px 30px;
+  border: 2px solid var(--ink);
+  background: var(--surface);
+}
+.extraShell .crossingCheck .cxAnswer h2 {
+  font-size: clamp(76px, 12vw, 132px);
+  line-height: 0.8;
+}
+.extraShell .crossingCheck .cxAnswer[data-tone="warned"] h2 {
+  color: var(--green);
+}
+.extraShell .crossingCheck .cxAnswer[data-tone="silent"] h2 {
+  color: var(--signal);
+}
+.extraShell .crossingCheck .cxAnswerHead {
+  margin-top: 10px;
+  font: 400 clamp(27px, 3.4vw, 38px) / 1.08 var(--display);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.extraShell .crossingCheck .cxAnswerWhy {
+  max-width: 52ch;
+  font-size: 17px;
+}
+.extraShell .crossingCheck .cxVotes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-bottom: 8px;
+}
+.extraShell .crossingCheck .cxTally {
+  display: inline-flex;
+  gap: 4px;
+  vertical-align: -3px;
+}
+.extraShell .crossingCheck .cxTally i {
+  width: 18px;
+  height: 18px;
+  border: 1.5px dashed var(--muted);
+}
+.extraShell .crossingCheck .cxTally i[data-on="true"] {
+  border: 1.5px solid var(--ink);
+  background: var(--ink);
+}
+.extraShell .crossingCheck .btn {
+  height: auto;
+  min-height: 46px;
+  padding: 9px 15px;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  box-shadow: none;
+  white-space: normal;
+  text-align: center;
+  color: var(--ink);
+}
+.extraShell .crossingCheck .btn.dark {
+  background: #f1b21e;
+  color: #151412;
+}
+.extraShell .crossingCheck .btn svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+}
+.extraShell .crossingCheck .btn:disabled,
+.extraShell .crossingCheck .cxToggle:disabled {
+  border-color: var(--muted);
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+  opacity: 1;
+  cursor: not-allowed;
+}
+.extraShell .crossingCheck .cxChallenges {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+.extraShell .crossingCheck .cxChallenges h2 {
+  margin-bottom: 4px;
+}
+.extraShell .crossingCheck .cxToggle {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  min-height: 72px;
+  padding: 12px 16px;
+  border: 2px solid var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.extraShell .crossingCheck .cxToggle[aria-pressed="false"]:hover:not(:disabled) {
+  background: var(--wash);
+}
+.extraShell .crossingCheck .cxToggle b {
+  display: block;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.extraShell .crossingCheck .cxToggle small {
+  display: block;
+}
+.extraShell .crossingCheck .cxToggle i {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  border: 2px solid currentcolor;
+}
+.extraShell .crossingCheck .cxToggle[aria-pressed="true"] {
+  background: #f1b21e;
+  color: #151412;
+}
+.extraShell .crossingCheck .cxToggle[aria-pressed="true"] small {
+  color: #3a2f12;
+}
+.extraShell .crossingCheck .cxToggle[aria-pressed="true"] i {
+  background: #151412;
+  border-color: #151412;
+}
+.extraShell .crossingCheck .cxToggle[aria-pressed="true"] i::after {
+  position: absolute;
+  inset: 2px 7px 5px;
+  border: solid #f1b21e;
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+  content: "";
+}
+.extraShell .crossingCheck .cxChanged {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: center;
+  justify-content: space-between;
+}
+.extraShell .crossingCheck .cxChanged p {
+  flex: 1 1 260px;
+}
+.extraShell .crossingCheck .cxMore {
+  border-top: 1px solid var(--ink);
+}
+.extraShell .crossingCheck .cxMore summary {
+  min-height: 46px;
+  padding: 12px 0;
+  font-weight: 650;
+  cursor: pointer;
+}
+.extraShell .crossingCheck .cxMore[open] {
+  padding-bottom: 8px;
+}
+.extraShell .crossingCheck .cxMore > .cxField {
+  margin-top: 12px;
+}
+.extraShell .crossingCheck .cxTick {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 48px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.extraShell .crossingCheck .cxTick small {
+  display: block;
+}
+.extraShell .crossingCheck input[type="checkbox"],
+.extraShell .crossingCheck input[type="radio"] {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+/* Approach */
+.extraShell .crossingCheck .cxStage {
+  display: grid;
+  gap: 32px;
+  margin-top: 22px;
+}
+.extraShell .crossingCheck .cxReviewer {
+  min-width: 0;
+}
+.extraShell .crossingCheck svg text {
+  fill: var(--muted);
+  font: 500 12px / 1 Inter, Indic, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+.extraShell .crossingCheck svg .cxHalo text {
+  paint-order: stroke;
+  stroke: var(--lift);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.extraShell .crossingCheck svg .cxHalo .cxInLane {
+  stroke: none;
+}
+.extraShell .crossingCheck svg text.cxStrong {
+  fill: var(--ink);
+  font-size: 13px;
+  font-weight: 620;
+}
+.extraShell .crossingCheck .cxStrip {
+  margin-top: 14px;
+}
+.extraShell .crossingCheck .cxStrip svg,
+.extraShell .crossingCheck .cxTime svg {
+  display: block;
+  overflow: visible;
+}
+.extraShell .crossingCheck .cxStrip figcaption {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.extraShell .crossingCheck .cxKeys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  color: var(--ink);
+}
+.extraShell .crossingCheck .cxKeys i {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 5px;
+  vertical-align: -2px;
+  border: 1px solid var(--ink);
+}
+.extraShell .crossingCheck .cxKeyZebra {
+  background: repeating-linear-gradient(#fff 0 3px, #2b2e31 3px 5px);
+}
+.extraShell .crossingCheck .cxKeySite {
+  background: repeating-linear-gradient(45deg, #151412 0 2px, #f4b400 2px 5px);
+}
+.cxRoad {
+  fill: #2b2e31;
+}
+.cxDash {
+  stroke: #d9d4c4;
+  stroke-width: 2;
+  stroke-dasharray: 16 14;
+}
+.cxZebra rect {
+  fill: #fff;
+}
+.cxHatchBase {
+  fill: #f4b400;
+}
+.cxHatchLine {
+  fill: #151412;
+}
+.cxSite {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.cxHorizon path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.cxRider circle {
+  fill: #f4eedd;
+  stroke: #151412;
+  stroke-width: 2.5;
+}
+.cxRider path {
+  fill: #151412;
+}
+.cxAxis {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+.extraShell .crossingCheck .cxTime {
+  margin-top: 26px;
+}
+.cxFaint {
+  stroke: color-mix(in srgb, var(--ink) 30%, transparent);
+}
+.cxPoll {
+  fill: var(--ink);
+}
+.cxPollLast {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+.cxPollNone {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.3;
+}
+.cxLane {
+  fill: var(--wash);
+}
+.cxBar {
+  fill: var(--green);
+}
+.extraShell .crossingCheck svg text.cxBarText {
+  fill: var(--surface);
+  font-weight: 650;
+}
+.cxBrake path,
+.cxBrakeLine {
+  stroke: var(--red);
+  stroke-width: 2.5;
+  stroke-dasharray: 6 4;
+}
+.extraShell .crossingCheck svg .cxBrakeText,
+.extraShell .crossingCheck svg .cxBrake text {
+  fill: var(--red);
+  font-weight: 650;
+}
+.cxArrive {
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+.cxNow path:first-child {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.cxNow path:last-child {
+  fill: var(--ink);
+}
+.cxReceiptLine {
+  stroke: var(--key);
+  stroke-width: 2;
+}
+.cxReceipt {
+  fill: var(--key);
+}
+.cxWarn {
+  fill: var(--green);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+.extraShell .crossingCheck .cxRange {
+  display: block;
+  height: 44px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+.extraShell .crossingCheck .cxTransport,
+.extraShell .crossingCheck .cxRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.extraShell .crossingCheck .cxTransport {
+  margin-top: 6px;
+}
+.extraShell .crossingCheck .cxClock {
+  margin-left: auto;
+  font: 400 30px / 1 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The handset. It keeps a dark screen in both themes, like a phone would. */
+.extraShell .crossingCheck .cxPhone {
+  min-width: 0;
+}
+.extraShell .crossingCheck .cxScreen {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  margin-top: 14px;
+  padding: 16px 16px 18px;
+  border: 7px solid #151412;
+  border-radius: 24px;
+  outline: 1px solid var(--muted);
+  background: #14181b;
+  color: #f4f1e8;
+}
+.extraShell .crossingCheck .cxPhoneBar {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: #c9c6bc;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.extraShell .crossingCheck .cxPhoneBar svg {
+  width: 14px;
+  height: 14px;
+  vertical-align: -2px;
+}
+.extraShell .crossingCheck .cxAdvisory {
+  display: grid;
+  gap: 8px;
+  padding: 18px 16px;
+  background: #f4b400;
+  color: #151412;
+}
+.extraShell .crossingCheck .cxAdvisory strong,
+.extraShell .crossingCheck .cxQuiet strong {
+  font: 400 27px / 1.08 var(--display);
+}
+.extraShell .crossingCheck .cxAdvisory span {
+  font-weight: 650;
+}
+.extraShell .crossingCheck .cxAdvisory small {
+  color: #3a2f12;
+}
+.extraShell .crossingCheck .cxQuiet {
+  display: grid;
+  gap: 8px;
+  padding: 18px 16px;
+  border: 1.5px dashed #8d8b84;
+}
+.extraShell .crossingCheck .cxQuiet small {
+  color: #c9c6bc;
+}
+.extraShell .crossingCheck .cxScreen dl {
+  display: grid;
+  gap: 10px;
+  font-size: 14px;
+}
+.extraShell .crossingCheck .cxScreen dl > div {
+  display: grid;
+  gap: 2px;
+}
+.extraShell .crossingCheck .cxScreen dt {
+  color: #c9c6bc;
+  font-size: 13px;
+}
+.extraShell .crossingCheck .cxScreen dd {
+  font-weight: 600;
+}
+.extraShell .crossingCheck .cxScreen .cxTally i {
+  border-color: #c9c6bc;
+}
+.extraShell .crossingCheck .cxScreen .cxTally i[data-on="true"] {
+  background: #f4f1e8;
+}
+
+/* Text equivalents */
+.extraShell .crossingCheck .cxText {
+  display: grid;
+  gap: 32px;
+  margin-top: 32px;
+}
+.extraShell .crossingCheck .cxText > div {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-width: 0;
+}
+.extraShell .crossingCheck .cxFacts > div,
+.extraShell .crossingCheck .cxRecord dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+}
+.extraShell .crossingCheck .cxFacts dt,
+.extraShell .crossingCheck .cxRecord dt {
+  color: var(--muted);
+}
+.extraShell .crossingCheck .cxFacts dd,
+.extraShell .crossingCheck .cxRecord dd {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.extraShell .crossingCheck .cxMoments {
+  padding: 0;
+  list-style: none;
+}
+.extraShell .crossingCheck .cxMoments li {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr);
+  gap: 12px;
+  padding: 9px 8px;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+}
+.extraShell .crossingCheck .cxMoments time {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.extraShell .crossingCheck .cxMoments li[aria-current] {
+  background: var(--warm);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+/* Site review */
+.extraShell .crossingCheck .cxStorage {
+  margin-top: 18px;
+  padding: 12px 14px;
+  border: 2px solid var(--red);
+  font-weight: 600;
+}
+.extraShell .crossingCheck .cxStorage[data-status="recovered"] {
+  border-color: var(--amber);
+}
+.extraShell .crossingCheck .cxSiteGrid,
+.extraShell .crossingCheck .cxPollGrid {
+  display: grid;
+  gap: 40px;
+  margin-top: 26px;
+}
+.extraShell .crossingCheck .cxSiteGrid > *,
+.extraShell .crossingCheck .cxPollGrid > * {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+  min-width: 0;
+}
+.extraShell .crossingCheck .cxChoice {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.extraShell .crossingCheck .cxChoice legend,
+.extraShell .crossingCheck .cxField label {
+  margin: 0;
+  padding: 0;
+  font-size: 15px;
+  font-weight: 650;
+}
+.extraShell .crossingCheck .cxField input {
+  margin: 0;
+}
+.extraShell .crossingCheck .cxChoice label {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  font-size: 15px;
+  font-weight: 450;
+  cursor: pointer;
+}
+.extraShell .crossingCheck .cxPair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.extraShell .crossingCheck .cxField {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.extraShell .crossingCheck .cxField input {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 8px 11px;
+  border: 1.5px solid var(--ink);
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font: 500 16px / 1.3 Inter, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.extraShell .crossingCheck .cxField input:disabled {
+  border-color: var(--muted);
+  background: transparent;
+  color: var(--muted);
+}
+.extraShell .crossingCheck .cxField input[aria-invalid] {
+  border-width: 2.5px;
+  border-color: var(--red);
+}
+.extraShell .crossingCheck .cxError {
+  color: var(--red);
+  font-size: 14px;
+  font-weight: 600;
+}
+.extraShell .crossingCheck .cxRecord {
+  display: grid;
+  gap: 8px;
+  padding: 16px 18px;
+  border: 2px solid var(--ink);
+  background: var(--surface);
+}
+.extraShell .crossingCheck .cxRecord h4 {
+  font-size: 15px;
+  font-weight: 650;
+}
+.extraShell .crossingCheck .cxRecordState {
+  font: 400 30px / 1 var(--display);
+}
+.extraShell .crossingCheck .cxRecord[data-status="valid"] .cxRecordState {
+  color: var(--green);
+}
+.extraShell .crossingCheck .cxRecord:is([data-status="expired"], [data-status="withdrawn"], [data-status="invalid"]) .cxRecordState {
+  color: var(--signal);
+}
+.extraShell .crossingCheck .cxRecord[data-status="draft"] {
+  border: 2px dashed var(--muted);
+  background: transparent;
+}
+.extraShell .crossingCheck .cxEmpty {
+  padding: 22px 18px;
+  border: 2px dashed var(--muted);
+  color: var(--muted);
+}
+.extraShell .crossingCheck .cxNoteBox {
+  padding: 12px 14px;
+  border: 2px solid var(--green);
+}
+.extraShell .crossingCheck .cxNoteBox[data-ok="false"] {
+  border-color: var(--red);
+}
+.extraShell .crossingCheck .cxLink {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.extraShell .crossingCheck .cxFile {
+  position: relative;
+  cursor: pointer;
+}
+.extraShell .crossingCheck .cxFile input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.extraShell .crossingCheck .cxFile:focus-within {
+  outline: 3px solid var(--milestone);
+  outline-offset: 2px;
+}
+
+/* Poll edge and files */
+.extraShell .crossingCheck .cxVerdict {
+  display: grid;
+  gap: 8px;
+  padding: 20px 22px;
+  border: 2px solid var(--ink);
+  background: var(--surface);
+}
+.extraShell .crossingCheck .cxVerdict strong {
+  font: 400 clamp(25px, 3vw, 33px) / 1.1 var(--display);
+  text-wrap: balance;
+}
+.extraShell .crossingCheck .cxVerdict[data-tone="warned"] strong {
+  color: var(--green);
+}
+.extraShell .crossingCheck .cxVerdict[data-tone="silent"] strong {
+  color: var(--signal);
+}
+.extraShell .crossingCheck .cxTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.extraShell .crossingCheck .cxTable th,
+.extraShell .crossingCheck .cxTable td {
+  padding: 9px 8px 9px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+  text-align: left;
+  vertical-align: top;
+}
+.extraShell .crossingCheck .cxTable tbody th {
+  font-weight: 450;
+}
+.extraShell .crossingCheck .cxTable td {
+  font-weight: 600;
+}
+.extraShell .crossingCheck .cxFiles .cxRow {
+  margin-top: 20px;
+}
+.extraShell .crossingCheck .cxChecked {
+  max-width: 720px;
+  margin-top: 20px;
+}
+.extraShell .crossingCheck .cxFileTitle {
+  overflow-wrap: anywhere;
+}
+.extraShell .crossingCheck .cxDevice {
+  margin-top: -24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--ink);
+  color: var(--muted);
+}
+
+/* The older timing lab follows on the same page. */
+.relayLab .labHead {
+  border: 0;
+  background: none;
+}
+.extraShell .relayLab .labHead h2 {
+  max-width: 24ch;
+  margin: 0 0 12px;
+  font-size: clamp(30px, 4vw, 42px);
+  line-height: 1.05;
+}
+.relayLab > .card,
+.relayLab > .labHead {
+  width: 100%;
+  max-width: 820px;
+}
+.relayLab > .card h2 {
+  scroll-margin-top: 84px;
+}
+
+@media (min-width: 900px) {
+  .extraShell .crossingCheck .cxTop {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 24px 44px;
+  }
+  .extraShell .crossingCheck .cxTop > .cxChanged,
+  .extraShell .crossingCheck .cxTop > .cxMore {
+    grid-column: 1 / -1;
+  }
+  .extraShell .crossingCheck .cxMore[open] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 44px;
+  }
+  .extraShell .crossingCheck .cxMore[open] summary {
+    grid-column: 1 / -1;
+  }
+  .extraShell .crossingCheck .cxStage {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 48px;
+  }
+  .extraShell .crossingCheck .cxText,
+  .extraShell .crossingCheck .cxSiteGrid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 56px;
+  }
+  .extraShell .crossingCheck .cxPollGrid {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 48px;
+  }
+}
+@media (max-width: 520px) {
+  .relayLab .crossingCheck {
+    gap: 56px;
+  }
+  .extraShell .crossingCheck .cxAnswer {
+    padding: 20px 18px 24px;
+  }
+  .extraShell .crossingCheck .cxTransport .btn {
+    flex: 1 1 40%;
+  }
+  .extraShell .crossingCheck .cxTransport .cxClock {
+    order: -1;
+    width: 100%;
+  }
+  .extraShell .crossingCheck .cxMoments li {
+    gap: 8px;
+    padding-inline: 4px;
+  }
+}
