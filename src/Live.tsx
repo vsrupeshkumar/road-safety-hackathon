@@ -22,6 +22,9 @@ import {
   Copy,
 } from 'lucide-react'
 import { Jolts } from './Jolts.tsx'
+import { LiveVoice, useLiveVoice } from './LiveVoice.tsx'
+import { testRide, testRideAt } from './liveVoice.ts'
+import type { Language } from './preferences.ts'
 import { MapView } from './Map.tsx'
 import { Modal, time } from './Panels.tsx'
 import { kinds, type Hazard } from './engine.ts'
@@ -32,6 +35,7 @@ import {
   project,
   distance,
   coordinates,
+  location as pinAt,
   osmLink,
   hospitals,
 } from './route.ts'
@@ -130,6 +134,8 @@ export const simulatedGps = () => new URLSearchParams(location.search).get('gps'
 
 function useGPS() {
   const [active, start] = useState(false)
+  /** The test ride feeds made-up fixes through the same code as a real phone. */
+  const [riding, ride] = useState(false)
   const [{ fix, track, fixes }, setGps] = useState<{
     fix?: GeolocationPosition
     track: Reading[]
@@ -180,6 +186,37 @@ function useGPS() {
       update(undefined)
       fail('Location blocked. Allow location in site settings and try again.')
       start(false)
+    }
+    if (riding) {
+      const from = Date.now()
+      const feed = () => {
+        const second = Math.round((Date.now() - from) / 1000)
+        if (second >= testRide.seconds) {
+          toggle()
+          return
+        }
+        const m = testRideAt(second)
+        if (m === null) return
+        const [latitude, longitude] = pinAt(m).split(', ').map(Number)
+        update({
+          coords: {
+            latitude,
+            longitude,
+            accuracy: 8,
+            speed: testRide.metresPerSecond,
+            altitude: null,
+            altitudeAccuracy: null,
+            heading: null,
+          },
+          timestamp: Date.now(),
+        } as unknown as GeolocationPosition)
+      }
+      feed()
+      const timer = setInterval(feed, 1000)
+      return () => {
+        live = false
+        clearInterval(timer)
+      }
     }
     if (simulatedGps()) {
       const feed = () =>
@@ -237,13 +274,18 @@ function useGPS() {
     } catch {
       denied()
     }
-  }, [active])
+  }, [active, riding])
   function toggle() {
     update(undefined)
     fail('')
+    ride(false)
     start(!active)
   }
-  return { active, fix, track, fixes, error, toggle }
+  function testDrive() {
+    toggle()
+    ride(true)
+  }
+  return { active, riding, fix, track, fixes, error, toggle, testDrive }
 }
 function useNetwork() {
   const net = (navigator as Navigator & { connection?: EventTarget & { effectiveType?: string } })
@@ -283,6 +325,8 @@ export function Live({
   invite,
   clearInvite,
   offline,
+  lang,
+  setLang,
 }: {
   now: number
   relay: ReturnType<typeof useRelay>
@@ -290,9 +334,16 @@ export function Live({
   invite: string
   clearInvite?: () => void
   offline: boolean
+  lang: Language
+  setLang: (lang: Language) => void
 }) {
-  const { group, join, leave, submit, spots, note, status, saved, age, splits } = relay
-  const { active, fix, track, fixes, error, toggle } = useGPS()
+  const { group, join, leave, submit, note, status, saved, age, splits } = relay
+  const { active, riding, fix, track, fixes, error, toggle, testDrive } = useGPS()
+  // The test ride never mixes with a real group: it has one made-up report of its own.
+  const [rideAt] = useState(Date.now)
+  const spots: Hazard[] = riding
+    ? [{ ...testRide.hazard, confirmed: true, last: rideAt }]
+    : relay.spots
   const [transfer, write] = useState<{ room: string; vote: Vote }>()
   const [snapshot, capture] = useState<{ message: string; position: GeolocationPosition }>()
   const [segment, target] = useState<number>()
@@ -322,12 +373,14 @@ export function Live({
   const onRoad = match && coords && coords.accuracy <= 50 && match.offset <= 80 ? match : undefined
   // One shared decision, evaluated now and again when a report is filed.
   const motion = motionState(fixes, Date.now())
-  const stopped = motion.canReport
-  const stillNow = () => motionState(fixes, Date.now()).canReport
+  const stopped = motion.canReport && !riding
+  const stillNow = () => !riding && motionState(fixes, Date.now()).canReport
   const here = onRoad && Math.min(Math.ceil(lengthM / 50) - 1, Math.floor(onRoad.m / 50))
   // The direction deadline is shorter than the existing 30 s parked
   // reporting window. An explicit GPS error removes the fix entirely.
-  const blocked = !onRoad
+  const blocked = riding
+    ? 'Reports are locked during the test ride.'
+    : !onRoad
     ? 'GPS on the pilot route is required.'
     : !stopped
       ? motion.state === 'STOP_CANDIDATE'
@@ -379,6 +432,20 @@ export function Live({
     !interrupted && onRoad && coords ? prioritize(spots, track, Date.now()) : undefined
   const dir = warning?.dir
   const closest = warning?.ahead ?? warning?.nearby
+  const voice = useLiveVoice(
+    lang,
+    active,
+    {
+      fixAt: track.at(-1)?.t ?? null,
+      offRoad: !!match && !!coords && coords.accuracy <= 50 && match.offset > 80,
+      dir: dir ?? 0,
+      speed: speedOf(speed),
+      m: warning?.m ?? 0,
+      ahead: warning?.ahead,
+      reportsAge: riding || !group ? null : age,
+    },
+    now,
+  )
   const close = () => {
     show('')
     select(undefined)
@@ -466,6 +533,14 @@ export function Live({
                 {active ? 'Stop GPS' : 'Start GPS'}
               </button>
             </div>
+            {riding && (
+              <p className="notice testMode" role="note">
+                <span>
+                  <b>Test ride · made-up position and report.</b> It runs through the same code as a
+                  real phone. Nothing is sent. The GPS is cut for 12 seconds on purpose.
+                </span>
+              </p>
+            )}
             <Jolts
               active={active}
               kph={typeof speed === 'number' && speed >= 0 ? speed * 3.6 : null}
@@ -530,7 +605,7 @@ export function Live({
               <button
                 type="button"
                 className={active ? 'btn wide' : 'quickShare'}
-                disabled={!fresh}
+                disabled={!fresh || riding}
                 onClick={() => {
                   if (!current(fresh, Date.now())) return
                   capture({ message: body, position: fresh })
@@ -635,6 +710,22 @@ export function Live({
                 </>
               )}
             </section>{' '}
+            <LiveVoice
+              voice={voice}
+              lang={lang}
+              setLang={setLang}
+              locked={motion.state === 'MOVING' && !riding}
+              canWarn={!!group}
+              riding={riding}
+              ride={
+                active
+                  ? undefined
+                  : () => {
+                      voice.start()
+                      testDrive()
+                    }
+              }
+            />
             <div className="liveBottom">
               {group && (
                 <section className="log">

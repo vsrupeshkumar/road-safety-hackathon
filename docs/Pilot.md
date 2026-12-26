@@ -3,6 +3,20 @@
 Nothing in this file has been carried out. It is the plan for turning synthetic evidence into
 field evidence, written so that a reviewer can see exactly what is still missing.
 
+## 0. Hear it on your own phone (owner, about 5 minutes, parked)
+
+This needs no GPS, no group and no HTTPS. The computer and the phone use the same Wi-Fi.
+
+1. On the computer: `npm run build`, then `HOST=0.0.0.0 npm start`
+   (Windows PowerShell: `$env:HOST="0.0.0.0"; npm start`).
+2. On the phone: open `http://<the computer's IP address>:3000/#live`. Turn the volume up.
+3. Press **Hear a test ride**. You should hear six lines in 68 s: voice on, 400 m, 200 m, 100 m,
+   GPS lost, GPS is back.
+4. Read the **Voice** line for each language. Write down which voices this phone has.
+5. To film it, use a second phone, so that the sound is real. Say in the film that the position
+   and the report are made up.
+6. Stop the server on the computer (Ctrl+C) afterwards. Anyone on the Wi-Fi can open it.
+
 ## 1. Two-phone check (owner, about 30 minutes, no riding)
 
 Run while parked or walking, never while riding. Record pass, fail or skipped for each line.

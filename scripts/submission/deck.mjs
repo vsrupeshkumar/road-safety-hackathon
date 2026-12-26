@@ -121,7 +121,7 @@ function poll({ edge }) {
   ${foot(4, `Upload delays ${edge.onTime.uploadMs.toLocaleString("en-US")} ms and ${edge.oneMsLater.uploadMs.toLocaleString("en-US")} ms, frozen as a regression test`)}</section>`;
 }
 
-function engineering() {
+function engineering({ voice }) {
   const box = (x, y, w, h, title, lines, fill, ink = "#fff") => `<g transform="translate(${x} ${y})"><rect width="${w}" height="${h}" rx="12" fill="${fill}"/><text x="20" y="34" font-size="19" font-weight="800" fill="${ink}">${title}</text>${lines.map((l, i) => `<text x="20" y="${62 + i * 25}" font-size="16.5" fill="${ink}" opacity=".88">${l}</text>`).join("")}</g>`;
   return `<section class="slide dark">
   <div class="k">Engineering</div>
@@ -134,7 +134,8 @@ function engineering() {
     <path d="M326 87H406" stroke="#9fadcf" stroke-width="3" marker-end="url(#a)"/><path d="M742 87H822" stroke="#9fadcf" stroke-width="3" marker-end="url(#a)"/>
     <g transform="translate(0 206)"><rect width="1152" height="52" rx="12" fill="none" stroke="#f25a12" stroke-width="2" stroke-dasharray="7 6"/><text x="20" y="33" font-size="17" fill="#fff"><tspan font-weight="800">Kept out of the function:</tspan> where the crossing really is, the true position, future reports, the scoring deadline.</text></g>
   </svg>
-  <div class="grid" style="grid-template-columns:1fr 1fr 1fr;gap:36px;margin-top:44px">
+  <div class="grid" style="grid-template-columns:1.35fr 1fr 1fr 1fr;gap:30px;margin-top:40px">
+    <p class="small"><b style="color:#ff9a66">The phone speaks.</b> On Live GPS it says confirmed group reports aloud, in English, Hindi, Odia or Tamil. It also says “GPS lost. No warnings until it returns.” In time in ${n(voice.heardInTime)} of ${n(voice.rides)} simulated rides. Not yet tried on the road.</p>
     <p class="small"><b style="color:#fff">Records have a life.</b> Draft, reviewed, withdrawn, expired. An old file cannot bring back a withdrawn site.</p>
     <p class="small"><b style="color:#fff">Imports are all or nothing.</b> A bad file leaves the last good set in place. A failed save is never shown as saved.</p>
     <p class="small"><b style="color:#fff">Works after a real cut.</b> The browser test drops the network, reloads the cached build and replays.</p>

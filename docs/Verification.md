@@ -61,16 +61,17 @@ The lockfile, shared checks, isolated SQLite fixtures, browser tests for damaged
 
 Ready for private hackathon review as a proof of concept. A public pilot still needs physical-device validation, calibrated inputs, privacy and retention review, authenticated participation and supervised work with local partners.
 
-## H. Crossing Check (25 December 2026)
+## H. Crossing Check and spoken warnings (26 December 2026)
 
 | Check | Result |
 | --- | --- |
-| Node tests | 298 passed |
-| Browser tests, production build, Chromium | 94 passed, in two parallel parts |
+| Node tests | 310 passed |
+| Browser tests, production build, Chromium | 97 passed, in two parallel parts |
 | 21 crossing cases (`npm run crossing`) | All as recorded |
 | Trial 2 (`npm run crossing:trial`) | Gates 1 and 2 pass. Gate 3, the improvement, **fails** |
 | Trial 3, two people per record (`npm run crossing:looks`) | Two of four gates pass. The old limit and "warnings kept" **fail** |
-| Two independent code reviews | Found defects in the policy, the storage and the baseline. Fixed, and tested again with new seeds. The two-person check came later and was not reviewed by them |
+| Spoken warnings, 10,000 simulated rides (`npm run voice`) | 9,720 in time, 274 silent, 19 with a line after passing |
+| Two independent code reviews | Found defects in the policy, the storage and the baseline. Fixed, and tested again with new seeds. The two-person check and the spoken warnings came later and were not reviewed by them |
 | Security scan with HawkScan | **Not run.** No API key |
 | A real phone in flight mode, a road test, a partner | **Not done** |
 

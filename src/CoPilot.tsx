@@ -6,18 +6,7 @@ import { digest, dueCall, evidencePack, tripScore, voiceLine } from './copilot.t
 import { forecast, type Hazard, type Ride } from './engine.ts'
 import { evidenceEntry, evidenceText, tripEntry } from './history.ts'
 import type { Language } from './preferences.ts'
-
-const voiceTag = { en: 'en-IN', hi: 'hi-IN', or: 'or-IN' } as const
-export const canSpeak = () => typeof speechSynthesis !== 'undefined'
-
-export function say(text: string, lang: Language) {
-  if (!canSpeak()) return false
-  speechSynthesis.cancel()
-  const u = new SpeechSynthesisUtterance(text)
-  u.lang = voiceTag[lang]
-  speechSynthesis.speak(u)
-  return true
-}
+import { canSpeak, speak as say } from './speaker.ts'
 
 // Speaks one call per hazard at 400, 200 and 100 m while the replay moves. Hands-free warnings.
 export function useVoice(r: Ride, now: number, lang: Language, on: boolean) {
@@ -98,7 +87,7 @@ export function CoPilot({
         <h2>Voice calls</h2>
         <p>
           Speaks each confirmed hazard at 400, 200 and 100 m while the replay runs, in English,
-          Hindi or Odia. Hands stay on the bars.
+          Hindi, Odia or Tamil. For a real phone, use Voice on the Live GPS page.
         </p>
         <button
           type="button"

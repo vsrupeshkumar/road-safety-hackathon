@@ -16,6 +16,8 @@ export function alertPhrase(lang: Language, kind: Kind, gap: number, slowTo: num
     return `${hazard}, ${m} मीटर। ${slow ? `गति ${slow} किलोमीटर प्रति घंटा करें।` : ''}`.trim()
   if (lang === 'or')
     return `${hazard}, ${m} ମିଟର। ${slow ? `ବେଗ ${slow} କିଲୋମିଟର ପ୍ରତି ଘଣ୍ଟା କରନ୍ତୁ।` : ''}`.trim()
+  if (lang === 'ta')
+    return `${hazard}, ${m} மீட்டர். ${slow ? `வேகத்தை மணிக்கு ${slow} கிலோமீட்டராகக் குறைக்கவும்.` : ''}`.trim()
   return `${hazard}, ${m} metres. ${slow ? `Slow to ${slow} kilometres per hour.` : ''}`.trim()
 }
 
