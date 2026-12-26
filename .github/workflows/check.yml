@@ -45,4 +45,5 @@ jobs:
       # The committed trial results must come out again, byte for byte.
       - run: npm run crossing:trial
       - run: npm run crossing:looks
+      - run: npm run voice
       - run: git diff --exit-code -- docs/results src/data

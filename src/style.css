@@ -22,6 +22,12 @@
   font-weight: 100 900;
   unicode-range: U+0900-097F;
 }
+@font-face {
+  font-family: Indic;
+  src: url("@fontsource-variable/noto-sans-tamil/files/noto-sans-tamil-tamil-wght-normal.woff2");
+  font-weight: 100 900;
+  unicode-range: U+0B80-0BFF;
+}
 :root {
   font:
     14px Inter,
@@ -836,6 +842,48 @@ footer .link {
   font-size: 21px;
   color: var(--ink);
 }
+.liveVoice {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 15px;
+}
+.liveVoice h2 {
+  font-size: 17px;
+}
+.liveVoice .btn {
+  font-size: 13px;
+  padding: 0 12px;
+}
+.liveVoice .wide {
+  margin: 0;
+}
+.liveVoice p {
+  font-size: 13px;
+}
+.liveVoice dl {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  font-size: 13px;
+}
+.liveVoice dl > div {
+  display: grid;
+  grid-template-columns: 68px 1fr;
+  gap: 10px;
+}
+.liveVoice dt {
+  color: var(--muted);
+}
+.liveVoice dd {
+  margin: 0;
+}
+.liveVoice .seg button {
+  min-width: 0;
+  font-size: 13px;
+}
 .locationRow {
   background: var(--wash);
   border-radius: 13px;
@@ -1439,6 +1487,7 @@ input[type="file"] {
   .advisory,
   .sideFoot,
   .liveAlert,
+  .liveVoice,
   .liveBox,
   .locationRow,
   .networkDetail,
@@ -1446,6 +1495,9 @@ input[type="file"] {
   .activity {
     order: 5;
     margin: 0 var(--inset);
+  }
+  .liveVoice {
+    margin-top: 16px;
   }
   .advisory,
   .liveAlert {

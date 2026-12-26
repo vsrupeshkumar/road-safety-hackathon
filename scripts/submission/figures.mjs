@@ -19,7 +19,8 @@ export function figures() {
   const evaluation = JSON.parse(readFileSync("docs/results/crossing-evaluation.json", "utf8"));
   const firstRun = JSON.parse(readFileSync("docs/results/trial-1/first-run.json", "utf8"));
   const people = JSON.parse(readFileSync("docs/results/second-look.json", "utf8"));
+  const voice = JSON.parse(readFileSync("docs/results/live-voice.json", "utf8")).total;
   // Gate 3 of docs/Crossing-Protocol.md.
   const margin = 0.5;
-  return { people, firstRun, margin, audit, two, withReview, edge, evaluation, cost: pilotCost(), cut };
+  return { people, voice, firstRun, margin, audit, two, withReview, edge, evaluation, cost: pilotCost(), cut };
 }

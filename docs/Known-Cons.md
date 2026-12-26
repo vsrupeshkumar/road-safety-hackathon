@@ -8,10 +8,10 @@ Status key: `open` unless noted.
 
 | # | Issue | Status |
 | --- | --- | --- |
-| F1 | **(checked)** Voice calls run only while the simulated replay is playing (`!r.playing → return` in `src/CoPilot.tsx`). Nothing ties them to Live GPS, so a real rider hears nothing. | open |
+| F1 | **(checked)** Voice calls run only while the simulated replay is playing (`!r.playing → return` in `src/CoPilot.tsx`). Nothing ties them to Live GPS, so a real rider hears nothing. | fixed 2026-12-26: `src/liveVoice.ts` speaks confirmed group reports on Live GPS. Tested in a browser, not on a road. |
 | F2 | **(checked)** The trip score is parsed from log text: titles ending in " passed" and a speed read from a string like "Nayapalli · 48 km/h" (`src/copilot.ts`). Rewording that log line silently breaks the score. It should read structured events instead. | open |
 | F3 | The score ignores whether the rider braked, swerved or was in the hazard's lane. It only uses the speed at the pass. | open |
-| F4 | If a phone's speech is muted, slow to load or missing the language, the rider gets silence and the app cannot tell. | open |
+| F4 | If a phone's speech is muted, slow to load or missing the language, the rider gets silence and the app cannot tell. | partly fixed 2026-12-26 on Live GPS: it checks for the voice, says whether it needs data, falls back to English and reports a line that did not start. It cannot see a phone whose volume is at zero. |
 | F5 | Spoken calls were only tested with a stubbed speech API. Never tried on a real Android phone, helmet speaker or in road noise. | open |
 
 ## Trust and abuse
@@ -43,7 +43,7 @@ Status key: `open` unless noted.
 | P2 | Calls at 400, 200 and 100 m for every hazard could become noise that riders switch off. | open |
 | P3 | Battery and data cost of continuous GPS, a service worker and speech on a budget phone is unmeasured. | open |
 | P4 | SMS forwarding needs manual sending, may cost money, and the rider with no signal may have no SMS route either. | open |
-| P5 | Only English, Hindi and Odia. A national rollout needs Bengali, Telugu, Tamil and more. | open |
+| P5 | Voice and the rider view cover English, Hindi, Odia and Tamil. No native speaker has checked the lines. A national rollout needs Bengali, Telugu and more. | open |
 | P6 | Pedestrians are in the theme but barely served. The product is almost all rider-focused. | open |
 
 ## Engineering and delivery
@@ -98,10 +98,20 @@ Status key: `open` unless noted.
 | A11 | The data notice and the delete and export buttons follow my reading of the DPDP Act and Rules. No lawyer has checked them. | open |
 | A12 | The header gained an Account button. On the narrowest phones the weather icon is hidden to make room. | open |
 
+## Added with voice on Live GPS (2026-12-26)
+
+| # | Issue | Status |
+| --- | --- | --- |
+| V1 | **(checked)** With GPS no better than ±50 m at 20 km/h, more than half of the simulated rides heard nothing, because the direction stays uncertain. The page shows the hazard as "in your area", but nothing is said. | open |
+| V2 | **(checked)** In simulation, 19 of 10,000 rides heard a line after passing the hazard and 27 of 10,000 were warned of one behind them. All of them had GPS of ±20 m or worse. | open |
+| V3 | The page must stay open with the screen on. The app asks the phone to keep it on, which needs HTTPS. A web page cannot speak from a locked phone. | open |
+| V4 | "3.5 s to say a line" and "8 s before GPS counts as lost" are our choices, not measurements. | open |
+| V5 | A calm voice in the ear could make a rider trust silence too much. The spoken "no warnings" lines are meant to reduce that. Nobody has tested whether they do. | open |
+
 ## Suggested order of work
 
 0. **N4, N5** wire real riders into repair proof and add a shared case server.
-1. **F1, F2** make the new features real: tie voice to Live GPS and replace log-text parsing with structured events.
+1. **F2** replace log-text parsing with structured events.
 2. **T2, D3** throttle the relay and bin hazards across segment edges.
 3. **E4, E5** fix the flaky test and run a security scan once a key exists.
 4. **C1** compare against the competitors once the list is known.

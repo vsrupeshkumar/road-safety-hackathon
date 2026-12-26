@@ -43,7 +43,7 @@ import { useCaseHistory } from './useCaseHistory.ts'
 import { Extra, type ExtraPage, extraPages } from './Extra.tsx'
 import { Live, Weather } from './Live.tsx'
 import { CheckIn, Forecast, HazardInfo, Modal, Receipt, ReportForm, time } from './Panels.tsx'
-import { type Language, riderText, usePreference } from './preferences.ts'
+import { type Language, languages, riderText, usePreference } from './preferences.ts'
 import { RoadStage } from './RoadStage.tsx'
 import { invitation, useRelay, useWeather } from './relay.ts'
 import { hazardDistance, km, lengthM, range, sector } from './route.ts'
@@ -131,7 +131,10 @@ function App() {
   const [site, setSite] = useState(() => hashPage() < 0 && !extraOf())
   const [theme, changeTheme] = usePreference('theme', ['day', 'night'] as const)
   const dark = theme === 'night'
-  const [lang, setLang] = usePreference<Language>('language', ['en', 'hi', 'or'])
+  const [lang, setLang] = usePreference<Language>(
+    'language',
+    languages.map(([l]) => l),
+  )
   const t = riderText[lang]
   const [voice, setVoicePref] = usePreference('voice', ['off', 'on'] as const)
   const heard = useVoice(r, now, lang, voice === 'on')
@@ -448,6 +451,8 @@ function App() {
             dark={dark}
             offline={offline}
             now={now}
+            lang={lang}
+            setLang={setLang}
           />
         )}
 
@@ -886,7 +891,7 @@ function App() {
           panel,
           <div className="focusRide" lang={lang}>
             <div className="seg">
-              {(['en', 'hi', 'or'] as const).map((l, i) => (
+              {languages.map(([l, name]) => (
                 <button
                   key={l}
                   type="button"
@@ -894,7 +899,7 @@ function App() {
                   aria-pressed={l === lang}
                   onClick={() => setLang(l)}
                 >
-                  {['English', 'हिन्दी', 'ଓଡ଼ିଆ'][i]}
+                  {name}
                 </button>
               ))}
             </div>

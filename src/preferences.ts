@@ -1,6 +1,13 @@
 import { useState } from 'react'
 
-export type Language = 'en' | 'hi' | 'or'
+export type Language = 'en' | 'hi' | 'or' | 'ta'
+// The Tamil lines were not yet checked by a native speaker.
+export const languages = [
+  ['en', 'English'],
+  ['hi', 'हिन्दी'],
+  ['or', 'ଓଡ଼ିଆ'],
+  ['ta', 'தமிழ்'],
+] as const
 export function usePreference<T extends string>(name: string, options: readonly T[]) {
   const key = `roadrelay:${name}`
   const [choice, change] = useState<T>(() => {
@@ -80,5 +87,24 @@ export const riderText = {
     brake: 'ବ୍ରେକ୍ ଲଗାଇବା ପୂର୍ବରୁ ସମୟ',
     prepare: 'ଉତ୍ତର ନ ମିଳିଲେ ଏକ ଅଫଲାଇନ୍ QR କୋଡ୍ ତିଆରି ହେବ।',
     close: 'ଫେରନ୍ତୁ',
+  },
+  ta: {
+    Pothole: 'முன்னால் பள்ளம் உள்ளது',
+    'Blind crossing': 'முன்னால் சாலையைக் கடக்கும் இடம்',
+    'Loose gravel': 'முன்னால் ஜல்லி உள்ளது',
+    slow: 'வேகத்தைக் குறைக்கவும்',
+    clear: 'முன்னால் உறுதி செய்யப்பட்ட ஆபத்து இல்லை',
+    check: 'நீங்கள் நலமாக இருக்கிறீர்களா?',
+    ok: 'நான் நலமாக இருக்கிறேன்',
+    time: 'ஆபத்து வரை நேரம்',
+    leak: 'டயர் காற்றழுத்தத்தைச் சரிபார்க்கவும்',
+    end: 'பயணம் முடிந்தது',
+    inspect: 'சோதனைக்காக நிறுத்தப்பட்டுள்ளது',
+    drill: 'இது பயிற்சி மட்டுமே. அழைப்பு செய்யப்படாது.',
+    play: 'ரீப்ளேவைத் தொடங்கு',
+    pause: 'ரீப்ளேவை நிறுத்து',
+    brake: 'பிரேக் பிடிக்க மீதமுள்ள நேரம்',
+    prepare: 'பதில் இல்லையெனில் ஆஃப்லைன் QR குறியீடு உருவாகும்.',
+    close: 'திரும்பு',
   },
 }

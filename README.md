@@ -21,6 +21,7 @@ Node 22.14 or later. No API key, no account. Open **http://localhost:3000/** and
 3. Turn your network off and reload. The page still works. Press **Disconnect the rider**: the advisory still comes.
 4. Press **Expire the review**, or open **More inputs** and reverse the approach. The advisory goes away.
 5. Under **What if the third report is one millisecond late?** press **Move receipt past the poll**.
+6. Turn your sound on and open **[Live GPS](http://localhost:3000/#live)**. Under **Spoken warnings**, press **Hear a test ride**. The app says the warning out loud, then says so when its GPS is cut.
 
 The same check without the app, exit code 1 if anything differs:
 
@@ -48,13 +49,17 @@ npm run crossing
 
 Wrong alerts fall by a third, and copying undoes much of the gain, which is why the app hides the first answer. [Two of its four gates still fail](docs/Crossing-Protocol.md#trial-3-a-second-pair-of-eyes-declared-before-its-run): the wrong alerts stay above our limit, and we could not rule out losing more than 5 points of timely warnings.
 
+**The phone speaks, so eyes stay on the road.** On Live GPS a warning that three riders confirmed is said aloud at about 400, 200 and 100 m, in English, Hindi, Odia or Tamil. A rider cannot tell a quiet road from a broken phone, so it also says "GPS lost. No warnings until it returns", and when the rider leaves the pilot road or the group cannot be reached for 15 minutes. Before the ride it shows whether this phone has the voice and whether that voice works without data.
+
+In 10,000 simulated rides past a confirmed hazard, the line ended before braking had to start in 9,720. All 274 silent rides had weak GPS (±50 m), mostly at 20 to 30 km/h, where the phone cannot tell its direction and does not guess. 19 rides heard a line after passing, and 27 of another 10,000 were warned of a hazard behind them. Site reviews are not spoken on Live GPS, because no real site has been surveyed. **No real phone has been tried in traffic noise or through a helmet.** Rerun: `npm run voice`.
+
 | | |
 | --- | --- |
 | Submission | [One-page idea](docs/submission/RoadRelay-Crossing-Check-Idea.pdf) · [8-slide deck](docs/submission/RoadRelay-Crossing-Check-Deck.pdf) · [Captioned demo, under 2 minutes](demo/RoadRelay-Crossing-Check.mp4) |
 | Check a claim | [Every claim with its file, command and limit](docs/Claims.md) · [All known problems](docs/Known-Cons.md) |
 | Build on it | [Example consumer and fixtures](examples/crossing/README.md): add a second crossing without changing code |
 | Run a pilot | [Roles, cost and stop rules](docs/Pilot.md) |
-| Code | [Decision](src/crossing.ts) · [Records and storage](src/crossingPack.ts) · [Two-person rule](src/secondLook.ts) · [Replay and scoring](src/evaluate/crossing.ts) |
+| Code | [Decision](src/crossing.ts) · [Records and storage](src/crossingPack.ts) · [Two-person rule](src/secondLook.ts) · [When to speak](src/liveVoice.ts) · [Replay and scoring](src/evaluate/crossing.ts) |
 
 **Team Autominds:** Rupesh Kumar V S (lead), Rohit S, Abisheak S.
 
@@ -107,7 +112,7 @@ Two points are easy to miss. First, a pothole, loose gravel or a blind crossing 
 1. **A rider reports.** Only after a stop is confirmed, a rider files a pothole, loose gravel or blind crossing at their current GPS fix. A shared motion state machine (`src/motion.ts`) needs 8 s of low speed and little movement (20 s when the phone reports no speed), re-checks at the moment of sending, and locks reporting on stale, coarse, off-road or jumping fixes. A fix must be under 30 seconds old, accurate to 50 m and within 80 m of the road. The phone's motion sensor can also suggest a bump, which waits in an inbox until the rider files or dismisses it.
 2. **The server counts it once.** The relay hashes the room and rider pseudonym, then stores one vote per rider, per 50 m segment, per type.
 3. **Three distinct riders confirm.** Three different riders within a rolling 15 minutes make the report a confirmed hazard. In the live group a vote lasts exactly 15 minutes from its observation; the offline replay engine keeps a confirmed warning for an hour after the last corroboration. The two windows differ on purpose and are tested separately.
-4. **The next rider is told what to do.** The engine compares speed with the gap to the next confirmed hazard. It says hold speed, or slow to the highest whole km/h that still stops inside the gap. Spoken calls (English, Hindi, Odia) come at 400, 200 and 100 m.
+4. **The next rider is told what to do.** The engine compares speed with the gap to the next confirmed hazard. It says hold speed, or slow to the highest whole km/h that still stops inside the gap. Spoken calls (English, Hindi, Odia, Tamil) come at 400, 200 and 100 m, in the replay and on Live GPS. On Live GPS they name the hazard and the distance only.
 5. **A repair is a claim, not proof.** Each hazard is tracked as a case: open, sent, repair claimed, verified fixed. It closes only after three different riders pass cleanly after the claim, and a new report reopens it.
 6. **Weak or no signal.** Offline, a report is encoded as a short signed code that keeps the original observation time. Another phone with data scans or pastes it and relays it; without such a phone the report waits until its own phone reconnects, and a code older than 15 minutes is refused. Reimporting never double-counts.
 
@@ -134,6 +139,7 @@ Every step is explained with its formulas in [section 7](#7-algorithms-in-full),
 | Area | State | Plain description |
 | --- | --- | --- |
 | Hazard confirmation, braking advice, voice calls, trip score | **Works on a simulation** | Tested with scripted replays. Never run on a real road with real riders. |
+| Spoken warnings on Live GPS, four languages | **Works in browser tests** | Fed with moving test positions. Not yet tried on a real phone while riding. The Tamil, Hindi and Odia lines need a check by native speakers. |
 | Live GPS group, QR and SMS handoff, evidence exchange | **Works** | Browser tests use a supplied test fix. Not yet tried on two real phones on a real road. |
 | Bump detection | **Implemented, unvalidated** | Thresholds are starting values. It has never been on a real motorbike. |
 | Fix-first list and proof of repair | **Works on demo data** | Clean passes come from the replay rider and a "simulate another rider" button. |
@@ -242,7 +248,7 @@ I looked at what YC-backed companies solve for drivers in the US and kept the pa
 | YC problem | What it does there | What RoadRelay does with it |
 | --- | --- | --- |
 | **Weel** (YC S24): a free phone app with navigation and a built-in dashcam that keeps trip evidence | The phone becomes the black box | **Evidence pack.** One JSON file with ride position, confirmed hazards, handoffs and the last 12 events, plus a SHA-256 digest. No video, so it suits a low-end phone with little storage. |
-| **Flai** (YC S25): AI voice assistants that answer calls hands-free | Voice instead of a screen | **Voice calls.** At 400, 200 and 100 m the app speaks the hazard in English, Hindi or Odia while the replay runs. Each call point speaks once. |
+| **Flai** (YC S25): AI voice assistants that answer calls hands-free | Voice instead of a screen | **Voice calls.** At 400, 200 and 100 m the app speaks the hazard in English, Hindi, Odia or Tamil, in the replay and on Live GPS. Each call point speaks once. |
 | **Driving safety scores** (the idea behind Tesla's Safety Score) | One number that changes behaviour | **Trip score.** Starts at 100. Each hazard passed faster than 30 km/h costs up to 20 points. The cause is listed. |
 
 How to try it: open **Event log**, turn on **Voice on**, go to **Ride monitor**, press play, then come back. The score, the last spoken call and the evidence digest update from the running replay.
@@ -255,12 +261,12 @@ How to try it: open **Event log**, turn on **Voice on**, go to **Ride monitor**,
 
 How these are checked:
 
-- `tests/copilot.test.mjs` covers the phrases in three languages, once-per-call-point logic, the score arithmetic and a deterministic digest.
+- `tests/copilot.test.mjs` covers the phrases, once-per-call-point logic, the score arithmetic and a deterministic digest.
 - `tests/copilot.spec.ts` stubs the browser speech API, plays the replay, waits for a spoken "Pothole ahead, N metres", then builds and downloads the pack.
 
 Limits:
 
-- Voices come from the device. A phone with no Odia voice still shows the text.
+- Voices come from the device. On Live GPS, a phone without the chosen voice speaks English and says so on the screen.
 - The score formula is my own illustration. It is not validated, not Tesla's formula, and must not be used for insurance.
 - The pack has no video. The digest shows the file was not edited after it was built. It does not prove the events happened.
 - Telemetry is simulated until the field tests under [What needs field testing](#what-needs-field-testing) are done.
@@ -796,9 +802,11 @@ The rider says how far ahead they can see. The cap is the speed that stops in **
 
 Levels: green at 1,000 m or more, yellow from 500 m, orange from 200 m, red below. This is a rule of thumb from the stopping equation. It is not a legal limit and not a guarantee.
 
-### 7.8 Voice calls and trip score (`src/copilot.ts`)
+### 7.8 Voice calls and trip score (`src/copilot.ts`, `src/liveVoice.ts`)
 
-- **Calls.** At 400, 200 and 100 m before a confirmed hazard ahead, the app speaks "Pothole ahead, N metres" in English, Hindi or Odia. Each call point fires once per hazard, so a GPS jitter around 200 m does not repeat it.
+- **Calls.** At 400, 200 and 100 m before a confirmed hazard ahead, the app speaks "Pothole ahead, N metres" in English, Hindi, Odia or Tamil. Each call point fires once per hazard, so a GPS jitter around 200 m does not repeat it.
+- **Calls on Live GPS.** The same call points, with stricter rules. The fix must be at most 3 s old and the direction must be known. The distance is rounded to 50 m, because a report names a 50 m segment. A second line for the same hazard within 6 s is skipped, except the last one. Two pins of the same kind within 75 m count as one hazard.
+- **Saying that it cannot warn.** 8 s after the last good fix, a rider who was moving hears that GPS is lost. A parked phone stays quiet. Two seconds of good fixes bring "GPS is back".
 - **Trip score.** Start at 100. Each hazard passed faster than 30 km/h costs `min(20, (v − 30) / 2)` points, rounded. A pothole at 48 km/h costs 9, loose gravel at 60 km/h costs 15, so that trip scores **76**. The cause is listed under the score.
 - **Evidence pack.** Ride position, confirmed hazards, handoffs and the last 12 events in one JSON file with a SHA-256 digest. The digest shows the file was not edited after it was built; it does not prove the events happened.
 
@@ -1128,7 +1136,7 @@ The effectiveness and research outputs are byte-identical on rerun.
 
 ### 8.9 Tests and what the numbers mean
 
-**Test suite.** 298 Node tests and 94 browser tests, all passing on 25 December 2026 (Node 22.24, Chromium). CI runs lint, Node tests, type-check, production build and the browser suite on every push. One browser test, the account offline-retry upload, failed once in CI and passed on re-run. That points at timing, but a single re-run does not prove a flake, so it is tracked as an open risk.
+**Test suite.** 310 Node tests and 97 browser tests, all passing on 26 December 2026 (Node 22.24, Chromium). CI runs lint, Node tests, type-check, production build and the browser suite on every push. One browser test, the account offline-retry upload, failed once in CI and passed on re-run. That points at timing, but a single re-run does not prove a flake, so it is tracked as an open risk.
 
 **What the numbers above are, and are not.** They come from simulated and public-GPS-based tests of the decision logic. They show the logic behaves as designed under the stated noise. They do not show that riders are safer, that the warnings change behaviour, or that sensors on a real motorbike behave like the simulated ones.
 
@@ -1203,8 +1211,8 @@ No entry can be promised a win, and the official judging rubric was not independ
 - **Plain explanations.** Each warning names its cause. The what-if planner and the pre-ride cap show their working.
 - **Privacy by construction.** Phone coordinates stay on the phone. The relay stores hashes, not names. Account data can be downloaded or deleted.
 - **Honest data handling.** Source, licence position, checksum and checks are shown to the user. Blocked data is recorded as blocked.
-- **Tested.** 298 Node tests, 94 browser tests, reproducible benchmark and evidence scripts.
-- **Inclusive details.** Hindi and Odia voice calls, one-handed bottom tabs, a no-account mode, 320 px layouts.
+- **Tested.** 310 Node tests, 97 browser tests, reproducible benchmark and evidence scripts.
+- **Inclusive details.** Hindi, Odia and Tamil voice calls, one-handed bottom tabs, a no-account mode, 320 px layouts.
 
 ## 12. Cons, in depth
 
@@ -1264,7 +1272,7 @@ Each con says what is wrong, why it matters, what would fix it, and whether it i
 
 **P5. Navigation is in two parts.** The ride screens use the dock and the pages beside the ride use the page switcher. Since the December 2026 redesign both share one look and a sliding marker, but a rider still learns two bars, and nobody outside the team has tried them. *Fix:* one navigation model, tested with riders on low-end phones.
 
-**P6. Language coverage is thin.** The notice reader is English only. Voice is English, Hindi and Odia. Tamil, the language of the competition city, is not covered. *Fix:* Tamil strings and voice, and a Chennai-language review.
+**P6. Language coverage is thin.** The notice reader is English only. Voice and the rider view are English, Hindi, Odia and Tamil; everything else is English. No native speaker has checked the translations. *Fix:* a review by native speakers, then the rest of the screens.
 
 **P7. Security has not been scanned.** HawkScan was never run because no API key was available. Treat the server as unaudited.
 
@@ -1291,7 +1299,7 @@ Ordered by how much each item raises credibility. "Blocked by" says what is need
 | **P1** | Road Safety Memory: a per-road timeline from official identification to repair claim to community reports | Timeline shows official and community status separately | P0 data |
 | **P1** | Link a case room to an official black spot | Official status and community status shown side by side and never merged | P0 data |
 | **P1** | A Chennai corridor (OMR or GST Road) with map extract and a rider-reported pilot | A second corridor in the app with its own tests | A map extract, and ideally local riders |
-| **P1** | Tamil UI strings and voice | Tamil selectable for notices, voice calls and the Evidence page | Native-speaker review |
+| **P1** | Rest of the Tamil screens (voice calls and rider view are done) | Tamil selectable for notices and the Evidence page | Native-speaker review |
 | **P2** | Rates with denominators | Population and vehicle tables ingested with sources; rates labelled as rates | Licensed denominator tables |
 | **P2** | Weather layer (IMD rainfall, flood-prone areas) | Observed, forecast and live data shown as different things | Source access |
 | **P2** | Rooms: moderation, report and block, push delivery | Moderation actions tested; delivery without polling | Server work |
@@ -1308,7 +1316,7 @@ Ordered by how much each item raises credibility. "Blocked by" says what is need
 
 **Close the trust loop.** Use official rectification records as an independent check beside community verification, and keep them visibly separate. Let a verified civic account (not a self-declared one) post repair claims.
 
-**Fix the design debts.** Unify the ride dock and tab bar, add Tamil, reduce the tab count, and make the offline-retry test deterministic.
+**Fix the design debts.** Unify the ride dock and tab bar, finish Tamil, reduce the tab count, and make the offline-retry test deterministic.
 
 **Measure what matters.** Time to read a warning, glances away from the road, and whether riders slowed. Behaviour change, not feature count, is the outcome.
 
