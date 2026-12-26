@@ -21,7 +21,7 @@ Node 22.14 or later. No API key, no account. Open **http://localhost:3000/** and
 3. Turn your network off and reload. The page still works. Press **Disconnect the rider**: the advisory still comes.
 4. Press **Expire the review**, or open **More inputs** and reverse the approach. The advisory goes away.
 5. Under **What if the third report is one millisecond late?** press **Move receipt past the poll**.
-6. Turn your sound on and open **[Live GPS](http://localhost:3000/#live)**. Press **Hear a test ride**. The phone says the warning out loud, then says so when its GPS is cut.
+6. Turn your sound on and open **[Live GPS](http://localhost:3000/#live)**. Under **Spoken warnings**, press **Hear a test ride**. The app says the warning out loud, then says so when its GPS is cut.
 
 The same check without the app, exit code 1 if anything differs:
 
